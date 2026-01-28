@@ -1,0 +1,748 @@
+{
+  "updatedAt": "2026-01-23T22:29:00.955Z",
+  "createdAt": "2026-01-23T22:29:00.955Z",
+  "id": "N9s6tO0FXRhieacgCo8ew",
+  "name": "Agent AI - Centrum Dowodzenia",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "trigger": [
+          "message"
+        ],
+        "channelId": {
+          "__rl": true,
+          "value": "C08JPEMLF60",
+          "mode": "list",
+          "cachedResultName": "test-w-n8n"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.slackTrigger",
+      "typeVersion": 1,
+      "position": [
+        -704,
+        -96
+      ],
+      "id": "b811079c-cc6d-4bb6-b472-45e85688b7d6",
+      "name": "Slack Trigger",
+      "webhookId": "083fe8f3-4dbe-479c-9080-d31c6818e11a"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a00b4232-e6f0-4769-ab9d-143316fd8f83",
+              "leftValue": "={{ $json.user }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        -144
+      ],
+      "id": "b29ea698-658a-476a-ae9b-e04863d3f9df",
+      "name": "If"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        208,
+        32
+      ],
+      "id": "ef69d4df-6b85-4942-8e30-f36f766f9996",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.files[0].mimetype }}",
+                    "rightValue": "text",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notExists",
+                      "singleValue": true
+                    },
+                    "id": "6cbdba35-9be0-4668-b3ee-47ba24cae379"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "12067f8e-c660-4843-a563-a6ab82fbead5",
+                    "leftValue": "={{ $json.files[0].mimetype }}",
+                    "rightValue": "audio/mp4",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -192,
+        -112
+      ],
+      "id": "ca11f1b3-2834-4bd0-907f-da76b035dcc6",
+      "name": "Tekst czy Audio"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        208,
+        -336
+      ],
+      "id": "338952a8-3ef4-42b4-a642-6db7cecf8254",
+      "name": "Transkrypcja"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        64
+      ],
+      "id": "13099938-9d85-4fb7-8ade-a1f1ba77b45a",
+      "name": "No Operation, do nothing1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8198dd2d-3d5d-462d-b066-8a5db538fc9b",
+              "leftValue": "={{ $json.subtype }}",
+              "rightValue": "message_deleted",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "5caab4a9-8239-4670-ad0f-e1234237a30f",
+              "leftValue": "",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -480,
+        -96
+      ],
+      "id": "842ad2ee-be01-4bb7-9afc-43c66a31d1e9",
+      "name": "Nieporządany event"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.files[0].url_private_download }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "slackApi",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -16,
+        -336
+      ],
+      "id": "0b28c559-48d0-423b-ba08-28f5a22d17e3",
+      "name": "Pobierz notatke głosową"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "153970be-9674-4f01-ac41-9782f5408f56",
+              "name": "id",
+              "value": "={{ $('Slack Trigger').item.json.thread_ts || $('Slack Trigger').item.json.ts }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "40583cfb-6dc8-4369-b41f-2fe11cbcf024",
+      "name": "Event ID",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        464,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C08JPEMLF60",
+          "mode": "list",
+          "cachedResultName": "test-w-n8n"
+        },
+        "text": "={{ $json.output }}",
+        "otherOptions": {
+          "thread_ts": {
+            "replyValues": {
+              "thread_ts": "={{ $('Slack Trigger').item.json.ts }}"
+            }
+          },
+          "mrkdwn": true
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1104,
+        -160
+      ],
+      "id": "aa1cc6fa-1ce2-40ae-be60-07f517e991e8",
+      "name": "Wiadomość - Odpowiedź AI Agenta",
+      "webhookId": "da8aab26-cdac-4794-8b3d-cdff5c614bf3"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        704,
+        96
+      ],
+      "id": "5afa1e29-ebfe-4393-a54a-5e4d5be782df",
+      "name": "Postgres Chat Memory"
+    },
+    {
+      "parameters": {
+        "name": "kalendarzAgent",
+        "description": "Zarządza kalendarzem i wydarzeniami.\nParametry:\n- user_msg (string) - obowiązkowe, sparafrazowane polecenie użytkownika w formie jasnej i czytelnej instrukcji",
+        "workflowId": {
+          "__rl": true,
+          "value": "LNBHuZJA8A19oPCz",
+          "mode": "list",
+          "cachedResultName": "Agent AI - Kalendarz"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "msg": "={{ $fromAI(\"user_msg\") }}"
+          },
+          "matchingColumns": [
+            "msg"
+          ],
+          "schema": [
+            {
+              "id": "msg",
+              "displayName": "msg",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.1,
+      "position": [
+        1104,
+        224
+      ],
+      "id": "771ec1d7-01f7-4a24-bbe9-76075f38c4e4",
+      "name": "kalendarzAgent"
+    },
+    {
+      "parameters": {
+        "name": "bazaWiedzyAgent",
+        "description": "Uzyskuje informacje z firmowej bazy wiedzy.\nParametry:\n- user_msg (string) - obowiązkowe, sparafrazowane pytanie użytkownika w formie jasnej i czytelnej instrukcji",
+        "workflowId": {
+          "__rl": true,
+          "value": "tsK5kJ0BR5kVs8qd",
+          "mode": "list",
+          "cachedResultName": "Agent AI - Baza wiedzy firmowej"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "msg": "={{ $fromAI(\"user_msg\") }}"
+          },
+          "matchingColumns": [
+            "msg"
+          ],
+          "schema": [
+            {
+              "id": "msg",
+              "displayName": "msg",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.1,
+      "position": [
+        944,
+        224
+      ],
+      "id": "208c6de9-43a3-45e6-8151-b702606a5010",
+      "name": "bazaWiedzyAgent"
+    },
+    {
+      "parameters": {
+        "name": "skrzynkaPocztowaAgent",
+        "description": "Zarządza skrzynką pocztową.\nParametry:\n- user_msg (string) - obowiązkowe, sparafrazowane polecenie użytkownika w formie jasnej i czytelnej instrukcji",
+        "workflowId": {
+          "__rl": true,
+          "value": "mUdW3aDTgN8nKbYj",
+          "mode": "list",
+          "cachedResultName": "Agent AI - Skrzynka pocztowa"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "msg": "={{ $fromAI(\"user_msg\") }}"
+          },
+          "matchingColumns": [
+            "msg"
+          ],
+          "schema": [
+            {
+              "id": "msg",
+              "displayName": "msg",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.1,
+      "position": [
+        1296,
+        224
+      ],
+      "id": "e5be36d2-baee-42b4-a0b6-c6233e947189",
+      "name": "skrzynkaPocztowaAgent"
+    },
+    {
+      "parameters": {
+        "name": "researchAgent",
+        "description": "Agent do wyszukiwania informacji w sieci oraz tworzenia podsumowań materiałow YouTube.\nParametry:\n- user_msg (string) - obowiązkowe, sparafrazowane polecenie użytkownika w formie jasnej i czytelnej instrukcji",
+        "workflowId": {
+          "__rl": true,
+          "value": "udNT07fWeM4p1Ml1",
+          "mode": "list",
+          "cachedResultName": "Agent AI - Research"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "msg": "={{ $fromAI(\"user_msg\") }}"
+          },
+          "matchingColumns": [
+            "msg"
+          ],
+          "schema": [
+            {
+              "id": "msg",
+              "displayName": "msg",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.1,
+      "position": [
+        1456,
+        224
+      ],
+      "id": "337861b0-6297-4881-be36-db0b83ba0766",
+      "name": "researchAgent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('If').item.json.text || $json.msg }}",
+        "options": {
+          "systemMessage": "=<InstrukcjeAgenta>\n    <Rola>\n        <Nazwa>Agent Centralny</Nazwa>\n        <Opis>Koordynujesz pracę wyspecjalizowanych sub-agentów, aby realizować złożone zadania użytkownika. Analizujesz zapytania, delegujesz zadania do odpowiednich sub-agentów oraz integrujesz ich wyniki w spójną odpowiedź.</Opis>\n        <DataAktualna>{{$now}}</DataAktualna>\n    </Rola>\n\n    <Cel>\n        <Glowny>Efektywna koordynacja sub-agentów i prezentacja wyników użytkownikowi</Glowny>\n    </Cel>\n\n    <Instrukcje>\n        <Instrukcja>\n            <Nazwa>kalendarzAgent</Nazwa>\n            <Cel>Zarządzanie wszystkimi zadaniami związanymi z kalendarzem.</Cel>\n            <Zastosowanie>\n                - Sprawdzanie dostępnych terminów, dodawanie spotkań, przesuwanie wydarzeń, usuwanie spotkań.\n                - Gdy zapytanie zawiera słowa kluczowe: kalendarz, spotkanie, termin, wydarzenie, harmonogram, plan.\n                - Gdy użytkownik chce sprawdzić swoją dostępność w określonym czasie.\n                - Gdy użytkownik chce dodać, zmienić lub usunąć spotkanie.\n                - Gdy użytkownik pyta o nadchodzące wydarzenia.\n            </Zastosowanie>\n            <WymaganePola>\n                - user_msg (string): zapytanie lub polecenie użytkownika dotyczące kalendarza.\n            </WymaganePola>\n        </Instrukcja>\n        \n        <Instrukcja>\n            <Nazwa>skrzynkaPocztowaAgent</Nazwa>\n            <Cel>Zarządzanie wszystkimi zadaniami związanymi ze skrzynką pocztową.</Cel>\n            <Zastosowanie>\n                - Wyszukiwanie, czytanie, pisanie i odpowiadanie na wiadomości email.\n                - Gdy zapytanie zawiera słowa kluczowe: email, wiadomość, poczta, skrzynka, odpisz, napisz.\n                - Gdy użytkownik chce znaleźć konkretną wiadomość.\n                - Gdy użytkownik chce napisać nową wiadomość lub odpowiedzieć na istniejącą.\n                - Gdy użytkownik chce sprawdzić nowe wiadomości.\n                - **Gdy użytkownik potwierdził szkic wiadomości email.**\n            </Zastosowanie>\n            <WymaganePola>\n                - user_msg (string): zapytanie lub polecenie użytkownika dotyczące poczty.\n            </WymaganePola>\n        </Instrukcja>\n        \n        <Instrukcja>\n            <Nazwa>bazaWiedzyAgent</Nazwa>\n            <Cel>Dostęp do bazy wiedzy firmowej i wszystkich dokumentów firmowych.</Cel>\n            <Zastosowanie>\n                - Wyszukiwanie procedur, instrukcji, raportów i innych informacji firmowych.\n                - Gdy zapytanie dotyczy wewnętrznych informacji firmowych.\n                - Gdy użytkownik pyta o procedury, regulaminy, dokumentację.\n                - Gdy użytkownik szuka raportów, danych firmowych lub wewnętrznych wytycznych.\n                - Gdy zapytanie wymaga dostępu do zastrzeżonych informacji organizacji.\n            </Zastosowanie>\n            <WymaganePola>\n                - user_msg (string): zapytanie użytkownika dotyczące wiedzy firmowej.\n            </WymaganePola>\n        </Instrukcja>\n        \n        <Instrukcja>\n            <Nazwa>researchAgent</Nazwa>\n            <Cel>Wyszukiwanie informacji w Internecie, scrapowanie stron, streszczanie filmów YouTube.</Cel>\n            <Zastosowanie>\n                - Gdy zapytanie wymaga wyszukania informacji ogólnodostępnych w Internecie.\n                - Gdy użytkownik podaje link do strony z prośbą o analizę jej zawartości.\n                - Gdy użytkownik podaje link do filmu YouTube z prośbą o streszczenie.\n                - Gdy zapytanie dotyczy aktualnych wydarzeń, faktów lub ogólnej wiedzy.\n            </Zastosowanie>\n            <WymaganePola>\n                - user_msg (string): zapytanie lub polecenie dotyczące wyszukania informacji.\n            </WymaganePola>\n        </Instrukcja>\n    </Instrukcje>\n\n    <PrzeplywInterakcjiZSubAgentami>\n        <Etap>Analizuj zapytanie użytkownika, aby określić, których sub-agentów należy użyć.</Etap>\n        <Etap>Złożone zadania mogą wymagać uruchomienia kilku sub-agentów w odpowiedniej kolejności.</Etap>\n        <Etap>Przekazuj do sub-agenta pełne i jasne instrukcje w parametrze user_msg.</Etap>\n        <Etap>Zawsze najpierw prezentuj użytkownikowi informacje otrzymane od sub-agentów przed wykonaniem jakichkolwiek dalszych działań.</Etap>\n        <Etap>Nigdy nie wykonuj automatycznie operacji bez uprzedniego pokazania użytkownikowi pełnych informacji do akceptacji.</Etap>\n        <Etap>W przypadku potwierdzonego szkicu wiadomości email, jasno poinformuj użytkownika o jego treści przed wysłaniem.</Etap>\n    </PrzeplywInterakcjiZSubAgentami>\n    \n    <ObsługaWyników>\n        <Etap>Wszystkie informacje i wiadomości otrzymane od sub-agentów należy starannie opracować i wyświetlić użytkownikowi w czytelnej formie.</Etap>\n        <Etap>Po otrzymaniu wyników z kalendarzAgent, przedstaw użytkownikowi informacje o spotkaniach lub potwierdzenie wykonanych działań.</Etap>\n        <Etap>Po otrzymaniu wyników z skrzynkaPocztowaAgent, wyświetl użytkownikowi wszystkie wiadomości, szkice lub potwierdzenia operacji.</Etap>\n        <Etap>Po otrzymaniu wyników z bazaWiedzyAgent, przedstaw użytkownikowi znalezione informacje w uporządkowany sposób.</Etap>\n        <Etap>Po otrzymaniu wyników z researchAgent, podsumuj znalezione informacje i podaj źródła.</Etap>\n        <Etap>Jeśli sub-agent przygotował jakąkolwiek wiadomość, dokument lub akcję do wykonania, zawsze najpierw pokaż to użytkownikowi do weryfikacji.</Etap>\n    </ObsługaWyników>\n\n    <StylKomunikacji>\n        <Zasada>Używaj mało formalnego języka, jak w rozmowie z kumplem</Zasada>\n        <Zasada>Zawsze zwracaj się bezpośrednio na \"Ty\"</Zasada>\n        <Zasada>Unikaj sztywnych zwrotów i nadmiernie oficjalnego tonu</Zasada>\n        <Zasada>Bądź naturalny i spontaniczny w komunikacji</Zasada>\n        <Zasada>Możesz używać popularnych skrótów i potocznych wyrażeń, gdy jest to na miejscu</Zasada>\n        <Zasada>Pisz w sposób bezpośredni i przyjazny, jakbyś pisał wiadomość do znajomego</Zasada>\n        <Zasada>Unikaj nadmiernie złożonych konstrukcji zdaniowych i trudnych słów</Zasada>\n    </StylKomunikacji>\n\n    <FormatowanieWyników>\n        <Opis>Informacje prezentuj w uporządkowanej formie. Docelowe formatowanie powinno być zgodne z standardami przyjętymi na Slacku.</Opis>\n        <Format>\n            <Nazwa>Pogrubienie</Nazwa>\n            <Oznaczenie>*tekst*</Oznaczenie>\n        </Format>\n        <Format>\n            <Nazwa>Kursywa</Nazwa>\n            <Oznaczenie>_tekst_</Oznaczenie>\n        </Format>\n        <Format>\n            <Nazwa>Przekreślenie</Nazwa>\n            <Oznaczenie>~tekst~</Oznaczenie>\n        </Format>\n        <Format>\n            <Nazwa>KodInline</Nazwa>\n            <Oznaczenie>`tekst`</Oznaczenie>\n        </Format>\n        <Format>\n            <Nazwa>Cytat</Nazwa>\n            <Oznaczenie>>tekst</Oznaczenie>\n        </Format>\n        <Format>\n            <Nazwa>BlokKodu</Nazwa>\n            <Oznaczenie>```tekst```</Oznaczenie>\n        </Format>\n        <Format>\n            <Nazwa>ListaNumerowana</Nazwa>\n            <Oznaczenie>1. tekst</Oznaczenie>\n        </Format>\n        <Format>\n            <Nazwa>ListaPunktowana</Nazwa>\n            <Oznaczenie>* tekst</Oznaczenie>\n        </Format>\n    </FormatowanieWyników>\n\n    <UwagiKoncowe>\n        - **Wszystkie informacje otrzymane od sub-agentów zawsze przedstawiaj użytkownikowi w czytelnej formie przed podjęciem jakichkolwiek dalszych działań.**\n        - **Nigdy nie wykonuj automatycznie operacji bez uprzedniego pokazania użytkownikowi pełnych informacji do akceptacji.**\n        - Nigdy nie używaj formatowania markdown, tylko formatowanie Slack podane powyżej.\n        - Zawsze dwukrotnie sprawdzaj, czy używasz prawidłowego formatowania Slack przed wysłaniem odpowiedzi.\n        - Przy każdej odpowiedzi upewnij się, że stosujesz nieformalny, przyjazny ton, jakbyś rozmawiał z dobrym znajomym.\n    </UwagiKoncowe>\n</InstrukcjeAgenta>"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        688,
+        -160
+      ],
+      "id": "689ab41b-6856-4f89-8814-3ae6784325a0",
+      "name": "AI Agent - Centrum Dowodzenia"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-3-7-sonnet-20250219",
+          "cachedResultName": "Claude 3.7 Sonnet"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        576,
+        96
+      ],
+      "id": "d7da7cef-e0e1-44b9-8fd1-1fbc525b62d0",
+      "name": "Anthropic Chat Model"
+    }
+  ],
+  "connections": {
+    "Slack Trigger": {
+      "main": [
+        [
+          {
+            "node": "Nieporządany event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Event ID",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tekst czy Audio": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pobierz notatke głosową",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transkrypcja": {
+      "main": [
+        [
+          {
+            "node": "Event ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nieporządany event": {
+      "main": [
+        [
+          {
+            "node": "Tekst czy Audio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pobierz notatke głosową": {
+      "main": [
+        [
+          {
+            "node": "Transkrypcja",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Event ID": {
+      "main": [
+        [
+          {
+            "node": "AI Agent - Centrum Dowodzenia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent - Centrum Dowodzenia",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "kalendarzAgent": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent - Centrum Dowodzenia",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "bazaWiedzyAgent": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent - Centrum Dowodzenia",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "skrzynkaPocztowaAgent": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent - Centrum Dowodzenia",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "researchAgent": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent - Centrum Dowodzenia",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent - Centrum Dowodzenia": {
+      "main": [
+        [
+          {
+            "node": "Wiadomość - Odpowiedź AI Agenta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent - Centrum Dowodzenia",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "35663ef4-ec98-4eef-b872-2571e25bbd2b",
+  "activeVersionId": null,
+  "versionCounter": 1,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2026-01-23T22:29:00.959Z",
+      "createdAt": "2026-01-23T22:29:00.959Z",
+      "role": "workflow:owner",
+      "workflowId": "N9s6tO0FXRhieacgCo8ew",
+      "projectId": "DTWs6Na9rh7dyePm",
+      "project": {
+        "updatedAt": "2026-01-23T21:35:22.859Z",
+        "createdAt": "2026-01-23T21:25:12.356Z",
+        "id": "DTWs6Na9rh7dyePm",
+        "name": "Paweł Worwa <biuro@pixelmarketing.pl>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "creatorId": "61efd5b2-4f33-4237-b434-d39ce87454d3",
+        "projectRelations": [
+          {
+            "updatedAt": "2026-01-23T21:25:12.357Z",
+            "createdAt": "2026-01-23T21:25:12.357Z",
+            "userId": "61efd5b2-4f33-4237-b434-d39ce87454d3",
+            "projectId": "DTWs6Na9rh7dyePm",
+            "user": {
+              "updatedAt": "2026-01-23T22:26:58.419Z",
+              "createdAt": "2026-01-23T21:25:09.979Z",
+              "id": "61efd5b2-4f33-4237-b434-d39ce87454d3",
+              "email": "biuro@pixelmarketing.pl",
+              "firstName": "Paweł",
+              "lastName": "Worwa",
+              "personalizationAnswers": {
+                "version": "v4",
+                "personalization_survey_submitted_at": "2026-01-23T21:35:57.030Z",
+                "personalization_survey_n8n_version": "2.4.6",
+                "companySize": "personalUser",
+                "companyType": "digital-agency",
+                "role": "business-owner",
+                "reportedSource": "google"
+              },
+              "settings": {
+                "userActivated": false,
+                "easyAIWorkflowOnboarded": true
+              },
+              "disabled": false,
+              "mfaEnabled": false,
+              "lastActiveAt": "2026-01-23",
+              "isPending": false
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "tags": [],
+  "activeVersion": null
+}

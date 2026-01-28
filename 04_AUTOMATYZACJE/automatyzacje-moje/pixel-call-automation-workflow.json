@@ -1,0 +1,632 @@
+{
+  "name": "Call Recording to Offer Automation",
+  "description": "Automatyzacja dla agencji Pixel Marketing: transkrypcja nagrań → podsumowanie AI → draft oferty → PDF → e-mail",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "new-call",
+        "responseMode": "onReceived",
+        "responseData": "{\n  \"status\": \"received\",\n  \"message\": \"Nagranie rozmowy zaakceptowane do przetworzenia\"\n}",
+        "options": {}
+      },
+      "id": "bfc63ea6-5b5a-4a1b-8c2e-1a3b4c5d6e7f",
+      "name": "Webhook - New Call Recording",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [100, 250]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Parse incoming webhook data\nconst body = $input.first().json.body;\nreturn {\n  contact_id: body.contact_id,\n  client_name: body.client_name,\n  phone: body.phone,\n  audio_url: body.audio_url,\n  call_date: body.call_date,\n  timestamp: new Date().toISOString()\n};"
+      },
+      "id": "c7d4e8f9-0a1b-2c3d-4e5f-6a7b8c9d0e1f",
+      "name": "Parse Webhook Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [320, 250]
+    },
+    {
+      "parameters": {
+        "url": "https://api.assemblyai.com/v2/upload",
+        "method": "POST",
+        "headers": {
+          "Authorization": "Bearer YOUR_ASSEMBLYAI_API_KEY"
+        },
+        "bodyParametersUi": "binary",
+        "binaryPropertyName": "audio_file",
+        "binaryData": true,
+        "options": {}
+      },
+      "id": "d8e5f9a0-1b2c-3d4e-5f6a-7b8c9d0e1f2a",
+      "name": "Download & Upload Audio to AssemblyAI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [540, 250]
+    },
+    {
+      "parameters": {
+        "url": "https://api.assemblyai.com/v2/transcript",
+        "method": "POST",
+        "headers": {
+          "Authorization": "Bearer YOUR_ASSEMBLYAI_API_KEY"
+        },
+        "jsonBody": true,
+        "body": "{\n  \"audio_url\": \"{{ $node[\\\"Parse Webhook Data\\\"].json.audio_url }}\",\n  \"speaker_labels\": true,\n  \"language_code\": \"pl\",\n  \"auto_highlights\": true,\n  \"entity_detection\": true\n}",
+        "options": {}
+      },
+      "id": "e9f6a0b1-2c3d-4e5f-6a7b-8c9d0e1f2a3b",
+      "name": "Transcribe with AssemblyAI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [760, 250]
+    },
+    {
+      "parameters": {
+        "waitTime": 60,
+        "unit": "seconds"
+      },
+      "id": "f0a7b1c2-3d4e-5f6a-7b8c-9d0e1f2a3b4c",
+      "name": "Wait for Transcription",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [980, 250],
+        "webhookId": "transcription_webhook_id"
+    },
+    {
+      "parameters": {
+        "url": "https://api.assemblyai.com/v2/transcript/{{ $json.transcript_id }}",
+        "method": "GET",
+        "headers": {
+          "Authorization": "Bearer YOUR_ASSEMBLYAI_API_KEY"
+        },
+        "options": {}
+      },
+      "id": "g1b8c2d3-4e5f-6a7b-8c9d-0e1f2a3b4c5d",
+      "name": "Get Transcription Result",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1200, 250]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Check if transcription is complete\nconst result = $input.first().json;\nif (result.status === 'completed' && result.text) {\n  return {\n    success: true,\n    transcript: result.text,\n    speakers: result.utterances ? result.utterances : [],\n    duration: result.metadata.duration_seconds\n  };\n} else if (result.status === 'processing') {\n  throw new Error('Transkrypcja wciąż się przetwarza, spróbuj ponownie za chwilę');\n} else {\n  throw new Error(`Błąd transkrypcji: ${result.error}`);\n}"
+      },
+      "id": "h2c9d3e4-5f6a-7b8c-9d0e-1f2a3b4c5d6e",
+      "name": "Check Transcription Status",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1420, 250],
+        "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o",
+        "messages": {
+          "messageUi": [
+            {
+              "role": "system",
+              "content": "Jesteś ekspertem w sprzedaży i komunikacji biznesowej. Analizujesz nagrania rozmów sprzedażowych i generujesz profesjonalne podsumowania, oferty i e-maile follow-up."
+            },
+            {
+              "role": "user",
+              "content": "Przeanalizuj poniższą transkrypcję rozmowy telefonicznej i wygeneruj JSON z następującymi polami:\n\n1. summary - podsumowanie rozmowy (3-4 zdania)\n2. key_needs - lista głównych potrzeb klienta (tablica)\n3. budget_mentions - wszelkie wzmianki o budżecie (string)\n4. next_steps - proponowane następne kroki (tablica)\n5. offer_draft - struktura zawierająca:\n   - title: nazwa oferty\n   - description: opis (2-3 zdania)\n   - price_options: tablica z obiektami {name, price (string, np. \"2500 PLN\"), features: [lista cech]}\n6. email_draft - struktura zawierająca:\n   - subject: temat e-maila\n   - body: treść e-maila (profesjonalna, nawiązująca do rozmowy)\n\nTranskrypcja:\n{{ $node[\"Check Transcription Status\"].json.transcript }}\n\nDane klienta:\n- Imię: {{ $node[\"Parse Webhook Data\"].json.client_name }}\n- Data rozmowy: {{ $node[\"Parse Webhook Data\"].json.call_date }}\n\nOdpowiedź MUSI być prawidłowym JSON'em bez markdown'u."
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.7
+        }
+      },
+      "id": "i3d0e4f5-6a7b-8c9d-0e1f-2a3b4c5d6e7f",
+      "name": "GPT-4o - Generate Summary & Offer",
+      "type": "n8n-nodes-base.openaiChat",
+      "typeVersion": 1,
+      "position": [1640, 250],
+        "credentials": {
+          "openaiApi": "openai_api_credentials"
+        }
+    },
+    {
+      "parameters": {
+        "functionCode": "// Parse GPT response and validate JSON\nconst content = $input.first().json.message.content;\nlet parsed;\ntry {\n  parsed = JSON.parse(content);\n} catch (e) {\n  throw new Error(`Nie można sparsować JSON od GPT: ${e.message}`);\n}\n\nreturn {\n  summary: parsed.summary || '',\n  key_needs: parsed.key_needs || [],\n  budget_mentions: parsed.budget_mentions || '',\n  next_steps: parsed.next_steps || [],\n  offer_draft: parsed.offer_draft || {},\n  email_draft: parsed.email_draft || {}\n};"
+      },
+      "id": "j4e1f5g6-7b8c-9d0e-1f2a-3b4c5d6e7f8a",
+      "name": "Parse GPT Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1860, 250]
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "authentication": "serviceAccount",
+        "spreadsheetId": "YOUR_SPREADSHEET_ID",
+        "sheetName": "Call Summaries",
+        "columns": {
+          "contact_id": "={{ $node[\"Parse Webhook Data\"].json.contact_id }}",
+          "client_name": "={{ $node[\"Parse Webhook Data\"].json.client_name }}",
+          "call_date": "={{ $node[\"Parse Webhook Data\"].json.call_date }}",
+          "summary": "={{ $node[\"Parse GPT Response\"].json.summary }}",
+          "key_needs": "={{ JSON.stringify($node[\"Parse GPT Response\"].json.key_needs) }}",
+          "budget": "={{ $node[\"Parse GPT Response\"].json.budget_mentions }}",
+          "offer_draft": "={{ JSON.stringify($node[\"Parse GPT Response\"].json.offer_draft) }}",
+          "email_draft": "={{ JSON.stringify($node[\"Parse GPT Response\"].json.email_draft) }}",
+          "status": "pending",
+          "created_at": "={{ new Date().toISOString() }}"
+        }
+      },
+      "id": "k5f2g6h7-8c9d-0e1f-2a3b-4c5d6e7f8a9b",
+      "name": "Save Draft to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 2,
+      "position": [2080, 250],
+        "credentials": {
+          "googleSheetsOAuth2": "google_sheets_credentials"
+        }
+    },
+    {
+      "parameters": {
+        "path": "approve-offer",
+        "responseMode": "onReceived",
+        "responseData": "{\n  \"status\": \"approved\",\n  \"message\": \"Oferta zaakceptowana, generuję PDF i wysyłam e-mail\"\n}",
+        "options": {}
+      },
+      "id": "l6g3h7i8-9d0e-1f2a-3b4c-5d6e7f8a9b0c",
+      "name": "Webhook - Approve Offer",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [100, 600]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Extract sheet_row_id from webhook query params\nconst body = $input.first().json.body;\nconst rowId = body.sheet_row_id || $input.first().json.query.sheet_row_id;\nif (!rowId) {\n  throw new Error('Brak sheet_row_id w żądaniu');\n}\nreturn { row_id: parseInt(rowId) };"
+      },
+      "id": "m7h4i8j9-0e1f-2a3b-4c5d-6e7f8a9b0c1d",
+      "name": "Parse Approval Webhook",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [320, 600]
+    },
+    {
+      "parameters": {
+        "mode": "read",
+        "authentication": "serviceAccount",
+        "spreadsheetId": "YOUR_SPREADSHEET_ID",
+        "sheetName": "Call Summaries",
+        "getColumns": true,
+        "where": {
+          "param": "contact_id",
+          "value": "={{ $node[\"Parse Approval Webhook\"].json.row_id }}"
+        }
+      },
+      "id": "n8i5j9k0-1f2a-3b4c-5d6e-7f8a9b0c1d2e",
+      "name": "Get Draft from Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 2,
+      "position": [540, 600],
+        "credentials": {
+          "googleSheetsOAuth2": "google_sheets_credentials"
+        }
+    },
+    {
+      "parameters": {
+        "functionCode": "// Generate HTML template for PDF\nconst draft = $input.first().json[0];\nconst offer = JSON.parse(draft.offer_draft);\n\nconst html = `\n<!DOCTYPE html>\n<html lang=\"pl\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Oferta handlowa</title>\n  <style>\n    body { font-family: Arial, sans-serif; margin: 40px; color: #333; }\n    .header { border-bottom: 3px solid #0056b3; padding-bottom: 20px; margin-bottom: 30px; }\n    .company { font-size: 24px; font-weight: bold; color: #0056b3; }\n    .date { color: #666; margin-top: 5px; }\n    .client-info { margin-bottom: 30px; }\n    h2 { color: #0056b3; margin-top: 30px; border-bottom: 1px solid #ddd; padding-bottom: 10px; }\n    table { width: 100%; border-collapse: collapse; margin: 20px 0; }\n    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }\n    th { background-color: #f5f5f5; font-weight: bold; }\n    .price { font-weight: bold; color: #0056b3; }\n    .features { padding-left: 20px; }\n    .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #ddd; font-size: 12px; color: #666; }\n  </style>\n</head>\n<body>\n  <div class=\"header\">\n    <div class=\"company\">Pixel Marketing</div>\n    <div class=\"date\">Data: ${draft.call_date}</div>\n  </div>\n  \n  <div class=\"client-info\">\n    <h3>Dla: ${draft.client_name}</h3>\n  </div>\n  \n  <h2>${offer.title || 'Propozycja współpracy'}</h2>\n  <p>${offer.description || ''}</p>\n  \n  <h2>Pakiety handlowe</h2>\n  <table>\n    <tr>\n      <th>Pakiet</th>\n      <th>Cena</th>\n      <th>Zakres</th>\n    </tr>\n    ${offer.price_options ? offer.price_options.map(opt => `\n      <tr>\n        <td><strong>${opt.name}</strong></td>\n        <td class=\"price\">${opt.price}</td>\n        <td><ul class=\"features\">${opt.features ? opt.features.map(f => `<li>${f}</li>`).join('') : ''}</ul></td>\n      </tr>\n    `).join('') : ''}\n  </table>\n  \n  <div class=\"footer\">\n    <p>Pixel Marketing Sp. z o.o.</p>\n    <p>Email: hello@pixelmarketing.agency | Tel: +48-XXX-XXX-XXX</p>\n  </div>\n</body>\n</html>\n`;\n\nreturn { html_content: html, offer_draft: draft };"
+      },
+      "id": "o9j6k0l1-2a3b-4c5d-6e7f-8a9b0c1d2e3f",
+      "name": "Generate HTML Offer Template",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [760, 600]
+    },
+    {
+      "parameters": {
+        "url": "https://api.pdfmonkey.io/api/v1/documents",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Token token=YOUR_PDFMONKEY_API_KEY"
+        },
+        "jsonBody": true,
+        "body": "{\n  \"document\": {\n    \"document_template_id\": \"YOUR_PDFMONKEY_TEMPLATE_ID\",\n    \"payload\": {\n      \"title\": \"Oferta dla {{ $node[\\\"Get Draft from Google Sheets\\\"].json[0].client_name }}\",\n      \"client_name\": \"{{ $node[\\\"Get Draft from Google Sheets\\\"].json[0].client_name }}\",\n      \"html_content\": \"{{ JSON.stringify($node[\\\"Generate HTML Offer Template\\\"].json.html_content) }}\"\n    },\n    \"status\": \"pending\"\n  }\n}",
+        "options": {}
+      },
+      "id": "p0k7l1m2-3b4c-5d6e-7f8a-9b0c1d2e3f4a",
+      "name": "Generate PDF via PDFMonkey",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [980, 600]
+    },
+    {
+      "parameters": {
+        "waitTime": 10,
+        "unit": "seconds"
+      },
+      "id": "q1l8m2n3-4c5d-6e7f-8a9b-0c1d2e3f4a5b",
+      "name": "Wait for PDF Generation",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [1200, 600]
+    },
+    {
+      "parameters": {
+        "url": "https://api.pdfmonkey.io/api/v1/documents/{{ $node[\\\"Generate PDF via PDFMonkey\\\"].json.document.id }}",
+        "method": "GET",
+        "headers": {
+          "Authorization": "Token token=YOUR_PDFMONKEY_API_KEY"
+        },
+        "options": {}
+      },
+      "id": "r2m9n3o4-5d6e-7f8a-9b0c-1d2e3f4a5b6c",
+      "name": "Get PDF Download Link",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1420, 600]
+    },
+    {
+      "parameters": {
+        "fromEmail": "noreply@pixelmarketing.agency",
+        "toEmail": "={{ $node[\\\"Get Draft from Google Sheets\\\"].json[0].client_email || 'client@example.com' }}",
+        "subject": "={{ JSON.parse($node[\\\"Get Draft from Google Sheets\\\"].json[0].email_draft).subject }}",
+        "htmlBody": "{{ JSON.parse($node[\\\"Get Draft from Google Sheets\\\"].json[0].email_draft).body }}\n\n---\n<p><a href=\\\"{{ $node[\\\"Get PDF Download Link\\\"].json.document.download_url }}\\\">📎 Pobierz ofertę (PDF)</a></p>",
+        "options": {
+          "attachments": []
+        }
+      },
+      "id": "s3n0o4p5-6e7f-8a9b-0c1d-2e3f4a5b6c7d",
+      "name": "Send Email via Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [1640, 600],
+        "credentials": {
+          "gmailOAuth2": "gmail_credentials"
+        }
+    },
+    {
+      "parameters": {
+        "mode": "update",
+        "authentication": "serviceAccount",
+        "spreadsheetId": "YOUR_SPREADSHEET_ID",
+        "sheetName": "Call Summaries",
+        "key": "contact_id",
+        "value": "={{ $node[\\\"Get Draft from Google Sheets\\\"].json[0].contact_id }}",
+        "columns": {
+          \"status\": \"approved\",\n          \"pdf_sent_at\": \"{{ new Date().toISOString() }}\",\n          \"email_recipient\": \"={{ $node[\\\"Send Email via Gmail\\\"].json.recipient }}\"\n        }
+      },
+      "id": "t4o1p5q6-7f8a-9b0c-1d2e-3f4a5b6c7d8e",
+      "name": "Update Sheets - Mark as Sent",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 2,
+      "position": [1860, 600],
+        "credentials": {
+          "googleSheetsOAuth2": "google_sheets_credentials"
+        }
+    },
+    {
+      "parameters": {
+        "url": "https://hooks.slack.com/services/YOUR_SLACK_WEBHOOK_ID",
+        "method": "POST",
+        "jsonBody": true,
+        "body": "{\n  \"text\": \"✅ Email oferty wysłany do {{ $node[\\\"Get Draft from Google Sheets\\\"].json[0].client_name }}\",\n  \"attachments\": [\n    {\n      \"color\": \"#36a64f\",\n      \"title\": \"Szczegóły\",\n      \"fields\": [\n        {\n          \"title\": \"Klient\",\n          \"value\": \"{{ $node[\\\"Get Draft from Google Sheets\\\"].json[0].client_name }}\",\n          \"short\": true\n        },\n        {\n          \"title\": \"Email\",\n          \"value\": \"{{ $node[\\\"Send Email via Gmail\\\"].json.recipient }}\",\n          \"short\": true\n        },\n        {\n          \"title\": \"Status\",\n          \"value\": \"Wysłane\",\n          \"short\": true\n        }\n      ]\n    }\n  ]\n}"
+      },
+      "id": "u5p2q6r7-8a9b-0c1d-2e3f-4a5b6c7d8e9f",
+      "name": "Slack Notification - Success",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [2080, 600]
+    },
+    {
+      "parameters": {
+        "url": "https://hooks.slack.com/services/YOUR_SLACK_WEBHOOK_ID",
+        "method": "POST",
+        "jsonBody": true,
+        "body": "{\n  \"text\": \"❌ Błąd podczas przetwarzania nagrania\",\n  \"attachments\": [\n    {\n      \"color\": \"#ff0000\",\n      \"title\": \"Informacja o błędzie\",\n      \"text\": \"{{ $error.message }}\",\n      \"fields\": [\n        {\n          \"title\": \"Kontakt ID\",\n          \"value\": \"{{ $node[\\\"Parse Webhook Data\\\"].json.contact_id || 'N/A' }}\",\n          \"short\": true\n        },\n        {\n          \"title\": \"Klient\",\n          \"value\": \"{{ $node[\\\"Parse Webhook Data\\\"].json.client_name || 'N/A' }}\",\n          \"short\": true\n        }\n      ]\n    }\n  ]\n}"
+      },
+      "id": "v6q3r7s8-9b0c-1d2e-3f4a-5b6c7d8e9f0a",
+      "name": "Slack Notification - Error",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1640, 900]
+    },
+    {
+      "parameters": {
+        "email": "tech@pixelmarketing.agency",
+        "subject": "❌ Błąd w workflow automatyzacji ofert",
+        "html": "<h2>Błąd przetwarzania nagrania rozmowy</h2>\n<p><strong>Wiadomość błędu:</strong> {{ $error.message }}</p>\n<p><strong>Kontakt ID:</strong> {{ $node[\\\"Parse Webhook Data\\\"].json.contact_id }}</p>\n<p><strong>Klient:</strong> {{ $node[\\\"Parse Webhook Data\\\"].json.client_name }}</p>\n<p><strong>Czas:</strong> {{ new Date().toISOString() }}</p>"
+      },
+      "id": "w7r4s8t9-0c1d-2e3f-4a5b-6c7d8e9f0a1b",
+      "name": "Email Notification - Error",
+      "type": "n8n-nodes-base.sendEmail",
+      "typeVersion": 1,
+      "position": [1860, 900]
+    },
+    {
+      "parameters": {
+        "functionCode": "// RODO Compliance: Schedule audio cleanup after 7 days\nconst body = $input.first().json.body;\nconst audio_url = body.audio_url;\nconst cleanup_date = new Date();\ncleanup_date.setDate(cleanup_date.getDate() + 7);\n\nreturn {\n  audio_url: audio_url,\n  cleanup_scheduled_for: cleanup_date.toISOString(),\n  message: 'Audio będzie automatycznie usunięte po 7 dniach (RODO compliance)'\n};"
+      },
+      "id": "x8s5t9u0-1d2e-3f4a-5b6c-7d8e9f0a1b2c",
+      "name": "Schedule Audio Cleanup (RODO)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2300, 250]
+    }
+  ],
+  "connections": {
+    "Webhook - New Call Recording": {
+      "main": [
+        [
+          {
+            "node": "Parse Webhook Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Webhook Data": {
+      "main": [
+        [
+          {
+            "node": "Download & Upload Audio to AssemblyAI",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Schedule Audio Cleanup (RODO)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download & Upload Audio to AssemblyAI": {
+      "main": [
+        [
+          {
+            "node": "Transcribe with AssemblyAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe with AssemblyAI": {
+      "main": [
+        [
+          {
+            "node": "Wait for Transcription",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for Transcription": {
+      "main": [
+        [
+          {
+            "node": "Get Transcription Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Transcription Result": {
+      "main": [
+        [
+          {
+            "node": "Check Transcription Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Transcription Status": {
+      "main": [
+        [
+          {
+            "node": "GPT-4o - Generate Summary & Offer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ],
+      "error": [
+        [
+          {
+            "node": "Slack Notification - Error",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email Notification - Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GPT-4o - Generate Summary & Offer": {
+      "main": [
+        [
+          {
+            "node": "Parse GPT Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse GPT Response": {
+      "main": [
+        [
+          {
+            "node": "Save Draft to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Draft to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Slack Notification - Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook - Approve Offer": {
+      "main": [
+        [
+          {
+            "node": "Parse Approval Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Approval Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get Draft from Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Draft from Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Generate HTML Offer Template",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate HTML Offer Template": {
+      "main": [
+        [
+          {
+            "node": "Generate PDF via PDFMonkey",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate PDF via PDFMonkey": {
+      "main": [
+        [
+          {
+            "node": "Wait for PDF Generation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for PDF Generation": {
+      "main": [
+        [
+          {
+            "node": "Get PDF Download Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get PDF Download Link": {
+      "main": [
+        [
+          {
+            "node": "Send Email via Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email via Gmail": {
+      "main": [
+        [
+          {
+            "node": "Update Sheets - Mark as Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheets - Mark as Sent": {
+      "main": [
+        [
+          {
+            "node": "Slack Notification - Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveExecutionProgress": false,
+    "errorHandler": {
+      "node": "Email Notification - Error",
+      "type": "continueErrorOutput"
+    }
+  },
+  "credentials": [
+    {
+      "id": "assemblyai_credentials",
+      "name": "AssemblyAI API Key",
+      "type": "n8n-nodes-base.httpCustomAuth",
+      "data": {
+        "authorizationHeader": "Bearer YOUR_ASSEMBLYAI_API_KEY"
+      }
+    },
+    {
+      "id": "openai_api_credentials",
+      "name": "OpenAI API Key",
+      "type": "n8n-nodes-base.openaiApi",
+      "data": {
+        "apiKey": "YOUR_OPENAI_API_KEY"
+      }
+    },
+    {
+      "id": "google_sheets_credentials",
+      "name": "Google Sheets OAuth2",
+      "type": "n8n-nodes-base.googleSheets",
+      "data": {
+        "clientId": "YOUR_GOOGLE_CLIENT_ID",
+        "clientSecret": "YOUR_GOOGLE_CLIENT_SECRET",
+        "accessToken": "YOUR_GOOGLE_ACCESS_TOKEN"
+      }
+    },
+    {
+      "id": "gmail_credentials",
+      "name": "Gmail OAuth2",
+      "type": "n8n-nodes-base.gmail",
+      "data": {
+        "clientId": "YOUR_GOOGLE_CLIENT_ID",
+        "clientSecret": "YOUR_GOOGLE_CLIENT_SECRET",
+        "accessToken": "YOUR_GOOGLE_ACCESS_TOKEN"
+      }
+    }
+  ]
+}

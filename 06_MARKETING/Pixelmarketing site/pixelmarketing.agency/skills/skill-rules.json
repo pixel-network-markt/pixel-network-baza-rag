@@ -1,0 +1,66 @@
+{
+  "projectName": "Pixel Marketing - Landing Page",
+  "version": "1.0.0",
+  "lastUpdated": "2025-12-25",
+  "brand": {
+    "name": "Pixel Marketing",
+    "colors": {
+      "primary": {
+        "cyan": "#1DD8FF",
+        "purple": "#AF81F3"
+      },
+      "gradient": "linear-gradient(to right, #1DD8FF, #AF81F3)"
+    },
+    "fonts": {
+      "body": "TBD",
+      "heading": "TBD",
+      "note": "Fonts to be selected based on best practices"
+    }
+  },
+  "technologies": {
+    "frontend": "React",
+    "styling": "Tailwind CSS",
+    "buildTool": "Vite (recommended)",
+    "animations": "Framer Motion (optional)"
+  },
+  "features": {
+    "responsive": true,
+    "interactive": true,
+    "animations": true,
+    "customCursor": "gradient trail or magnetic cursor",
+    "darkMode": false
+  },
+  "services": [
+    {
+      "id": 1,
+      "name": "Tworzenie Stron i Sklepów",
+      "description": "Nowoczesne strony firmowe i sklepy e-commerce"
+    },
+    {
+      "id": 2,
+      "name": "Szkolenia z Social Mediów",
+      "description": "Facebook, Instagram, TikTok, LinkedIn"
+    },
+    {
+      "id": 3,
+      "name": "Automatyzacje dla Biznesu",
+      "description": "Oszczędność czasu przez automatyzację procesów"
+    }
+  ],
+  "contact": {
+    "email": "biuro@pixelmarketing.pl",
+    "phone": "+48537163074",
+    "address": "Mickiewicza 1a/10, Środa Śląska, 55-300",
+    "socialMedia": {
+      "facebook": "",
+      "instagram": "",
+      "tiktok": "",
+      "linkedin": ""
+    }
+  },
+  "guidelines": {
+    "skillDeveloper": "See skill-developer/ folder",
+    "tailwindReact": "See tailwind-react-guidelines/ folder",
+    "uxUi": "See ux-ui-guidelines/ folder"
+  }
+}

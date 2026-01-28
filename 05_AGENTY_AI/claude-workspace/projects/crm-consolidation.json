@@ -1,0 +1,80 @@
+{
+  "project": "Konsolidacja CRM i Automatyzacje",
+  "created": "2026-01-23",
+  "status": "w_trakcie",
+  "context": {
+    "firma": "Pixelmarketing",
+    "problem": "Dane klientów rozproszone w 3 systemach, brak aktywnego prowadzenia CRM",
+    "cel": "Wszystkich klientów mieć w Airtable + HubSpot, zautomatyzować procesy"
+  },
+  "zrodla_danych": {
+    "fluentcrm": {
+      "status": "do_eksportu",
+      "uwagi": "Wygasły token wtyczki, ręczny eksport, mało klientów",
+      "akcja": "Eksport ręczny, potem usunięcie FluentCRM"
+    },
+    "airtable": {
+      "status": "do_naprawy",
+      "uwagi": "Istniejąca tabela wymaga naprawy struktury"
+    },
+    "hubspot": {
+      "status": "do_polaczenia",
+      "uwagi": "Połączyć z Airtable"
+    }
+  },
+  "narzedzia": {
+    "n8n": {
+      "rola": "Automatyzacje i integracje między systemami",
+      "uwagi": "Nowa instalacja - potrzebne nowe poświadczenia",
+      "automatyzacje_do_zrobienia": [
+        "Airtable <-> HubSpot sync",
+        "Airtable <-> Notion sync",
+        "Telegram -> dodawanie nowych klientów"
+      ]
+    },
+    "telegram": {
+      "rola": "Dodawanie nowych klientów",
+      "uwagi": "Potrzebne nowe credentials w n8n"
+    },
+    "notion": {
+      "rola": "Dodatkowy widok/zarządzanie",
+      "uwagi": "Połączenie przez n8n"
+    }
+  },
+  "plan_krokow": [
+    {
+      "krok": 1,
+      "opis": "Ręczny eksport danych z FluentCRM",
+      "status": "oczekuje_na_uzytkownika"
+    },
+    {
+      "krok": 2,
+      "opis": "Naprawa tabeli w Airtable (struktura, pola)",
+      "status": "do_zrobienia"
+    },
+    {
+      "krok": 3,
+      "opis": "Połączenie Airtable z HubSpot przez n8n",
+      "status": "do_zrobienia"
+    },
+    {
+      "krok": 4,
+      "opis": "Połączenie z Notion przez n8n",
+      "status": "do_zrobienia"
+    },
+    {
+      "krok": 5,
+      "opis": "Konfiguracja Telegram bota do dodawania klientów",
+      "status": "do_zrobienia"
+    },
+    {
+      "krok": 6,
+      "opis": "Import danych z FluentCRM do Airtable/HubSpot",
+      "status": "do_zrobienia"
+    }
+  ],
+  "notatki": [
+    "Użytkownik wrzuci przykładowe automatyzacje n8n jako bazę do usprawnień",
+    "System RAG i wizualizacja automatyzacji planowane w tym folderze"
+  ]
+}

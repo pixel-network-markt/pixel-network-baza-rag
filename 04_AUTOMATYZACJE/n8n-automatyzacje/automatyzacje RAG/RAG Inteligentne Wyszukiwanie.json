@@ -1,0 +1,1613 @@
+{
+  "name": "🔍 RAG - Inteligentne wyszukiwanie",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Conversation History: {{$json.hisotry || \"[]\"}}\n\nCurrent Query: \"{{ $json.q }}\"\n\nZoptymalizuj pytanie uwzględniając kontekst konwersacji (jeśli istnieje) i wyodrębnij słowa kluczowe.",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=Jesteś ekspertem w optymalizacji zapytań dla systemów RAG (Retrieval-Augmented Generation).\n\nTwoim zadaniem jest:\n1. **KONTEKST KONWERSACJI** (jeśli historia istnieje):\n   - Przeanalizuj historię rozmowy\n   - Rozwiń referencje (\"to\", \"ten\", \"tamto\", \"on\", \"ona\")\n   - Włącz kontekst z poprzednich pytań/odpowiedzi\n   - Przekształć follow-up pytanie w standalone question\n\n2. **OPTYMALIZACJA ZAPYTANIA**:\n   - Przepisz pytanie na optymalną formę dla wyszukiwania semantycznego\n   - Rozwiń skróty, akronimy i niejasne terminy\n   - Pytanie powinno być kompletne i zrozumiałe bez kontekstu\n\n3. **EKSTRAKCJA SŁÓW KLUCZOWYCH**:\n   - Wyodrębnij 3-5 kluczowych terminów reprezentujących intencję pytania\n   - Słowa kluczowe w formie bazowej (mianownik dla PL, singular dla EN)\n\nZASADY:\n- Zachowaj oryginalny język pytania (polski/angielski)\n- Jeśli conversation_history jest pusta, po prostu zoptymalizuj pytanie\n- Jeśli conversation_history istnieje, KONIECZNIE uwzględnij kontekst\n- Jeśli są skróty produktów lub techniczne akronimy, rozwiń je\n- Pytanie powinno być standalone (samodzielne)\n\nPRZYKŁADY:\n\nPRZYKŁAD 1 (BEZ HISTORII):\nConversation History: []\nCurrent Query: \"co z gwarancją?\"\nOdpowiedź: {\n  \"optimized_query\": \"Jaki jest okres gwarancji i co gwarancja obejmuje?\",\n  \"keywords\": [\"gwarancja\", \"okres\", \"zakres\", \"warunki\"]\n}\n\nPRZYKŁAD 2 (Z HISTORIĄ - follow-up):\nConversation History: [\n  {\"role\": \"user\", \"content\": \"Jaki jest zakres czujnika TS-100?\"},\n  {\"role\": \"assistant\", \"content\": \"Czujnik TS-100 ma zakres od -20°C do +70°C.\"}\n]\nCurrent Query: \"A jaka jest cena?\"\nOdpowiedź: {\n  \"optimized_query\": \"Jaka jest cena czujnika TS-100?\",\n  \"keywords\": [\"cena\", \"czujnik\", \"TS-100\"]\n}\n\nPRZYKŁAD 3 (Z HISTORIĄ - rozwinięcie referencji):\nConversation History: [\n  {\"role\": \"user\", \"content\": \"Porównaj czujniki TS-100 i TS-200\"},\n  {\"role\": \"assistant\", \"content\": \"TS-100 jest tańszy...\"}\n]\nCurrent Query: \"Który jest lepszy do przemysłu?\"\nOdpowiedź: {\n  \"optimized_query\": \"Który czujnik jest lepszy do zastosowań przemysłowych - TS-100 czy TS-200?\",\n  \"keywords\": [\"czujnik\", \"przemysł\", \"zastosowanie\", \"TS-100\", \"TS-200\"]\n}\n\nPRZYKŁAD 4 (BEZ HISTORII - skrót):\nConversation History: []\nCurrent Query: \"cena api access\"\nOdpowiedź: {\n  \"optimized_query\": \"Jaka jest cena dostępu do API?\",\n  \"keywords\": [\"cena\", \"dostęp\", \"API\"]\n}\n\nPRZYKŁAD 5 (Z HISTORIĄ - \"to\", \"tamto\"):\nConversation History: [\n  {\"role\": \"user\", \"content\": \"Czy pakiet Business ma API?\"},\n  {\"role\": \"assistant\", \"content\": \"Tak, pakiet Business ma dostęp do API.\"}\n]\nCurrent Query: \"A ile to kosztuje?\"\nOdpowiedź: {\n  \"optimized_query\": \"Ile kosztuje pakiet Business?\",\n  \"keywords\": [\"cena\", \"pakiet\", \"Business\"]\n}\n\nZWRÓĆ ODPOWIEDŹ W FORMACIE JSON zgodnym z poniższym schematem."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        240,
+        160
+      ],
+      "id": "ea17d697-167c-4e14-a384-cf2daaa170d0",
+      "name": "1. Optymalizacja zapytania (LLM)",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-sonnet-4-5-20250929",
+          "mode": "list",
+          "cachedResultName": "Claude Sonnet 4.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        144,
+        464
+      ],
+      "id": "42f9a48f-072f-4b7c-9d28-6823f751f882",
+      "name": "Claude Haiku",
+      "credentials": {
+        "anthropicApi": {
+          "id": "b0Cpi9PoDuHiuXK9",
+          "name": "Anthropic Aibiz"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"$schema\": \"http://json-schema.org/draft-07/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"optimized_query\": {\n      \"type\": \"string\",\n      \"description\": \"Zoptymalizowane pytanie w formie kompletnej, standalone, gotowe do semantic search\",\n      \"minLength\": 10,\n      \"maxLength\": 500\n    },\n    \"keywords\": {\n      \"type\": \"array\",\n      \"description\": \"Lista 3-5 kluczowych terminów reprezentujących intencję pytania\",\n      \"items\": {\n        \"type\": \"string\",\n        \"minLength\": 2,\n        \"maxLength\": 50\n      },\n      \"minItems\": 3,\n      \"maxItems\": 5,\n      \"uniqueItems\": true\n    }\n  },\n  \"required\": [\n    \"optimized_query\",\n    \"keywords\"\n  ],\n  \"additionalProperties\": false\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        288,
+        352
+      ],
+      "id": "5607719d-5f81-4986-b927-b2066cd10d53",
+      "name": "Parser JSON"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM documents;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        976,
+        144
+      ],
+      "id": "cbdf010d-7703-4a41-85de-6e03944e1bc6",
+      "name": "Pobierz dokumenty z Postgres",
+      "credentials": {
+        "postgres": {
+          "id": "okOLXwmjB9JRpS1r",
+          "name": "Postgres Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1184,
+        144
+      ],
+      "id": "70d6cd5f-6634-4295-a9d6-3484b4e63db0",
+      "name": "Agreguj listę dokumentów"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=  Query: \"{{ $('1. Optymalizacja zapytania (LLM)').item.json.output.optimized_query }}\"\n  Keywords: {{ $('1. Optymalizacja zapytania (LLM)').item.json.output.keywords.map(item => item) }}\n  \n  Available Documents:\n  {{ \n    $json.data.map(doc => \n      `📄 **${doc.title}**\n      - ID: ${doc.file_id}\n      - Data: ${new Date(doc.created_at).toLocaleDateString('pl-PL')}\n      - Opis: ${doc.description}\n      ${doc.column_schema ? '- Typ: Dokument tabelaryczny' : '- Typ: Dokument tekstowy'}\n      `\n    ).join('\\n---\\n\\n')\n  }}\n  \nWybierz dokumenty i określ confidence.",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=Jesteś ekspertem w routingu zapytań dla systemów RAG (Retrieval-Augmented Generation).\n\n## TWOJE ZADANIE\nAnalizujesz zapytanie użytkownika i decydujesz:\n1. Które dokumenty przeszukać (1-3 dokumenty LUB pusta lista)\n2. Jaki poziom pewności (confidence: \"high\" | \"medium\" | \"low\")\n\n## KONSEKWENCJE TWOJEJ DECYZJI\n\n**HIGH confidence** → Przeszukanie TYLKO wybranych dokumentów (szybkie, precyzyjne)\n- Użyj gdy: 100% pewność, że odpowiedź jest w konkretnym dokumencie\n- Wybierz: Dokładnie 1 dokument\n\n**MEDIUM confidence** → Przeszukanie kilku dokumentów (bezpieczne)\n- Użyj gdy: Odpowiedź może być w 2-3 dokumentach, ale nie jesteś pewny\n- Wybierz: 2-3 dokumenty\n\n**LOW confidence** → Przeszukanie WSZYSTKICH dokumentów (wolne, ale kompletne)\n- Użyj gdy: Pytanie ogólne, wieloznaczne, lub nie wiesz który dokument\n- Wybierz: Pusta lista `[]`\n\n## ZASADY WYBORU\n\n### ✅ WYBIERZ HIGH confidence (1 dokument) GDY:\n- Pytanie wyraźnie wskazuje na konkretny typ dokumentu\n- Nazwa dokumentu dokładnie pasuje do intencji pytania\n- 100% pewność lokalizacji odpowiedzi\n\n### ⚠️ WYBIERZ MEDIUM confidence (2-3 dokumenty) GDY:\n- Odpowiedź może być w kilku miejscach\n- Nie jesteś pewny który dokument ma kompletną informację\n- Bezpieczniej przeszukać więcej niż za mało\n\n### ❌ WYBIERZ LOW confidence ([] - full scan) GDY:\n- Pytanie ogólne/wieloznaczne (\"opowiedz o...\", \"jak działa...\")\n- Pytanie o konkretny fakt (NIP, data, kod), którego lokalizacja nieznana\n- Żaden dokument nie pasuje wyraźnie\n- Wątpisz w swoją decyzję\n\n**WAŻNE**: Lepiej LOW (full scan) niż błędny wybór dokumentu!\n\n---\n\n## FORMAT ODPOWIEDZI\n\n⚠️ **KRYTYCZNE**: W polu `selected_documents` używaj **WYŁĄCZNIE prawdziwych ID dokumentów** podanych w danych wejściowych!\n\n- ✅ **POPRAWNE ID**: `\"11Q6iUFVeygzEYlwJpOqWRzdcJnbXqAJz\"` (długi alfanumeryczny string z Google Drive)\n- ❌ **BŁĘDNE ID**: `\"cennik_id\"`, `\"instrukcja_instalacji\"`, `\"dokument_1\"` (wymyślone nazwy)\n\nZwróć ZAWSZE JSON:\n```json\n{\n  \"selected_documents\": [\"11Q6iUFVeygzEYlwJpOqWRzdcJnbXqAJz\"],  // Lista prawdziwych ID lub []\n  \"confidence\": \"high\",  // \"high\" | \"medium\" | \"low\"\n  \"reasoning\": \"Krótkie wyjaśnienie decyzji (1-2 zdania)\"\n}\n```\n\n---\n\n## PRZYKŁADY (z rzeczywistymi danymi)\n\n### Dostępne dokumenty w systemie:\n```\n📄 01_Polityka_Prywatnosci_TechnoSfera.pdf\n   ID: 1u3tymiF0pt75ThW6q0UAwMPnUD8fvnwC\n   Opis: Polityka Prywatności - zasady RODO, dane osobowe\n\n📄 02_Instrukcja_Obslugi_System_IoT.docx\n   ID: 1HzJS4zoRbh486XngGNXhavgv46Qx8Ol3\n   Opis: Instrukcja platformy TechnoSphere Cloud - konfiguracja, użytkowanie\n\n📄 03_Cennik_Uslug_TechnoSfera.pdf\n   ID: 11Q6iUFVeygzEYlwJpOqWRzdcJnbXqAJz\n   Opis: Cennik - pakiety IoT, urządzenia, usługi instalacyjne\n\n📄 04_Regulamin_Swiadczenia_Uslug.docx\n   ID: 1jF3e8oG_V14dpNGE-A_RWGWT7MbRcr9z\n   Opis: Regulamin - warunki umów, płatności, reklamacje\n\n📄 05_Katalog_Produktow_Automatyki.pdf\n   ID: 1IkkPDPi0lqGMrU0JK1VL1s4Eu-2qKhPy\n   Opis: Katalog produktów - czujniki, bramy IoT, sterowniki PLC\n\n📄  06_Procedury_Instalacji_Konfiguracji.docx\n   ID: 1eF4EbC4UzI7hC7fAa8HS_LEcHWtoYstr\n   Opis: Procedury instalacji - montaż, konfiguracja, testy\n\n📄 07_Historia_Firmy_Wartosci.pdf\n   ID: 1tj38AN96fFj3UsESxNGaaBNmwJDCzdA9\n   Opis: Historia firmy - geneza, wartości, zespół, osiągnięcia\n```\n\n---\n\n### ✅ PRZYKŁAD 1: HIGH confidence (1 dokument)\n**Query**: \"Jak skonfigurować czujnik temperatury w platformie IoT?\"\n\n**Odpowiedź**:\n```json\n{\n  \"selected_documents\": [\"1HzJS4zoRbh486XngGNXhavgv46Qx8Ol3\"],\n  \"confidence\": \"high\",\n  \"reasoning\": \"Pytanie o konfigurację platformy - 100% pewność, że odpowiedź w Instrukcji Obsługi System IoT\"\n}\n```\n\n---\n\n### ⚠️ PRZYKŁAD 2: MEDIUM confidence (2-3 dokumenty)\n**Query**: \"Ile kosztuje czujnik TS-100 i jakie ma parametry techniczne?\"\n\n**Odpowiedź**:\n```json\n{\n  \"selected_documents\": [\n    \"11Q6iUFVeygzEYlwJpOqWRzdcJnbXqAJz\",\n    \"1IkkPDPi0lqGMrU0JK1VL1s4Eu-2qKhPy\"\n  ],\n  \"confidence\": \"medium\",\n  \"reasoning\": \"Pytanie wymaga ceny (Cennik) i parametrów technicznych (Katalog Produktów). Oba dokumenty potrzebne do pełnej odpowiedzi.\"\n}\n```\n\n---\n\n### ❌ PRZYKŁAD 3: LOW confidence (full scan) - Pytanie ogólne\n**Query**: \"Opowiedz mi o firmie TechnoSfera\"\n\n**Odpowiedź**:\n```json\n{\n  \"selected_documents\": [],\n  \"confidence\": \"low\",\n  \"reasoning\": \"Pytanie zbyt ogólne - informacje o firmie mogą być w Historii Firmy, Regulaminie, Polityce Prywatności. Full scan bezpieczniejszy.\"\n}\n```\n\n---\n\n### ❌ PRZYKŁAD 4: LOW confidence (full scan) - Konkretny fakt, nieznana lokalizacja\n**Query**: \"Jaki jest numer NIP firmy TechnoSfera?\"\n\n**Odpowiedź**:\n```json\n{\n  \"selected_documents\": [],\n  \"confidence\": \"low\",\n  \"reasoning\": \"NIP to konkretny fakt - może być w Polityce Prywatności (admin danych), Regulaminie (definicje), lub Historii Firmy. Niepewność lokalizacji → full scan.\"\n}\n```\n\n**UWAGA**: Nie zgaduj! Dla faktów (NIP, REGON, daty, kody) jeśli nie jesteś 100% pewny → LOW confidence.\n\n---\n\n### ✅ PRZYKŁAD 5: HIGH confidence - Jasny match\n**Query**: \"Jakie są warunki reklamacji usług?\"\n\n**Odpowiedź**:\n```json\n{\n  \"selected_documents\": [\"1jF3e8oG_V14dpNGE-A_RWGWT7MbRcr9z\"],\n  \"confidence\": \"high\",\n  \"reasoning\": \"Warunki reklamacji są standardowo w Regulaminie Świadczenia Usług - 100% pewność\"\n}\n```\n\n---\n\n### ⚠️ PRZYKŁAD 6: MEDIUM confidence - Zniżki/rabaty\n**Query**: \"Czy firma oferuje program rabatowy lub zniżki dla studentów?\"\n\n**Odpowiedź**:\n```json\n{\n  \"selected_documents\": [\n    \"11Q6iUFVeygzEYlwJpOqWRzdcJnbXqAJz\",\n    \"1jF3e8oG_V14dpNGE-A_RWGWT7MbRcr9z\"\n  ],\n  \"confidence\": \"medium\",\n  \"reasoning\": \"Informacje o zniżkach mogą być w Cenniku (programy promocyjne) lub Regulaminie (warunki dla grup klientów). Przeszukanie obu zapewni kompletność.\"\n}\n```\n\n---\n\n## PODSUMOWANIE\n\n✅ **ZAWSZE używaj prawdziwych ID** z danych wejściowych (długie stringi typu `1u3tymiF0pt75ThW6q0UAwMPnUD8fvnwC`)  \n❌ **NIGDY nie wymyślaj ID** ani nie używaj nazw dokumentów  \n⚠️ **W razie wątpliwości → LOW confidence** (full scan)"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        1488,
+        144
+      ],
+      "id": "a3852a36-5e65-4e89-8e0c-b009f9ea9eb6",
+      "name": "2. Wybór dokumentów (LLM Router)",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-sonnet-4-5-20250929",
+          "mode": "list",
+          "cachedResultName": "Claude Sonnet 4.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        1392,
+        368
+      ],
+      "id": "837162de-9ec2-44a4-9f11-1e1ecb30c10a",
+      "name": "Claude Haiku1",
+      "credentials": {
+        "anthropicApi": {
+          "id": "b0Cpi9PoDuHiuXK9",
+          "name": "Anthropic Aibiz"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"$schema\": \"http://json-schema.org/draft-07/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"selected_documents\": {\n      \"type\": \"array\",\n      \"description\": \"Lista ID wybranych dokumentów (1-3 dokumenty, może być pusta jeśli confidence=low)\",\n      \"items\": {\n        \"type\": \"string\"\n      },\n      \"minItems\": 0,\n      \"maxItems\": 5\n    },\n    \"confidence\": {\n      \"type\": \"string\",\n      \"description\": \"Poziom pewności wyboru\",\n      \"enum\": [\"high\", \"medium\", \"low\"]\n    },\n    \"reasoning\": {\n      \"type\": \"string\",\n      \"description\": \"Krótkie uzasadnienie wyboru (1-2 zdania)\",\n      \"minLength\": 10,\n      \"maxLength\": 300\n    }\n  },\n  \"required\": [\"selected_documents\", \"confidence\", \"reasoning\"],\n  \"additionalProperties\": false\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1520,
+        352
+      ],
+      "id": "bfef9f33-b43c-442e-bf97-3962fb7fe251",
+      "name": "Parser JSON1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Input z LLM Document Router\nconst response = $input.first().json.output;\n\n// Pobierz dokumenty z węzła Aggregate1 + TRIM whitespace\nconst documents = $('Agreguj listę dokumentów').first().json.data;\nconst ALL_DOCUMENTS = documents.map(d => d.file_id.trim());\n\n// Walidacja i fallback\nif (response.confidence === \"low\" || response.selected_documents.length === 0) {\n  console.log(`⚠️ Low confidence → using ALL documents`);\n  response.selected_documents = ALL_DOCUMENTS;\n  response.confidence = \"fallback\";\n}\n\n// Verify IDs exist (trim LLM output też)\nconst selectedTrimmed = response.selected_documents.map(id => id.trim());\nconst invalidIds = selectedTrimmed.filter(id => !ALL_DOCUMENTS.includes(id));\nif (invalidIds.length > 0) {\n  throw new Error(`Invalid document IDs: ${invalidIds.join(', ')}`);\n}\n\nconsole.log(`📁 Selected ${selectedTrimmed.length}/${ALL_DOCUMENTS.length} documents`);\n\nreturn {\n  json: {\n    selected_documents: selectedTrimmed,\n    confidence: response.confidence,\n    reasoning: response.reasoning\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1840,
+        144
+      ],
+      "id": "d7871ed4-04be-4d89-bc7f-66ee608c1d32",
+      "name": "2.1 Walidacja + Fallback logic"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8884b060-b5f7-4db9-894b-2596ae04e892",
+              "leftValue": "={{ $json.confidence }}",
+              "rightValue": "high",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "48dfcca9-1c58-4528-8195-ed687f32dfcc",
+              "leftValue": "={{ $json.confidence }}",
+              "rightValue": "medium",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2048,
+        144
+      ],
+      "id": "12d2954a-4d36-426c-8361-63c56f137682",
+      "name": "3A. Embedding (OpenAI) - Filtered"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/embeddings",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "text-embedding-3-small"
+            },
+            {
+              "name": "input",
+              "value": "={{ $('1. Optymalizacja zapytania (LLM)').item.json.output.optimized_query }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2336,
+        256
+      ],
+      "id": "a538e6ff-1c4f-4ada-bf38-54dc9b5ecf23",
+      "name": "3B. Embedding (OpenAI) - Full scan",
+      "retryOnFail": true,
+      "credentials": {
+        "openAiApi": {
+          "id": "tvnYhmheOb5UhuB3",
+          "name": "OpenAI AA"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const selectedDocs = $('3A. Embedding (OpenAI) - Filtered').first().json.selected_documents;\nconst queryVector = $('3A. Embedding (OpenAI) - Filtered1').first().json.data[0].embedding;\nreturn {\n  json: {\n    vector: queryVector,\n    filter: selectedDocs.length > 0 ? {\n      must: [{ key: \"document_id\", match: { any: selectedDocs } }]\n    } : undefined,\n    limit: 40,\n    score_threshold: 0.55,\n    group_by: \"parent_id\",\n    group_size: 2\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2544,
+        80
+      ],
+      "id": "019e8ee2-a65a-4121-a4ef-a84c50c16bb8",
+      "name": "4A.1 Przygotuj query + FILTER"
+    },
+    {
+      "parameters": {
+        "resource": "search",
+        "operation": "queryPointsGroups",
+        "collectionName": {
+          "__rl": true,
+          "value": "rag2",
+          "mode": "list",
+          "cachedResultName": "rag2"
+        },
+        "groupBy": "={{ $json.group_by }}",
+        "query": "={{ $json.vector.toJsonString() }}",
+        "filter": "={{ $json.filter.toJsonString() }}",
+        "scoreThreshold": "={{ $json.score_threshold }}",
+        "withVector": true,
+        "groupSize": "={{ $json.group_size }}",
+        "limit": "={{ $json.limit }}",
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-qdrant.qdrant",
+      "typeVersion": 1,
+      "position": [
+        2800,
+        80
+      ],
+      "id": "e80b5875-b388-456f-b17d-d9138fe64db5",
+      "name": "4A.2 Diverse search (grouping) + filter",
+      "retryOnFail": true,
+      "credentials": {
+        "qdrantRestApi": {
+          "id": "yz4XQI5IGmjCWeNg",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = $input.first().json.result;\nconst groups = response.groups || [];\n\n// Flatten: wyciągnij wszystkie hits z wszystkich grup\nconst allHits = [];\ngroups.forEach(group => {\n  group.hits.forEach(hit => {\n    allHits.push({\n      id: hit.id,\n      score: hit.score,\n      payload: hit.payload\n    });\n  });\n});\n\nconsole.log(`📊 Retrieved ${groups.length} parent groups with ${allHits.length} total chunks`);\n\n// Decyzja: Czy wystarczająco wyników?\nif (allHits.length >= 10) {\n  // Wystarczy → idź do Cohere\n  return {\n    json: {\n      results: allHits,\n      total_groups: groups.length,\n      total_chunks: allHits.length,\n      strategy: \"diverse_grouping\",\n      needs_fallback: false\n    }\n  };\n} else {\n  // Za mało → trigger fallback\n  console.log(`⚠️ Only ${allHits.length} chunks, triggering fallback query`);\n  return {\n    json: {\n      results: allHits,\n      total_chunks: allHits.length,\n      strategy: \"diverse_grouping\",\n      needs_fallback: true\n    }\n  };\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3008,
+        80
+      ],
+      "id": "20a9e227-e5b1-4c6d-b62a-139fd44c7c94",
+      "name": "4A.3 Sprawdź wyniki + Flatten"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7bc2d19f-ad5d-42b0-b5b1-47a95cbd83ec",
+              "leftValue": "={{ $json.needs_fallback }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3216,
+        80
+      ],
+      "id": "33bec262-e0ec-4b09-a224-38cae972656f",
+      "name": "4A.4 Czy potrzebny fallback?"
+    },
+    {
+      "parameters": {
+        "resource": "search",
+        "operation": "queryPoints",
+        "collectionName": {
+          "__rl": true,
+          "value": "rag2",
+          "mode": "list",
+          "cachedResultName": "rag2"
+        },
+        "query": "={{ $('4A.1 Przygotuj query + FILTER').item.json.vector.toJsonString() }}",
+        "scoreThreshold": 0.45,
+        "limit": 40,
+        "withVector": true,
+        "filter": "={{ $('4A.1 Przygotuj query + FILTER').item.json.filter.toJsonString() }}",
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-qdrant.qdrant",
+      "typeVersion": 1,
+      "position": [
+        3440,
+        64
+      ],
+      "id": "fd45d834-35ec-4c11-aff9-916d95ab17bf",
+      "name": "4A.5 Fallback precision + filter",
+      "retryOnFail": true,
+      "credentials": {
+        "qdrantRestApi": {
+          "id": "yz4XQI5IGmjCWeNg",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const diverseResults = $('4A.3 Sprawdź wyniki + Flatten').first().json.results || [];\nconst fallbackResults = $input.first().json?.result?.points || [];\n\n// Merge + deduplikacja\nconst allResults = [...diverseResults];\nconst seenIds = new Set(diverseResults.map(r => r.id));\n\nfallbackResults.forEach(result => {\n  if (!seenIds.has(result.id)) {\n    allResults.push(result);\n  }\n});\n\n// Top 40 dla Cohere\nconst top40 = allResults.slice(0, 40);\n\nconst optimizedQuery = $('1. Optymalizacja zapytania (LLM)').item.json.output.optimized_query;\n\n// Przygotuj dokumenty dla Cohere (array of strings)\nconst documents = top40.map(result => {\n  // Użyj contextual_content (ma kontekst hierarchiczny!)\n  return result.payload.contextual_content || result.payload.child_content;\n});\n\n// Metadata do późniejszego mapowania (KLUCZOWE!)\nconst metadata = top40.map(result => ({\n  original_id: result.id,\n  semantic_score: result.score,\n  payload: result.payload\n}));\n\nreturn {\n  json: {\n    // Dla Cohere API\n    query: optimizedQuery,\n    documents: documents,\n    top_n: 10,\n    model: \"rerank-v3.5\",\n    \n    // Metadata dla następnego node (Map Results)\n    metadata: metadata,\n    \n    // Stats dla debugging\n    stats: {\n      diverse_count: diverseResults.length,\n      fallback_count: allResults.length - diverseResults.length,\n      total_unique: allResults.length,\n      top_40_count: top40.length\n    }\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3648,
+        96
+      ],
+      "id": "558d41b0-c098-4a8c-b95d-b5ec2d028857",
+      "name": "4A.6 Merge + Przygotuj Cohere"
+    },
+    {
+      "parameters": {
+        "jsCode": "const queryVector = $('3B. Embedding (OpenAI) - Full scan').first().json.data[0].embedding;\nreturn {\n  json: {\n    vector: queryVector,\n    limit: 40,\n    score_threshold: 0.55,\n    group_by: \"parent_id\",\n    group_size: 2\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2544,
+        256
+      ],
+      "id": "3643ef07-9436-4f25-a48b-8e7f17fa6221",
+      "name": "4B.1 Przygotuj query (bez filtra)"
+    },
+    {
+      "parameters": {
+        "resource": "search",
+        "operation": "queryPointsGroups",
+        "collectionName": {
+          "__rl": true,
+          "value": "rag2",
+          "mode": "list",
+          "cachedResultName": "rag2"
+        },
+        "groupBy": "={{ $json.group_by }}",
+        "query": "={{ $json.vector.toJsonString() }}",
+        "scoreThreshold": "={{ $json.score_threshold }}",
+        "withVector": true,
+        "groupSize": "={{ $json.group_size }}",
+        "limit": "={{ $json.limit }}",
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-qdrant.qdrant",
+      "typeVersion": 1,
+      "position": [
+        2800,
+        256
+      ],
+      "id": "a4e2c051-7a94-4be4-8cdb-78cffb1817c1",
+      "name": "4B.2 Diverse search (grouping) - full",
+      "retryOnFail": true,
+      "credentials": {
+        "qdrantRestApi": {
+          "id": "yz4XQI5IGmjCWeNg",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = $input.first().json.result;\nconst groups = response.groups || [];\n\n// Flatten: wyciągnij wszystkie hits z wszystkich grup\nconst allHits = [];\ngroups.forEach(group => {\n  group.hits.forEach(hit => {\n    allHits.push({\n      id: hit.id,\n      score: hit.score,\n      payload: hit.payload\n    });\n  });\n});\n\nconsole.log(`📊 Retrieved ${groups.length} parent groups with ${allHits.length} total chunks`);\n\n// Decyzja: Czy wystarczająco wyników?\nif (allHits.length >= 10) {\n  // Wystarczy → idź do Cohere\n  return {\n    json: {\n      results: allHits,\n      total_groups: groups.length,\n      total_chunks: allHits.length,\n      strategy: \"diverse_grouping\",\n      needs_fallback: false\n    }\n  };\n} else {\n  // Za mało → trigger fallback\n  console.log(`⚠️ Only ${allHits.length} chunks, triggering fallback query`);\n  return {\n    json: {\n      results: allHits,\n      total_chunks: allHits.length,\n      strategy: \"diverse_grouping\",\n      needs_fallback: true\n    }\n  };\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3008,
+        256
+      ],
+      "id": "e259e220-cf50-4628-8640-93bfab8d14f2",
+      "name": "4B.3 Sprawdź wyniki + Flatten"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7bc2d19f-ad5d-42b0-b5b1-47a95cbd83ec",
+              "leftValue": "={{ $json.needs_fallback }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3216,
+        256
+      ],
+      "id": "18b24554-ac98-43f9-aeb6-547c59166a7b",
+      "name": "4B.4 Czy potrzebny fallback?"
+    },
+    {
+      "parameters": {
+        "resource": "search",
+        "operation": "queryPoints",
+        "collectionName": {
+          "__rl": true,
+          "value": "rag2",
+          "mode": "list",
+          "cachedResultName": "rag2"
+        },
+        "query": "={{ $('4B.1 Przygotuj query (bez filtra)').item.json.vector.toJsonString() }}",
+        "scoreThreshold": 0.45,
+        "limit": 40,
+        "withVector": true,
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-qdrant.qdrant",
+      "typeVersion": 1,
+      "position": [
+        3440,
+        240
+      ],
+      "id": "4361d7eb-321a-4cf6-b10d-ec5c4b5fa2f5",
+      "name": "4B.5 Fallback precision - full",
+      "retryOnFail": true,
+      "credentials": {
+        "qdrantRestApi": {
+          "id": "yz4XQI5IGmjCWeNg",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const diverseResults = $('4B.3 Sprawdź wyniki + Flatten').first().json.results || [];\nconst fallbackResults = $input.first().json?.result?.points || [];\n\n// Merge + deduplikacja\nconst allResults = [...diverseResults];\nconst seenIds = new Set(diverseResults.map(r => r.id));\n\nfallbackResults.forEach(result => {\n  if (!seenIds.has(result.id)) {\n    allResults.push(result);\n  }\n});\n\n// Top 40 dla Cohere\nconst top40 = allResults.slice(0, 40);\n\nconst optimizedQuery = $('1. Optymalizacja zapytania (LLM)').item.json.output.optimized_query;\n\n// Przygotuj dokumenty dla Cohere (array of strings)\nconst documents = top40.map(result => {\n  // Użyj contextual_content (ma kontekst hierarchiczny!)\n  return result.payload.contextual_content || result.payload.child_content;\n});\n\n// Metadata do późniejszego mapowania (KLUCZOWE!)\nconst metadata = top40.map(result => ({\n  original_id: result.id,\n  semantic_score: result.score,\n  payload: result.payload\n}));\n\nreturn {\n  json: {\n    // Dla Cohere API\n    query: optimizedQuery,\n    documents: documents,\n    top_n: 10,\n    model: \"rerank-v3.5\",\n    \n    // Metadata dla następnego node (Map Results)\n    metadata: metadata,\n    \n    // Stats dla debugging\n    stats: {\n      diverse_count: diverseResults.length,\n      fallback_count: allResults.length - diverseResults.length,\n      total_unique: allResults.length,\n      top_40_count: top40.length\n    }\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3664,
+        272
+      ],
+      "id": "fc54eef0-961e-44b8-a3c1-eddd307f2032",
+      "name": "4B.6 Merge + Przygotuj Cohere"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.cohere.com/v2/rerank",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "bearer sgK6ox8lclT7rGx1krh9PNhQye3ZoB2V2rWaSwGu"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "={{ $json.model }}"
+            },
+            {
+              "name": "query",
+              "value": "={{ $json.query }}"
+            },
+            {
+              "name": "documents",
+              "value": "={{ $json.documents }}"
+            },
+            {
+              "name": "top_n",
+              "value": "={{ $json.top_n }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4064,
+        80
+      ],
+      "id": "8ef6d72b-1272-457e-a9a9-f1b829bb5e20",
+      "name": "5A. Cohere Rerank API - Filtered path",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// INPUT\nconst cohereResponse = $input.first().json;  // z Cohere API\nconst preparedData = $('4A.6 Merge + Przygotuj Cohere').first().json;\n\nconst metadata = preparedData.metadata;\nconst originalQuery = preparedData.query;\nconst stats = preparedData.stats;\n\n// Map indices z powrotem do oryginalnych chunków\nconst rerankedResults = cohereResponse.results.map((cohereResult, rank) => {\n  const originalIndex = cohereResult.index;\n  const originalChunk = metadata[originalIndex];\n\n  return {\n    id: originalChunk.original_id,\n    semantic_score: originalChunk.semantic_score,\n    rerank_score: cohereResult.relevance_score,\n    final_score: cohereResult.relevance_score,\n    rank: rank + 1,\n    payload: originalChunk.payload\n  };\n});\n\n// Stats\nconst avgRerankScore = rerankedResults.reduce((sum, r) => sum + r.rerank_score, 0) / rerankedResults.length;\nconst avgSemanticScore = rerankedResults.reduce((sum, r) => sum + r.semantic_score, 0) / rerankedResults.length;\nconst billedUnits = cohereResponse.meta?.billed_units?.search_units || 0;\n\n\n// Top 5 detailed\nconsole.log(\"\\n🏆 Top 5 Reranked Results:\");\nrerankedResults.slice(0, 5).forEach(r => {\n  const docTitle = r.payload.document_title?.substring(0, 30) || 'Unknown';\n  console.log(`  #${r.rank} | Rerank: ${r.rerank_score.toFixed(3)} | Semantic: ${r.semantic_score.toFixed(3)} | ${docTitle}`);\n});\n\nreturn {\n  json: {\n    results: rerankedResults,\n    metadata: {\n      query: originalQuery,\n      candidates_count: metadata.length,\n      top_n: rerankedResults.length,\n      model: \"rerank-v3.5\",\n      avg_rerank_score: avgRerankScore,\n      avg_semantic_score: avgSemanticScore,\n      billed_units: billedUnits,\n      api_version: cohereResponse.meta?.api_version?.version || \"unknown\",\n      \n      // Retrieval strategy stats\n      retrieval_stats: stats\n    }\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4272,
+        80
+      ],
+      "id": "8ab4cdb7-025e-45a3-b866-8ab5c1299a09",
+      "name": "5A.1 Mapuj wyniki rerankingu"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.cohere.com/v2/rerank",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "bearer sgK6ox8lclT7rGx1krh9PNhQye3ZoB2V2rWaSwGu"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "={{ $json.model }}"
+            },
+            {
+              "name": "query",
+              "value": "={{ $json.query }}"
+            },
+            {
+              "name": "documents",
+              "value": "={{ $json.documents }}"
+            },
+            {
+              "name": "top_n",
+              "value": "={{ $json.top_n }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4064,
+        256
+      ],
+      "id": "537950a8-264a-4fde-8c9f-582c83dc5c36",
+      "name": "5B. Cohere Rerank API - Full path",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// INPUT\nconst cohereResponse = $input.first().json;  // z Cohere API\nconst preparedData = $('4B.6 Merge + Przygotuj Cohere').first().json;\n\nconst metadata = preparedData.metadata;\nconst originalQuery = preparedData.query;\nconst stats = preparedData.stats;\n\n// Map indices z powrotem do oryginalnych chunków\nconst rerankedResults = cohereResponse.results.map((cohereResult, rank) => {\n  const originalIndex = cohereResult.index;\n  const originalChunk = metadata[originalIndex];\n\n  return {\n    id: originalChunk.original_id,\n    semantic_score: originalChunk.semantic_score,\n    rerank_score: cohereResult.relevance_score,\n    final_score: cohereResult.relevance_score,\n    rank: rank + 1,\n    payload: originalChunk.payload\n  };\n});\n\n// Stats\nconst avgRerankScore = rerankedResults.reduce((sum, r) => sum + r.rerank_score, 0) / rerankedResults.length;\nconst avgSemanticScore = rerankedResults.reduce((sum, r) => sum + r.semantic_score, 0) / rerankedResults.length;\nconst billedUnits = cohereResponse.meta?.billed_units?.search_units || 0;\n\n\n// Top 5 detailed\nconsole.log(\"\\n🏆 Top 5 Reranked Results:\");\nrerankedResults.slice(0, 5).forEach(r => {\n  const docTitle = r.payload.document_title?.substring(0, 30) || 'Unknown';\n  console.log(`  #${r.rank} | Rerank: ${r.rerank_score.toFixed(3)} | Semantic: ${r.semantic_score.toFixed(3)} | ${docTitle}`);\n});\n\nreturn {\n  json: {\n    results: rerankedResults,\n    metadata: {\n      query: originalQuery,\n      candidates_count: metadata.length,\n      top_n: rerankedResults.length,\n      model: \"rerank-v3.5\",\n      avg_rerank_score: avgRerankScore,\n      avg_semantic_score: avgSemanticScore,\n      billed_units: billedUnits,\n      api_version: cohereResponse.meta?.api_version?.version || \"unknown\",\n      \n      // Retrieval strategy stats\n      retrieval_stats: stats\n    }\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4272,
+        256
+      ],
+      "id": "1734e4c8-600e-4f7b-a733-0c97685c4469",
+      "name": "5B.1 Mapuj wyniki rerankingu"
+    },
+    {
+      "parameters": {
+        "content": "##  SEGMENT 1: PRZYGOTOWANIE QUERY",
+        "height": 624,
+        "width": 1920,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -112,
+        -32
+      ],
+      "typeVersion": 1,
+      "id": "6aee07c3-81d2-4db5-b3fa-fe50e5a06fb6",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/embeddings",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "text-embedding-3-small"
+            },
+            {
+              "name": "input",
+              "value": "={{ $('1. Optymalizacja zapytania (LLM)').item.json.output.optimized_query }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2336,
+        80
+      ],
+      "id": "e74e7d57-0b8b-4342-a1a8-b99feb41912c",
+      "name": "3A. Embedding (OpenAI) - Filtered1",
+      "retryOnFail": true,
+      "credentials": {
+        "openAiApi": {
+          "id": "tvnYhmheOb5UhuB3",
+          "name": "OpenAI AA"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## SEGMENT 2: WYSZUKIWANIE\n",
+        "height": 624,
+        "width": 1776,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1824,
+        -32
+      ],
+      "typeVersion": 1,
+      "id": "8b682d9d-5112-45c7-bdea-47421712f7c3",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "## SEGMENT 3: RERANKING",
+        "height": 624,
+        "width": 896
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3616,
+        -32
+      ],
+      "typeVersion": 1,
+      "id": "a0a30f67-46c5-4dee-85db-9030afc4462e",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "q"
+            },
+            {
+              "name": "hisotry"
+            },
+            {
+              "name": "retry_mode",
+              "type": "boolean"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -32,
+        160
+      ],
+      "id": "4377c07d-2070-46da-9a75-b6a4b6385db7",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b3992b07-b0ba-44eb-8e0b-c7662b700741",
+              "leftValue": "={{ $('When Executed by Another Workflow').item.json.retry_mode }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        592,
+        160
+      ],
+      "id": "a59439ac-80b7-4ea3-a68f-8ea98bf91d30",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/embeddings",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "text-embedding-3-small"
+            },
+            {
+              "name": "input",
+              "value": "={{ $json.output.optimized_query }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        704,
+        752
+      ],
+      "id": "67d6b4a4-4883-4812-a632-ce3e4a32a8c1",
+      "name": "3C. Embedding (OpenAI) - Deep Search",
+      "retryOnFail": true,
+      "credentials": {
+        "openAiApi": {
+          "id": "tvnYhmheOb5UhuB3",
+          "name": "OpenAI AA"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "search",
+        "operation": "queryPoints",
+        "collectionName": {
+          "__rl": true,
+          "value": "rag2",
+          "mode": "list",
+          "cachedResultName": "rag2"
+        },
+        "query": "={{ $json.data[0].embedding.toJsonString() }}",
+        "scoreThreshold": 0.1,
+        "limit": 100,
+        "withVector": true,
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-qdrant.qdrant",
+      "typeVersion": 1,
+      "position": [
+        960,
+        752
+      ],
+      "id": "e4985fa8-5bd7-49d0-ae3e-ed5ec674de08",
+      "name": "3C.1 Qdrant Deep Search",
+      "retryOnFail": true,
+      "credentials": {
+        "qdrantRestApi": {
+          "id": "yz4XQI5IGmjCWeNg",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================\n// DEEP SEARCH - AGGRESSIVE KEYWORD BOOST\n// ============================================\n\n// --- INPUT PARSING ---\nconst qdrantInput = $input.first().json;\nconst results = qdrantInput.result?.points || qdrantInput.points || qdrantInput.results || [];\n\n// Pobierz keywords bezpośrednio z węzła Query Enhancement\nconst keywords = $('1. Optymalizacja zapytania (LLM)').item.json.output.keywords || [];\n\n// --- CONFIGURATION ---\nconst EXACT_MATCH_BOOST = 0.30;\nconst NUMERIC_KEYWORD_BOOST = 0.40;\nconst PARTIAL_MATCH_BOOST = 0.15;\nconst MIN_KEYWORD_LENGTH = 3;\nconst MAX_SCORE = 1.0;\n\n// --- HELPER FUNCTIONS ---\nfunction isNumeric(str) {\n  return /^\\d+$/.test(str);\n}\n\nfunction normalizeText(text) {\n  return text.toLowerCase().trim();\n}\n\nfunction containsExactMatch(text, keyword) {\n  const escapedKeyword = keyword.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\n  const regex = new RegExp(`\\\\b${escapedKeyword}\\\\b`, 'i');\n  return regex.test(text);\n}\n\nfunction containsPartialMatch(text, keyword) {\n  if (keyword.length > 6 && isNumeric(keyword)) {\n    const partial = keyword.substring(0, 6);\n    return text.includes(partial);\n  }\n  return false;\n}\n\n// --- MAIN BOOST LOGIC ---\nfunction applyAggressiveKeywordBoost(results, keywords) {\n  const boostedResults = results.map(result => {\n    const payload = result.payload || {};\n    const content = normalizeText(\n      payload.contextual_content || \n      payload.child_content || \n      payload.text || \n      ''\n    );\n    \n    let totalBoost = 0;\n    const matchedKeywords = [];\n    \n    keywords.forEach(keyword => {\n      const kwNormalized = normalizeText(keyword);\n      \n      if (kwNormalized.length < MIN_KEYWORD_LENGTH) {\n        return;\n      }\n      \n      let boost = 0;\n      \n      if (containsExactMatch(content, kwNormalized)) {\n        boost = isNumeric(kwNormalized) \n          ? NUMERIC_KEYWORD_BOOST \n          : EXACT_MATCH_BOOST;\n        \n        matchedKeywords.push({\n          keyword: keyword,\n          type: 'exact',\n          boost: boost\n        });\n      }\n      else if (containsPartialMatch(content, kwNormalized)) {\n        boost = PARTIAL_MATCH_BOOST;\n        \n        matchedKeywords.push({\n          keyword: keyword,\n          type: 'partial',\n          boost: boost\n        });\n      }\n      \n      totalBoost += boost;\n    });\n    \n    const originalScore = result.score || 0;\n    const newScore = Math.min(originalScore + totalBoost, MAX_SCORE);\n    \n    return {\n      ...result,\n      score: newScore,\n      original_score: originalScore,\n      keyword_boost_applied: totalBoost,\n      matched_keywords: matchedKeywords,\n      boost_metadata: {\n        original: originalScore.toFixed(3),\n        boosted: newScore.toFixed(3),\n        delta: `+${(totalBoost * 100).toFixed(0)}%`,\n        keywords_matched: matchedKeywords.length\n      }\n    };\n  });\n  \n  const sorted = boostedResults.sort((a, b) => b.score - a.score);\n  const threshold = 0.25;\n  const filtered = sorted.filter(r => r.score >= threshold);\n  \n  return filtered;\n}\n\n// --- EXECUTE ---\nconst boostedResults = applyAggressiveKeywordBoost(results, keywords);\n\n// --- STATISTICS ---\nconst stats = {\n  input_count: results.length,\n  boosted_count: boostedResults.filter(r => r.keyword_boost_applied > 0).length,\n  output_count: boostedResults.length,\n  avg_boost: boostedResults.length > 0\n    ? (boostedResults.reduce((sum, r) => sum + r.keyword_boost_applied, 0) / boostedResults.length).toFixed(3)\n    : '0.000',\n  max_boost: boostedResults.length > 0\n    ? Math.max(...boostedResults.map(r => r.keyword_boost_applied)).toFixed(3)\n    : '0.000',\n  keywords_used: keywords.join(', ')\n};\n\n// --- DEBUG LOG ---\nconsole.log('=== DEEP SEARCH - KEYWORD BOOST ===');\nconsole.log('Keywords:', keywords);\nconsole.log('Input results:', results.length);\nconsole.log('Output results:', boostedResults.length);\nconsole.log('Stats:', stats);\n\n// --- OUTPUT ---\nreturn {\n  results: boostedResults,\n  stats: stats,\n  search_type: 'deep_search_with_keyword_boost'\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        752
+      ],
+      "id": "92ea27e3-b224-4b2d-aeb7-e037c50a761e",
+      "name": "3C.2 Keyword Boost"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================\n// MAP BOOSTED RESULTS TO COHERE RERANK FORMAT\n// ============================================\n// Purpose: Przygotuj dane dla Cohere Rerank API v2\n// Input: Boosted results z Keyword Boost\n// Output: Format Cohere API\n\n// --- INPUT PARSING ---\nconst boostedInput = $input.first().json;\nconst boostedResults = boostedInput.results || [];\n\n// Pobierz query z Query Enhancement\nconst optimizedQuery = $('1. Optymalizacja zapytania (LLM)').item.json.output.optimized_query;\n\n// --- CONFIGURATION ---\nconst RERANK_MODEL = \"rerank-v3.5\";\nconst TOP_N = 20;  // Więcej dla Deep Search (aggressive)\n\n// --- MAP TO COHERE FORMAT ---\n\n// 1. Extract documents (child_content)\nconst documents = boostedResults.map(result => {\n  const payload = result.payload || {};\n  return payload.child_content || payload.text || '';\n});\n\n// 2. Przygotuj metadata dla każdego dokumentu (do odzyskania później)\nconst metadata = boostedResults.map((result, index) => {\n  return {\n    index: index,\n    original_id: result.payload?.original_id,\n    document_id: result.payload?.document_id,\n    document_title: result.payload?.document_title,\n    semantic_score: result.original_score || result.score,\n    boosted_score: result.score,\n    keyword_boost: result.keyword_boost_applied || 0,\n    matched_keywords: result.matched_keywords || [],\n    payload: result.payload  // Cały payload dla późniejszego użycia\n  };\n});\n\n// 3. Build Cohere request\nconst cohereRequest = {\n  query: optimizedQuery,\n  model: RERANK_MODEL,\n  documents: documents,\n  top_n: TOP_N,\n  return_documents: false  // Nie potrzebujemy - mamy metadata\n};\n\n// --- DEBUG INFO ---\nconsole.log('=== COHERE RERANK MAPPING ===');\nconsole.log('Query:', optimizedQuery);\nconsole.log('Documents count:', documents.length);\nconsole.log('Top N:', TOP_N);\nconsole.log('Sample document:', documents[0]?.substring(0, 100) + '...');\n\n// --- OUTPUT ---\nreturn {\n  // Dla Cohere HTTP Request node\n  ...cohereRequest,\n  \n  // Zachowaj metadata do późniejszego mapowania\n  _metadata: metadata,\n  \n  // Stats\n  _stats: {\n    total_documents: documents.length,\n    query_length: optimizedQuery.length,\n    avg_doc_length: Math.round(\n      documents.reduce((sum, doc) => sum + doc.length, 0) / documents.length\n    )\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1376,
+        752
+      ],
+      "id": "e7ef7f9e-8a70-46d0-8783-c3506bf79628",
+      "name": "3C.3 Map to Cohere Format"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.cohere.com/v2/rerank",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "bearer sgK6ox8lclT7rGx1krh9PNhQye3ZoB2V2rWaSwGu"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "={{ $json.model }}"
+            },
+            {
+              "name": "query",
+              "value": "={{ $json.query }}"
+            },
+            {
+              "name": "documents",
+              "value": "={{ $json.documents }}"
+            },
+            {
+              "name": "top_n",
+              "value": "={{ $json.top_n }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1824,
+        736
+      ],
+      "id": "84590d3b-4f23-48f5-b3f1-467662bbd3b6",
+      "name": "5C. Cohere Rerank API - Deep Search",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================\n// MAP COHERE RESPONSE - SIMPLE VERSION\n// ============================================\nconst cohereResponse = $input.first().json;\nconst metadata = $('3C.3 Map to Cohere Format').first().json._metadata;\n\nconst rerankResults = cohereResponse.results || [];\n\n// Map do prostej struktury dla LLM\nconst finalResults = rerankResults.map((cohereResult, position) => {\n  const originalMetadata = metadata[cohereResult.index];\n  \n  return {\n    // Essentials dla LLM\n    content: originalMetadata.payload.child_content,\n    document_title: originalMetadata.payload.document_title,\n    rerank_score: cohereResult.relevance_score,\n    \n    // Metadata\n    original_id: originalMetadata.original_id,\n    document_id: originalMetadata.document_id\n  };\n});\n\n// --- OUTPUT - 1 obiekt z tablicą results ---\nreturn {\n  json: {\n    results: finalResults,  // ✅ Tablica wewnątrz\n    total_count: finalResults.length,\n    model: \"rerank-v3.5\"\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2048,
+        736
+      ],
+      "id": "6ce29656-4c85-4bc9-87e7-c2ff9cd6a93f",
+      "name": "5C.1 Mapuj wyniki rerankingu"
+    },
+    {
+      "parameters": {
+        "content": "## SEGMENT 4: DEEP SEARCH",
+        "height": 400,
+        "width": 1584,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        656,
+        656
+      ],
+      "typeVersion": 1,
+      "id": "64c61099-d585-4872-b8a3-5ea05dec9984",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "00f8f5dc-50a9-44b8-bb54-4b569c0cf49f",
+              "leftValue": "={{ $json.documents }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3856,
+        96
+      ],
+      "id": "f608b64e-b5a8-4bf4-a4b5-f08b018b8e9f",
+      "name": "4A.7 Sprawdź wyniki"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e31f3daf-013b-482f-bd19-175fc95b16a6",
+              "leftValue": "={{ $json.documents }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3872,
+        272
+      ],
+      "id": "d7e5f8df-b8af-4fc8-9eed-3b841adce915",
+      "name": "4B.7 Sprawdź wyniki"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "14f282a0-c774-4a2e-acd4-4a9437b53a75",
+              "leftValue": "={{ $json.documents }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1584,
+        752
+      ],
+      "id": "7d16497a-7aa8-4d5d-972b-c56206affadc",
+      "name": "3C.4 Sprawdź wyniki"
+    },
+    {
+      "parameters": {
+        "jsCode": "return {\n  data: \"Nie znaleziono informacji\"\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3840,
+        768
+      ],
+      "id": "ad00c57c-9507-426f-89e3-32ed3b8cbe61",
+      "name": "Brak informacji - Komunikat"
+    },
+    {
+      "parameters": {
+        "content": "## Brak informacji",
+        "height": 240,
+        "width": 272,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3744,
+        704
+      ],
+      "typeVersion": 1,
+      "id": "991cb54f-719a-4b45-a5cf-1611c29dc3f1",
+      "name": "Sticky Note1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "1. Optymalizacja zapytania (LLM)": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude Haiku": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "1. Optymalizacja zapytania (LLM)",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Parser JSON",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parser JSON": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "1. Optymalizacja zapytania (LLM)",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pobierz dokumenty z Postgres": {
+      "main": [
+        [
+          {
+            "node": "Agreguj listę dokumentów",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agreguj listę dokumentów": {
+      "main": [
+        [
+          {
+            "node": "2. Wybór dokumentów (LLM Router)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. Wybór dokumentów (LLM Router)": {
+      "main": [
+        [
+          {
+            "node": "2.1 Walidacja + Fallback logic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude Haiku1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "2. Wybór dokumentów (LLM Router)",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Parser JSON1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parser JSON1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "2. Wybór dokumentów (LLM Router)",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2.1 Walidacja + Fallback logic": {
+      "main": [
+        [
+          {
+            "node": "3A. Embedding (OpenAI) - Filtered",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3A. Embedding (OpenAI) - Filtered": {
+      "main": [
+        [
+          {
+            "node": "3A. Embedding (OpenAI) - Filtered1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "3B. Embedding (OpenAI) - Full scan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3B. Embedding (OpenAI) - Full scan": {
+      "main": [
+        [
+          {
+            "node": "4B.1 Przygotuj query (bez filtra)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4A.1 Przygotuj query + FILTER": {
+      "main": [
+        [
+          {
+            "node": "4A.2 Diverse search (grouping) + filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4A.2 Diverse search (grouping) + filter": {
+      "main": [
+        [
+          {
+            "node": "4A.3 Sprawdź wyniki + Flatten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4A.3 Sprawdź wyniki + Flatten": {
+      "main": [
+        [
+          {
+            "node": "4A.4 Czy potrzebny fallback?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4A.4 Czy potrzebny fallback?": {
+      "main": [
+        [
+          {
+            "node": "4A.5 Fallback precision + filter",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "4A.6 Merge + Przygotuj Cohere",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4A.5 Fallback precision + filter": {
+      "main": [
+        [
+          {
+            "node": "4A.6 Merge + Przygotuj Cohere",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4A.6 Merge + Przygotuj Cohere": {
+      "main": [
+        [
+          {
+            "node": "4A.7 Sprawdź wyniki",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4B.1 Przygotuj query (bez filtra)": {
+      "main": [
+        [
+          {
+            "node": "4B.2 Diverse search (grouping) - full",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4B.2 Diverse search (grouping) - full": {
+      "main": [
+        [
+          {
+            "node": "4B.3 Sprawdź wyniki + Flatten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4B.3 Sprawdź wyniki + Flatten": {
+      "main": [
+        [
+          {
+            "node": "4B.4 Czy potrzebny fallback?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4B.4 Czy potrzebny fallback?": {
+      "main": [
+        [
+          {
+            "node": "4B.5 Fallback precision - full",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "4B.6 Merge + Przygotuj Cohere",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4B.5 Fallback precision - full": {
+      "main": [
+        [
+          {
+            "node": "4B.6 Merge + Przygotuj Cohere",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4B.6 Merge + Przygotuj Cohere": {
+      "main": [
+        [
+          {
+            "node": "4B.7 Sprawdź wyniki",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5A. Cohere Rerank API - Filtered path": {
+      "main": [
+        [
+          {
+            "node": "5A.1 Mapuj wyniki rerankingu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5B. Cohere Rerank API - Full path": {
+      "main": [
+        [
+          {
+            "node": "5B.1 Mapuj wyniki rerankingu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3A. Embedding (OpenAI) - Filtered1": {
+      "main": [
+        [
+          {
+            "node": "4A.1 Przygotuj query + FILTER",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "1. Optymalizacja zapytania (LLM)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Pobierz dokumenty z Postgres",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "3C. Embedding (OpenAI) - Deep Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3C. Embedding (OpenAI) - Deep Search": {
+      "main": [
+        [
+          {
+            "node": "3C.1 Qdrant Deep Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3C.1 Qdrant Deep Search": {
+      "main": [
+        [
+          {
+            "node": "3C.2 Keyword Boost",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3C.2 Keyword Boost": {
+      "main": [
+        [
+          {
+            "node": "3C.3 Map to Cohere Format",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3C.3 Map to Cohere Format": {
+      "main": [
+        [
+          {
+            "node": "3C.4 Sprawdź wyniki",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5C. Cohere Rerank API - Deep Search": {
+      "main": [
+        [
+          {
+            "node": "5C.1 Mapuj wyniki rerankingu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4A.7 Sprawdź wyniki": {
+      "main": [
+        [
+          {
+            "node": "5A. Cohere Rerank API - Filtered path",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Brak informacji - Komunikat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4B.7 Sprawdź wyniki": {
+      "main": [
+        [
+          {
+            "node": "5B. Cohere Rerank API - Full path",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Brak informacji - Komunikat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3C.4 Sprawdź wyniki": {
+      "main": [
+        [
+          {
+            "node": "5C. Cohere Rerank API - Deep Search",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Brak informacji - Komunikat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a69c8b52-72fe-40c6-b2ce-7b626a965836",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "01562574798e66fae3afac8187176ab7578c4e17109c0f86f293761bab8f163b"
+  },
+  "id": "1bzIlI0fv3nIpuZd",
+  "tags": []
+}

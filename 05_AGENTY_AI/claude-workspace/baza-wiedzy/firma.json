@@ -1,0 +1,60 @@
+{
+  "firma": {
+    "nazwa": "Pixel Network",
+    "wlasciciel": "Paweł Worwa",
+    "domeny": [
+      {
+        "domena": "pixelmarketing.pl",
+        "opis": "Główna strona firmy"
+      },
+      {
+        "domena": "pixelagent.pl",
+        "opis": "Agent / automatyzacje AI"
+      },
+      {
+        "domena": "pixelakademia.pl",
+        "opis": "Platforma kursowa (w budowie, WordPress)"
+      }
+    ]
+  },
+  "uslugi": [
+    {
+      "kategoria": "Strony internetowe",
+      "opis": "Tworzenie stron www i sklepów internetowych"
+    },
+    {
+      "kategoria": "Szkolenia",
+      "opis": "Szkolenia z marketingu internetowego",
+      "platforma": "pixelakademia.pl (WordPress, w budowie)"
+    },
+    {
+      "kategoria": "Kampanie reklamowe",
+      "opis": "Płatne kampanie Ads",
+      "kanaly": ["Google Ads", "Facebook Ads", "Instagram Ads", "TikTok Ads"]
+    }
+  ],
+  "projekty_w_toku": [
+    {
+      "nazwa": "Platforma kursowa",
+      "technologia": "WordPress",
+      "domena": "pixelakademia.pl",
+      "status": "w_budowie"
+    },
+    {
+      "nazwa": "System RAG / Agent centralny",
+      "status": "planowanie"
+    },
+    {
+      "nazwa": "Konsolidacja CRM",
+      "status": "w_trakcie",
+      "systemy": ["Airtable", "HubSpot", "Notion", "FluentCRM (do usunięcia)"]
+    }
+  ],
+  "narzedzia": {
+    "automatyzacje": "n8n",
+    "crm": ["Airtable", "HubSpot"],
+    "zarzadzanie": "Notion",
+    "komunikacja": "Telegram",
+    "strony": "WordPress"
+  }
+}

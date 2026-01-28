@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generator Umów | Pixel Marketing</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container { max-width: 1400px; margin: 0 auto; }
+
+    header {
+      background: white;
+      padding: 20px 30px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo { font-size: 1.5rem; font-weight: bold; color: #667eea; }
+    .logo span { color: #333; }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 20px;
+    }
+
+    .sidebar {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      height: fit-content;
+      position: sticky;
+      top: 20px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      padding: 10px 14px;
+      margin-bottom: 6px;
+      border: 2px solid #e0e0e0;
+      background: white;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #555;
+      text-align: left;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover { border-color: #667eea; color: #667eea; }
+    .nav-btn.active {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-color: transparent;
+    }
+
+    .sidebar-actions { margin-top: 20px; padding-top: 20px; border-top: 1px solid #eee; }
+
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+      margin-bottom: 10px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4); }
+    .btn-secondary { background: #f0f2f5; color: #333; border: 1px solid #ddd; }
+    .btn-secondary:hover { border-color: #667eea; color: #667eea; }
+
+    .main-content {
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .form-section { display: none; }
+    .form-section.active { display: block; }
+    .form-section h2 {
+      font-size: 1.3rem;
+      color: #333;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #f0f2f5;
+    }
+    .form-section h3 { font-size: 1rem; color: #555; margin: 20px 0 12px 0; font-weight: 600; }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; margin-bottom: 5px; color: #555; font-weight: 500; font-size: 0.85rem; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #667eea;
+      background: #f5f7ff;
+    }
+    input[readonly] { background: #f9fafb; color: #666; }
+    textarea { resize: vertical; min-height: 80px; }
+
+    .schedule-table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 0.85rem; }
+    .schedule-table th { background: #f9fafb; padding: 10px; text-align: left; font-weight: 600; color: #555; border: 1px solid #e0e0e0; }
+    .schedule-table td { padding: 6px; border: 1px solid #e0e0e0; vertical-align: top; }
+    .schedule-table input, .schedule-table textarea { padding: 8px; font-size: 0.85rem; }
+    .schedule-table textarea { min-height: 50px; }
+
+    .btn-delete { background: #fee2e2; color: #dc2626; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; }
+    .btn-delete:hover { background: #fecaca; }
+    .btn-add { background: #f0f2f5; color: #333; border: 1px dashed #ccc; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; margin-top: 10px; }
+    .btn-add:hover { border-color: #667eea; color: #667eea; }
+
+    /* PODGLĄD UMOWY */
+    .preview-content {
+      background: white;
+      padding: 40px;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      font-size: 11pt;
+      line-height: 1.5;
+      color: #333;
+      max-width: 210mm;
+      margin: 0 auto;
+      border: 1px solid #ddd;
+    }
+
+    .contract-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-bottom: 15px;
+      border-bottom: 1px solid #ccc;
+      margin-bottom: 20px;
+      font-size: 9pt;
+    }
+    .contract-header .logo-text { font-size: 14pt; font-weight: bold; color: #667eea; margin-bottom: 5px; }
+    .contract-header .logo-text span { color: #333; }
+
+    .contract-footer {
+      display: flex;
+      justify-content: space-between;
+      font-size: 8pt;
+      color: #666;
+      border-top: 1px solid #ccc;
+      padding-top: 10px;
+      margin-top: 30px;
+    }
+
+    .preview-content h1 { text-align: center; font-size: 14pt; margin: 25px 0; font-weight: bold; }
+    .preview-content h2 { text-align: center; font-size: 11pt; margin: 25px 0 10px 0; font-weight: bold; }
+    .preview-content h3 { font-size: 11pt; margin: 15px 0 8px 0; font-weight: bold; }
+
+    .preview-content p { margin: 8px 0; text-align: justify; }
+    .preview-content .highlight { font-weight: bold; }
+    .preview-content ul, .preview-content ol { margin: 8px 0 8px 25px; }
+    .preview-content li { margin: 4px 0; text-align: justify; }
+
+    .preview-content table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 10pt; }
+    .preview-content table th, .preview-content table td { border: 1px solid #999; padding: 8px; text-align: left; }
+    .preview-content table th { background: #f5f5f5; font-weight: bold; }
+
+    .signatures { display: flex; justify-content: space-between; margin-top: 50px; }
+    .signature-place { text-align: center; width: 200px; }
+    .signature-line { border-top: 1px solid #333; margin-top: 60px; padding-top: 5px; }
+
+    .page-break { page-break-before: always; padding-top: 20px; }
+
+    @media (max-width: 900px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+    }
+
+    @media print {
+      body { background: white; padding: 0; }
+      header, .sidebar { display: none !important; }
+      .main-grid { display: block; }
+      .main-content { box-shadow: none; padding: 0; max-height: none; overflow: visible; }
+      .preview-content { border: none; padding: 0; }
+      .contract-footer { position: fixed; bottom: 10mm; left: 20mm; right: 20mm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">Pixel<span>Marketing</span></div>
+      <div>Generator Umów v2.0</div>
+    </header>
+
+    <div class="main-grid">
+      <aside class="sidebar">
+        <nav>
+          <button class="nav-btn active" onclick="showSection('parties')">👥 Strony Umowy</button>
+          <button class="nav-btn" onclick="showSection('subject')">📝 Przedmiot</button>
+          <button class="nav-btn" onclick="showSection('pricing')">💰 Wynagrodzenie</button>
+          <button class="nav-btn" onclick="showSection('schedule')">📅 Harmonogram</button>
+          <button class="nav-btn" onclick="showSection('spec')">📋 Specyfikacja</button>
+          <button class="nav-btn" onclick="showSection('settings')">⚙️ Ustawienia</button>
+          <button class="nav-btn" onclick="showSection('preview')" style="background:#10b981;color:white;border-color:#10b981;">👁️ PODGLĄD</button>
+        </nav>
+
+        <div class="sidebar-actions">
+          <button class="btn btn-primary" onclick="printContract()">🖨️ Drukuj / PDF</button>
+          <button class="btn btn-secondary" onclick="saveTemplate()">💾 Zapisz</button>
+          <button class="btn btn-secondary" onclick="loadTemplate()">📂 Wczytaj</button>
+        </div>
+      </aside>
+
+      <main class="main-content">
+
+        <!-- STRONY UMOWY -->
+        <section id="parties" class="form-section active">
+          <h2>Dane Stron Umowy</h2>
+
+          <h3>📍 Data i miejsce zawarcia</h3>
+          <div class="input-grid">
+            <div class="form-group">
+              <label>Data zawarcia umowy</label>
+              <input type="date" id="contractDate">
+            </div>
+            <div class="form-group">
+              <label>Miejsce zawarcia</label>
+              <input type="text" id="contractPlace" value="Środa Śląska">
+            </div>
+          </div>
+
+          <h3>🏢 Wykonawca (Pixel Marketing)</h3>
+          <div class="input-grid">
+            <div class="form-group">
+              <label>Nazwa firmy</label>
+              <input type="text" id="executorName" value="Pixel Network Paweł Worwa">
+            </div>
+            <div class="form-group">
+              <label>Nazwa handlowa</label>
+              <input type="text" id="executorBrand" value="Pixelmarketing">
+            </div>
+            <div class="form-group">
+              <label>NIP</label>
+              <input type="text" id="executorNIP" value="9131612760">
+            </div>
+            <div class="form-group">
+              <label>REGON</label>
+              <input type="text" id="executorRegon" value="361780521">
+            </div>
+            <div class="form-group">
+              <label>Adres</label>
+              <input type="text" id="executorAddress" value="Mickiewicza 1a/10, 55-300 Środa Śląska">
+            </div>
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" id="executorEmail" value="biuro@pixelmarketing.pl">
+            </div>
+            <div class="form-group">
+              <label>Telefon</label>
+              <input type="tel" id="executorPhone" value="+48 537 163 074">
+            </div>
+          </div>
+
+          <h3>👤 Zamawiający (Klient)</h3>
+          <div class="input-grid">
+            <div class="form-group">
+              <label>Nazwa firmy</label>
+              <input type="text" id="clientName" placeholder="np. ABC Sp. z o.o.">
+            </div>
+            <div class="form-group">
+              <label>Forma prawna (opis)</label>
+              <input type="text" id="clientLegalForm" placeholder="np. SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ">
+            </div>
+            <div class="form-group">
+              <label>Nazwa handlowa</label>
+              <input type="text" id="clientBrand" placeholder="np. ABC Construction">
+            </div>
+            <div class="form-group">
+              <label>NIP</label>
+              <input type="text" id="clientNIP" placeholder="np. 1234567890">
+            </div>
+            <div class="form-group">
+              <label>Adres</label>
+              <input type="text" id="clientAddress" placeholder="np. ul. Przykładowa 1, 00-001 Warszawa">
+            </div>
+            <div class="form-group">
+              <label>Email kontaktowy</label>
+              <input type="email" id="clientEmail" placeholder="np. kontakt@firma.pl">
+            </div>
+            <div class="form-group">
+              <label>Telefon kontaktowy</label>
+              <input type="tel" id="clientPhone" placeholder="np. +48 123 456 789">
+            </div>
+          </div>
+        </section>
+
+        <!-- PRZEDMIOT -->
+        <section id="subject" class="form-section">
+          <h2>Przedmiot Umowy</h2>
+
+          <div class="form-group">
+            <label>Domena docelowa</label>
+            <input type="text" id="serviceDomain" placeholder="np. mojafirma.pl">
+          </div>
+
+          <div class="form-group">
+            <label>Termin dostarczenia materiałów przez Zamawiającego (dni od zawarcia)</label>
+            <input type="number" id="materialsDays" value="5">
+          </div>
+
+          <h3>Wymagane materiały od Zamawiającego</h3>
+          <div class="form-group">
+            <label>Lista materiałów (oddzielone przecinkami)</label>
+            <input type="text" id="requiredMaterials" value="Logo, Zdjęcia, Teksty">
+          </div>
+        </section>
+
+        <!-- WYNAGRODZENIE -->
+        <section id="pricing" class="form-section">
+          <h2>Wynagrodzenie</h2>
+
+          <div class="input-grid">
+            <div class="form-group">
+              <label>Całkowite wynagrodzenie brutto (zł)</label>
+              <input type="number" id="totalAmount" placeholder="np. 7995" step="0.01" onchange="updateAmountWords(); updateDeposit();">
+            </div>
+            <div class="form-group">
+              <label>Kwota słownie</label>
+              <input type="text" id="totalAmountWords" readonly>
+            </div>
+          </div>
+
+          <div class="input-grid">
+            <div class="form-group">
+              <label>Zadatek (50% - automatycznie)</label>
+              <input type="number" id="depositAmount" readonly>
+            </div>
+            <div class="form-group">
+              <label>Zadatek słownie</label>
+              <input type="text" id="depositAmountWords" readonly>
+            </div>
+          </div>
+
+          <div class="input-grid">
+            <div class="form-group">
+              <label>Termin płatności zadatku (dni od podpisania)</label>
+              <input type="number" id="depositDays" value="1">
+            </div>
+            <div class="form-group">
+              <label>Termin płatności końcowej (dni od faktury)</label>
+              <input type="number" id="paymentDays" value="1">
+            </div>
+          </div>
+
+          <div class="input-grid">
+            <div class="form-group">
+              <label>Stawka za prace dodatkowe (zł brutto/h)</label>
+              <input type="number" id="hourlyRate" value="250">
+            </div>
+            <div class="form-group">
+              <label>Stawka VAT (%)}}</label>
+              <select id="vatRate">
+                <option value="23" selected>23%</option>
+                <option value="8">8%</option>
+                <option value="5">5%</option>
+                <option value="0">0% (zwolnienie)</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- HARMONOGRAM -->
+        <section id="schedule" class="form-section">
+          <h2>Harmonogram prac i płatności (Załącznik nr 2)</h2>
+
+          <table class="schedule-table">
+            <thead>
+              <tr>
+                <th style="width:120px;">Termin</th>
+                <th style="width:80px;">Nr etapu</th>
+                <th>Opis etapu</th>
+                <th style="width:110px;">Kwota (zł)</th>
+                <th style="width:40px;"></th>
+              </tr>
+            </thead>
+            <tbody id="scheduleBody"></tbody>
+          </table>
+          <button class="btn-add" onclick="addScheduleRow()">+ Dodaj etap</button>
+
+          <p style="margin-top:15px; font-size:0.85rem; color:#666;">
+            *Uwaga: terminy mogą ulec zmianie w zależności od dostarczenia materiałów dot. realizacji strony internetowej.
+          </p>
+        </section>
+
+        <!-- SPECYFIKACJA -->
+        <section id="spec" class="form-section">
+          <h2>Specyfikacja Serwisu (Załącznik nr 1)</h2>
+
+          <div class="input-grid">
+            <div class="form-group">
+              <label>Technologia wykonania</label>
+              <input type="text" id="specTechnology" value="WordPress">
+            </div>
+            <div class="form-group">
+              <label>Ilość stron/zakładek</label>
+              <input type="text" id="specPages" value="Do 10 zakładek">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Wymagane funkcjonalności (każda w nowej linii)</label>
+            <textarea id="specFeatures" rows="5">Strona wizytówka
+Prezentacja oferty/usług
+Formularz kontaktowy
+Galeria zdjęć
+Polityka prywatności</textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Lista zakładek (każda w nowej linii)</label>
+            <textarea id="specTabs" rows="8">Strona główna
+O firmie
+Oferta
+Zespół
+Kariera
+Aktualności
+Kontakt</textarea>
+          </div>
+        </section>
+
+        <!-- USTAWIENIA -->
+        <section id="settings" class="form-section">
+          <h2>Ustawienia umowy</h2>
+
+          <div class="input-grid">
+            <div class="form-group">
+              <label>Okres gwarancji (miesiące)</label>
+              <input type="number" id="warrantyMonths" value="1">
+            </div>
+            <div class="form-group">
+              <label>Liczba etapów prac</label>
+              <input type="number" id="stagesCount" value="1">
+            </div>
+          </div>
+
+          <div class="input-grid">
+            <div class="form-group">
+              <label>Termin akceptacji etapu (dni robocze)</label>
+              <input type="number" id="acceptanceDays" value="3">
+            </div>
+            <div class="form-group">
+              <label>Max powtórzeń procedury odbioru</label>
+              <input type="number" id="maxRevisions" value="1">
+            </div>
+          </div>
+
+          <div class="input-grid">
+            <div class="form-group">
+              <label>Opóźnienie płatności do wypowiedzenia (dni)</label>
+              <input type="number" id="paymentDelayDays" value="2">
+            </div>
+            <div class="form-group">
+              <label>Brak kontaktu do wypowiedzenia (dni)</label>
+              <input type="number" id="noContactDays" value="7">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Min. opóźnienie Wykonawcy do odstąpienia (dni)</label>
+            <input type="number" id="executorDelayDays" value="95">
+          </div>
+        </section>
+
+        <!-- PODGLĄD -->
+        <section id="preview" class="form-section">
+          <h2>Podgląd Umowy</h2>
+          <div class="preview-content" id="contractPreview"></div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Inicjalizacja
+    document.getElementById('contractDate').value = new Date().toISOString().split('T')[0];
+
+    // Harmonogram domyślny
+    let scheduleRows = [
+      { deadline: '', stage: 'Etap 1', description: 'Przedpłata/ZADATEK – Zapłata zadatku jako części Wynagrodzenia przed przystąpieniem do wykonania Umowy zgodnie z postanowieniami Umowy.', amount: 0 },
+      { deadline: '', stage: 'Etap 2', description: 'Konfiguracja serwera, instalacja oprogramowania WordPress na stronie internetowej, podpięcie domeny do hostingu, rozpoczęcie prac, przesłanie materiałów dot. treści oraz zdjęć na stronie.', amount: 0 },
+      { deadline: '', stage: 'Etap 3', description: 'Przesłanie wersji strony internetowej do poprawek, zgodnie z zapisem umowy wskazanie poprawek na adres e-mail biuro@pixelmarketing.pl', amount: 0 },
+      { deadline: '', stage: 'Etap 4', description: 'Przesłanie wersji strony internetowej do poprawek, zgodnie z zapisem umowy wskazanie poprawek na adres e-mail biuro@pixelmarketing.pl', amount: 0 },
+      { deadline: '', stage: 'Etap 5', description: 'Finalizacja strony internetowej', amount: 0 }
+    ];
+
+    function renderSchedule() {
+      const tbody = document.getElementById('scheduleBody');
+      tbody.innerHTML = '';
+      scheduleRows.forEach((row, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><input type="date" value="${row.deadline}" onchange="scheduleRows[${i}].deadline=this.value"></td>
+          <td><input type="text" value="${row.stage}" onchange="scheduleRows[${i}].stage=this.value"></td>
+          <td><textarea onchange="scheduleRows[${i}].description=this.value">${row.description}</textarea></td>
+          <td><input type="number" value="${row.amount}" step="0.01" onchange="scheduleRows[${i}].amount=parseFloat(this.value)||0"></td>
+          <td><button class="btn-delete" onclick="scheduleRows.splice(${i},1);renderSchedule();">🗑️</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function addScheduleRow() {
+      scheduleRows.push({ deadline: '', stage: `Etap ${scheduleRows.length + 1}`, description: '', amount: 0 });
+      renderSchedule();
+    }
+
+    function showSection(id) {
+      document.querySelectorAll('.form-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      event.target.classList.add('active');
+      if (id === 'preview') generatePreview();
+    }
+
+    // Konwersja kwoty na słowa
+    function amountToWords(amount) {
+      const ones = ['', 'jeden', 'dwa', 'trzy', 'cztery', 'pięć', 'sześć', 'siedem', 'osiem', 'dziewięć'];
+      const tens = ['', '', 'dwadzieścia', 'trzydzieści', 'czterdzieści', 'pięćdziesiąt', 'sześćdziesiąt', 'siedemdziesiąt', 'osiemdziesiąt', 'dziewięćdziesiąt'];
+      const teens = ['dziesięć', 'jedenaście', 'dwanaście', 'trzynaście', 'czternaście', 'piętnaście', 'szesnaście', 'siedemnaście', 'osiemnaście', 'dziewiętnaście'];
+      const hundreds = ['', 'sto', 'dwieście', 'trzysta', 'czterysta', 'pięćset', 'sześćset', 'siedemset', 'osiemset', 'dziewięćset'];
+
+      const convert999 = (n) => {
+        if (n === 0) return '';
+        let r = '';
+        if (Math.floor(n/100) > 0) r += hundreds[Math.floor(n/100)] + ' ';
+        const rem = n % 100;
+        if (rem >= 10 && rem < 20) r += teens[rem-10] + ' ';
+        else {
+          if (Math.floor(rem/10) > 0) r += tens[Math.floor(rem/10)] + ' ';
+          if (rem % 10 > 0) r += ones[rem % 10] + ' ';
+        }
+        return r.trim();
+      };
+
+      amount = Math.round(amount * 100) / 100;
+      const whole = Math.floor(amount);
+      const grosze = Math.round((amount - whole) * 100);
+
+      let result = '';
+      if (whole === 0) result = 'zero';
+      else if (whole < 1000) result = convert999(whole);
+      else if (whole < 1000000) {
+        const tys = Math.floor(whole / 1000);
+        const rem = whole % 1000;
+        if (tys === 1) result = 'tysiąc';
+        else if (tys >= 2 && tys <= 4) result = convert999(tys) + ' tysiące';
+        else result = convert999(tys) + ' tysięcy';
+        if (rem > 0) result += ' ' + convert999(rem);
+      }
+
+      result += ' złotych';
+      if (grosze > 0) result += ' ' + convert999(grosze) + ' groszy';
+      return result + ' brutto';
+    }
+
+    function updateAmountWords() {
+      const amt = parseFloat(document.getElementById('totalAmount').value) || 0;
+      document.getElementById('totalAmountWords').value = amt > 0 ? amountToWords(amt) : '';
+    }
+
+    function updateDeposit() {
+      const total = parseFloat(document.getElementById('totalAmount').value) || 0;
+      const deposit = Math.round(total * 50) / 100;
+      document.getElementById('depositAmount').value = deposit.toFixed(2);
+      document.getElementById('depositAmountWords').value = deposit > 0 ? amountToWords(deposit) : '';
+
+      // Aktualizuj też harmonogram
+      if (scheduleRows.length >= 2) {
+        scheduleRows[0].amount = deposit;
+        scheduleRows[scheduleRows.length - 1].amount = deposit;
+        renderSchedule();
+      }
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return '[DATA]';
+      const d = new Date(dateStr);
+      return d.toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+
+    function formatDateLong(dateStr) {
+      if (!dateStr) return '[DATA]';
+      const d = new Date(dateStr);
+      return d.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    function numberToWords(n) {
+      const words = ['zero', 'jednego', 'dwóch', 'trzech', 'czterech', 'pięciu', 'sześciu', 'siedmiu', 'ośmiu', 'dziewięciu', 'dziesięciu', 'jedenastu', 'dwunastu', 'trzynastu', 'czternastu', 'piętnastu'];
+      return words[n] || n;
+    }
+
+    function generatePreview() {
+      const d = {
+        contractDate: document.getElementById('contractDate').value,
+        contractPlace: document.getElementById('contractPlace').value,
+        executorName: document.getElementById('executorName').value,
+        executorBrand: document.getElementById('executorBrand').value,
+        executorNIP: document.getElementById('executorNIP').value,
+        executorRegon: document.getElementById('executorRegon').value,
+        executorAddress: document.getElementById('executorAddress').value,
+        executorEmail: document.getElementById('executorEmail').value,
+        executorPhone: document.getElementById('executorPhone').value,
+        clientName: document.getElementById('clientName').value || '[NAZWA KLIENTA]',
+        clientLegalForm: document.getElementById('clientLegalForm').value,
+        clientBrand: document.getElementById('clientBrand').value,
+        clientNIP: document.getElementById('clientNIP').value || '[NIP]',
+        clientAddress: document.getElementById('clientAddress').value || '[ADRES]',
+        clientEmail: document.getElementById('clientEmail').value || '[EMAIL]',
+        clientPhone: document.getElementById('clientPhone').value || '[TELEFON]',
+        serviceDomain: document.getElementById('serviceDomain').value || '[DOMENA]',
+        materialsDays: document.getElementById('materialsDays').value,
+        requiredMaterials: document.getElementById('requiredMaterials').value,
+        totalAmount: document.getElementById('totalAmount').value || '[KWOTA]',
+        totalAmountWords: document.getElementById('totalAmountWords').value || '[SŁOWNIE]',
+        depositAmount: document.getElementById('depositAmount').value || '[ZADATEK]',
+        depositAmountWords: document.getElementById('depositAmountWords').value || '[SŁOWNIE]',
+        depositDays: document.getElementById('depositDays').value,
+        paymentDays: document.getElementById('paymentDays').value,
+        hourlyRate: document.getElementById('hourlyRate').value,
+        warrantyMonths: document.getElementById('warrantyMonths').value,
+        stagesCount: document.getElementById('stagesCount').value,
+        acceptanceDays: document.getElementById('acceptanceDays').value,
+        maxRevisions: document.getElementById('maxRevisions').value,
+        paymentDelayDays: document.getElementById('paymentDelayDays').value,
+        noContactDays: document.getElementById('noContactDays').value,
+        executorDelayDays: document.getElementById('executorDelayDays').value,
+        specTechnology: document.getElementById('specTechnology').value,
+        specPages: document.getElementById('specPages').value,
+        specFeatures: document.getElementById('specFeatures').value.split('\n').filter(x=>x.trim()),
+        specTabs: document.getElementById('specTabs').value.split('\n').filter(x=>x.trim())
+      };
+
+      const scheduleHTML = scheduleRows.map(r => `
+        <tr>
+          <td>do ${formatDate(r.deadline)}</td>
+          <td>${r.stage}. ${r.description}</td>
+          <td>${r.amount > 0 ? r.amount.toFixed(2) + ' zł brutto' : ''}</td>
+        </tr>
+      `).join('');
+
+      const featuresHTML = d.specFeatures.map((f,i) => `${i+1}. ${f}`).join('<br>');
+      const tabsHTML = d.specTabs.map((t,i) => `${i+1}. ${t}`).join('<br>');
+
+      document.getElementById('contractPreview').innerHTML = `
+        <div class="contract-header">
+          <div>
+            <div class="logo-text">Pixel<span>Marketing</span></div>
+          </div>
+          <div style="text-align:right;">
+            ${d.executorName}<br>
+            NIP: ${d.executorNIP}<br>
+            Regon: ${d.executorRegon}
+          </div>
+          <div style="text-align:right;">
+            Tel. ${d.executorPhone}<br>
+            ${d.executorEmail}<br>
+            www.pixelmarketing.pl
+          </div>
+        </div>
+
+        <h1>Umowa o wykonanie i wdrożenie sklepu internetowego</h1>
+
+        <p>zawarta w dniu <strong>${formatDate(d.contractDate)} r.</strong> w <strong>${d.contractPlace}</strong> (zwana dalej „<strong>Umową</strong>") pomiędzy:</p>
+
+        <p><strong>${d.executorName}</strong> prowadzący/a działalność gospodarczą pod firmą "${d.executorBrand}" (adres stałego miejsca wykonywania działalności: ${d.executorAddress}), wpisany/a do Centralnej Ewidencji Informacji o Działalności Gospodarczej, posiadający/a NIP ${d.executorNIP}, dalej: „<strong>Wykonawca</strong>"</p>
+
+        <p>a</p>
+
+        <p><strong>${d.clientName}</strong> ${d.clientLegalForm ? d.clientLegalForm : ''} prowadzący/a działalność gospodarczą pod firmą "${d.clientBrand || d.clientName}" (adres stałego miejsca wykonywania działalności: ${d.clientAddress}), wpisany/a do Centralnej Ewidencji Informacji o Działalności Gospodarczej, posiadający/a NIP ${d.clientNIP}, dalej: „<strong>Zamawiający</strong>"</p>
+
+        <p>zwanymi dalej łącznie „<strong>Stronami</strong>", a każde z osobna „<strong>Stroną</strong>".</p>
+
+        <h2>§ 1.<br>Przedmiot Umowy</h2>
+        <p>Przedmiotem Umowy jest:</p>
+        <p>zaprojektowanie wyglądu, zakodowanie go oraz wdrożenie strony internetowej sklepu (dalej: „Serwis") przez Wykonawcę na rzecz Zamawiającego zgodnie z Umową oraz specyfikacją Serwisu, stanowiącą <strong>Załącznik nr 1</strong> oraz według etapów wskazanych w <strong>Harmonogramie prac i płatności</strong> stanowiącym <strong>Załącznik nr 2</strong>;</p>
+        <ol>
+          <li>redakcja i korekta dostarczonych przez Zamawiającego tekstów oraz umieszczenie ich w Serwisie;</li>
+          <li>instalacja i uruchomienie Serwisu na skonfigurowanym przez Zamawiającego serwerze WWW;</li>
+          <li>przeniesienie majątkowych praw autorskich i praw zależnych do stworzonych przez Wykonawcę utworów w zakresie określonym Umową.</li>
+        </ol>
+
+        <h2>§ 2.<br>Zasady współpracy</h2>
+        <ol>
+          <li>Wykonawca zobowiązuje się do wykonywania przedmiotu Umowy z należytą starannością oraz według zasad przyjętych w branży.</li>
+          <li>Koncepcja wizualna Serwisu przedstawiona w trakcie jego projektowania może nieznacznie różnić się po jego zakodowaniu z uwagi na warunki techniczne.</li>
+          <li>Wykonawca zobowiązany jest do zapewnienia sobie materiałów i narzędzi (oprogramowania itp.) niezbędnych do realizacji przedmiotu Umowy.</li>
+          <li>Wykonawca może powierzyć osobom trzecim czynności wynikające z Umowy, przy czym za działania lub zaniechania tych osób trzecich będzie odpowiedzialna jak za własne działania lub zaniechania.</li>
+          <li>Wykonawca zobowiązany jest udzielać Zamawiającemu wszelkich informacji o przebiegu realizowania przez nią przedmiotu Umowy.</li>
+          <li>Zamawiający zobowiązany jest do współdziałania z Wykonawcą na każdym etapie wykonywania przez niego przedmiotu Umowy, a w szczególności poprzez dokonywanie wspólnych uzgodnień co do funkcjonalności i wyglądu oraz do zatwierdzania przedkładanych mu przez Wykonawcę do akceptacji opracowań lub formułowania uwag w ustalonych terminach.</li>
+          <li>Zamawiający zobowiązany jest do dostarczenia odpowiednich i wolnych od wad prawnych następujących materiałów:
+            <br>a. ${d.requiredMaterials}
+            <br><br>i innych wskazanych przez Wykonawcę materiałów lub wyjaśnień potrzebnych do wykonania przedmiotu Umowy w terminie <strong>${d.materialsDays} dni</strong> od dnia zawarcia Umowy. Opóźnienie Zamawiającego w dostarczeniu niezbędnych materiałów wskazanych w zdaniu poprzedzającym może prowadzić do przesunięcia terminów realizacji Serwisu, za które Wykonawca nie ponosi odpowiedzialności.</li>
+          <li>Wszelkie informacje przekazywane wzajemnie przez Strony w związku z wykonywaniem Umowy, będą przekazywane pocztą elektroniczną. Strony ustalają następujące dane adresowe do kontaktu:
+            <br>a. dla Wykonawcy – e-mail: ${d.executorEmail}, telefon: ${d.executorPhone}
+            <br>b. dla Zamawiającego: e-mail: ${d.clientEmail}, telefon: ${d.clientPhone}</li>
+          <li>Wdrożenie Serwisu nastąpi w domenie docelowej <strong>${d.serviceDomain}</strong>, zapewnionej przez Zamawiającego.</li>
+          <li>W przypadku wystąpienia w trakcie realizacji Umowy konieczności modyfikacji jej przedmiotu, określonego w § 1 Umowy, Zamawiający niezwłocznie poinformuje o tym Wykonawcę drogą e-mailową. Wykonawca ma prawo do ponownej wyceny zlecenia i rozwiązania Umowy oraz zawarcia umowy uwzględniającej nowe warunki i założenia współpracy.</li>
+          <li>W trakcie wykonywania przedmiotu Umowy, Zamawiający ma prawo zlecić Wykonawcy wykonanie prac dodatkowych (za dodatkowym wynagrodzeniem), wykraczających poza określony przedmiot Umowy np. rozbudowy i zmiany w przedmiocie Umowy spowodowane dostarczeniem nowych materiałów, których wynikiem jest modyfikacja dotychczasowo zaimplementowanych funkcjonalności. W takim przypadku Wykonawca przedstawi Zamawiającemu do akceptacji wycenę prac dodatkowych oraz projekt zmian w Harmonogramie prac i płatności. Zaakceptowana zmiana zakresu prac i czasu realizacji Umowy wymaga wprowadzenia do Umowy aneksem.</li>
+        </ol>
+
+        <h2>§ 3.<br>Sposób wykonania Serwisu</h2>
+        <ol>
+          <li>Wykonanie Serwisu składa się z <strong>${d.stagesCount}</strong> etapu, określonego w Załączniku nr 2 do Umowy (dalej: „<strong>Etapy prac</strong>"). Przystąpienie do prac nastąpi po zapłaceniu Wykonawcy zadatku w terminie uzgodnionym w § 7 ust. 1.</li>
+          <li>Przedmiot umowy zrealizowany w ramach poszczególnego Etapu prac zostanie każdorazowo przekazany Zamawiającemu do akceptacji.</li>
+          <li>Zamawiający zobowiązuje się do akceptacji poszczególnego Etapu prac lub zgłoszenia uwag w terminie <strong>${d.acceptanceDays} dni roboczych</strong> od dnia przedstawienia przez Zamawiającego Etapu prac do akceptacji. Uwagi bądź akceptacja zostaną zgłoszone przez Zamawiającego za pośrednictwem poczty elektronicznej.</li>
+          <li>W przypadku zgłoszenia uwag przez Zamawiającego Wykonawca, z zastrzeżeniem zdania drugiego niniejszego ustępu, zobowiązany jest je uwzględnić i ponownie przedstawić Etap prac do akceptacji w terminie nie dłuższym niż ${d.acceptanceDays} dni roboczych od dnia zgłoszenia uwag przez Zamawiającego. Wykonawca jest upoważniony do nieuwzględnienia uwag zaprzeczających wcześniejszym zmianom lub zaakceptowanym materiałom lub elementom Serwisu.</li>
+          <li>W przypadku zgłoszenia kolejnych uwag, procedura określona w ust. 3-5 powyżej zostanie powtórzona, przy czym procedura ponownego odbioru może zostać powtórzona nie więcej niż <strong>${d.maxRevisions} razy</strong>.</li>
+          <li>Ostateczny odbiór poszczególnego Etapu prac zostaje dokonany z momentem wyczerpania procedury, o której mowa w ustępach powyżej.</li>
+          <li>Każda zgłaszana przez Zamawiającego propozycja zmian powinna być konkretna, tzn. szczegółowo wskazywać zmieniany element i kierunek zmiany. Wykonawca nie ma obowiązku uwzględniania uwag lub propozycji zmian zmierzających do uzyskania odmiennego efektu wizualnego niż umówiony.</li>
+          <li>Ostateczny projekt graficzny Serwisu powstaje z momentem wyczerpania procedury, o której mowa w ust. 6 powyżej. W przypadku niezgłoszenia przez Zamawiającego proponowanych zmian lub uwag w terminach określonych w ust. powyżej, ostateczny projekt graficzny Serwisu zostaje ustalony samodzielnie przez Wykonawcę.</li>
+          <li>W przypadku zgłoszenia przez Zamawiającego uwag do uprzednio zaakceptowanych materiałów lub elementów Serwisu, Wykonawca będzie uprawniony do dodatkowego wynagrodzenia za prace wykonane w związku z uwzględnieniem uwag Zamawiającego do uprzednio zaakceptowanych materiałów lub elementów Serwisu, o czym poinformuje Zamawiającego.</li>
+        </ol>
+
+        <h2>§ 4.<br>Terminy wykonania prac</h2>
+        <ol>
+          <li>Terminy oraz szczegóły wykonania prac każdego z etapów Umowy zostały określone w Załączniku nr 2 do Umowy - Harmonogram prac i płatności.</li>
+          <li>W razie przekroczenia przez Wykonawcę terminów określonych w Załączniku nr 2 na skutek zgłoszenia uwag przez Zamawiającego po terminie wskazanym w Umowie lub dodatkowych prac wskazanych w § 2 ust. 11 terminy określone w Załączniku nr 2 ulegną odpowiedniemu przesunięciu lub przedłużeniu, za które Wykonawca nie ponosi odpowiedzialności.</li>
+          <li>Wykonawca poinformuje Zamawiającego o każdym możliwym przesunięciu terminów realizacji prac.</li>
+        </ol>
+
+        <h2>§ 5.<br>Gwarancja</h2>
+        <ol>
+          <li>Wykonawca zapewni gwarancję na prawidłowe działanie kodu Serwisu przez okres <strong>${d.warrantyMonths} miesiąca</strong> licząc od dnia akceptacji Serwisu testowego.</li>
+          <li>Gwarancja nie obejmuje przypadków dokonania w Serwisie modyfikacji przez osobę inną niż Wykonawca, a w szczególności, gdy Zamawiający lub osoba trzecia:
+            <br>a. zmodyfikowała kod lub grafikę Serwisu;
+            <br>b. nie przeprowadza potrzebnych aktualizacji motywów, wtyczek i innych elementów Serwisu;
+            <br>c. zainstalowała wtyczki uniemożliwiające poprawne funkcjonowanie Serwisu;
+            <br>d. zmieniła sprzęt, warunki techniczne lub oprogramowanie na serwerze, które wpływa na funkcjonowanie Serwisu;
+            <br>e. dopuściła się umyślnego bądź nieumyślnego udostępnienia danych dostępowych, w tym haseł, osobom trzecim lub utworzyła hasło o obniżonej sile (łatwe do złamania np. admin, biuro, firma) - co mogło doprowadzić do zaburzenia funkcjonowania Serwisu.</li>
+          <li>Wykonawca nie ponosi odpowiedzialności za szkody i błędy, które powstały wskutek czynników od niego niezależnych (w tym: szkody wynikłe z błędnego administrowania Serwisem oraz z chwilą, kiedy Zamawiający przekazał hasła dostępu osobom trzecim itp.).</li>
+          <li>Nieprawidłowości czy wady powodujące niemożliwość używania Serwisu zostaną usunięte przez Wykonawcę niezwłocznie, nie później jednak niż w okresie do 14 (słownie: czternaście) dni roboczych, licząc od dnia ich zgłoszenia. Inne wady o nie kluczowym znaczeniu dla działania Serwisu mogą zostać usunięte w okresie do 14 (słownie: czternaście) dni roboczych, licząc od dnia ich zgłoszenia.</li>
+          <li>Wszystkie błędy w działaniu Serwisu niepodlegające gwarancji oraz po upływie czasu gwarancji, Wykonawca może przyjąć jako nowe zlecenie podlegające odrębnemu od Umowy wynagrodzeniu.</li>
+        </ol>
+
+        <h2>§ 6.<br>Przeniesienie majątkowych praw autorskich</h2>
+        <ol>
+          <li>Z chwilą otrzymania całości wynagrodzenia określonego w Umowie Wykonawca przenosi na Zamawiającego autorskie prawa majątkowe do Serwisu powstałego w związku z zawarciem i wykonaniem Umowy (w niniejszym paragrafie zwanego dalej: „Utworem"), bez żadnych ograniczeń czasowych i terytorialnych, tj. zarówno na terenie Polski, jak i za granicą na następujących polach eksploatacji:
+            <br><br><strong>I. W ODNIESIENIU DO ELEMENTÓW UTWORU NIE BĘDĄCYCH PROGRAMAMI KOMPUTEROWYMI:</strong>
+            <br>a. utrwalanie i zwielokrotnianie Utworu, w szczególności: utrwalanie i zwielokrotnianie wszelkimi znanymi technikami, w szczególności techniką drukarską, reprograficzną, zapisu magnetycznego, cyfrową, zapisu światłoczułego, komputerowego; wytwarzanie nieograniczonej liczby egzemplarzy i wydań na dowolnych nośnikach;
+            <br>b. obrót oryginałami i egzemplarzami Utworu, w szczególności: wprowadzanie do obrotu oryginałów oraz nieograniczonej liczby egzemplarzy Utworu na terytorium Polski oraz wszystkich pozostałych państw świata, najem, użyczanie i dzierżawa oryginałów oraz nieograniczonej liczby egzemplarzy Utworu wszelkiego rodzaju, na terytorium Polski oraz wszystkich pozostałych państw;
+            <br>c. rozpowszechnianie Utworu w całości lub w części, w szczególności: publiczne wykonanie, wystawienie, wyświetlenie, odtworzenie oraz nadawanie i reemitowanie, a także publiczne udostępnianie Utworu w taki sposób, aby każdy mógł mieć do niego dostęp w miejscu i w czasie przez siebie wybranym, publiczne prezentowanie, w szczególności podczas konferencji, spotkań, prelekcji, udostępnianie w Internecie, w tym w mediach społecznościowych;
+            <br>d. wprowadzanie w całości lub w części do pamięci komputera lub do sieci multimedialnych i telekomunikacyjnych (w tym ogólnie dostępnych w rodzaju sieci Internet) i udostępniania ich użytkownikom takich sieci w sposób umożliwiający im od płatne lub bezpłatne zapoznanie się z Utworem;
+            <br>e. zapisanie Utworu w pamięci trwałej komputera, innego urządzenia lub na innych nośnikach materialnych;
+            <br>f. zapisanie Utworu w pamięci operacyjnej komputera lub innego urządzenia;
+            <br>g. przekazywanie lub przesyłanie zapisu Utworu pomiędzy komputerami i serwerami przy pomocy wszelkiego rodzaju środków i technik;
+            <br>h. wymiana nośników, na których Utwór utrwalono;
+            <br>i. korzystanie z Utworu w całości lub w części (w tym w połączeniu z innymi utworami lub treściami) w ramach reklamy prowadzonej za pomocą dowolnych środków;
+            <br>j. korzystanie i rozpowszechnianie Utworu przy użyciu technologii VR, AR i MR;
+            <br>k. łączenie Utworu z innymi utworami lub treściami i korzystanie z materiałów powstałych w wyniku tego połączenia na wszystkich polach eksploatacji wymienionych w niniejszej sekcji.
+            <br><br><strong>II. W ODNIESIENIU DO ELEMENTÓW UTWORU BĘDĄCYCH PROGRAMAMI KOMPUTEROWYMI:</strong>
+            <br>a. trwałe lub czasowe zwielokrotnienie Utworu w całości lub w części jakimikolwiek środkami i w jakiejkolwiek formie;
+            <br>b. tłumaczenie, przystosowywanie, zmiana układu lub wprowadzenie innych zmian;
+            <br>c. publiczne rozpowszechnianie Utworu;
+            <br>d. eksploatacja w całości lub we fragmentach za pomocą jakichkolwiek nowych technologii;
+            <br>e. wykorzystywanie w ramach dowolnych działań telekomunikacyjnych;
+            <br>f. wykonanie dowolnej ilości kopii Utworu;
+            <br>g. zwielokrotnianie kodu źródłowego lub tłumaczenia jego formy (dekompilacja);
+            <br>h. korzystanie z Utworu w celach marketingowych lub promocji.</li>
+          <li>Wyłączne prawo do korzystania i rozporządzania, o którym mowa w ust. 1 powyżej, Zamawiający może przenieść bez ograniczeń na osoby trzecie.</li>
+          <li>Strony postanawiają, że w razie pojawienia się nowych pól eksploatacji nieznanych Stronom w chwili podpisywania Umowy, Wykonawca zobowiązany będzie w terminie 14 dni od dnia złożenia przez Zamawiającego pisemnego oświadczenia, przenieść na Zamawiającego autorskie prawa majątkowe na wskazanym polu eksploatacji za dodatkowym, uzgodnionym przez Strony wynagrodzeniem.</li>
+          <li>Wykonawca wyraża bezterminową zgodę na dokonywanie przez Zamawiającego opracowań utworu, w szczególności zmian, przeróbek i adaptacji bez prawa do jakiegokolwiek dodatkowego wynagrodzenia z tego tytułu.</li>
+          <li>W razie, gdy przeróbki i inne opracowania utworu, o których mowa powyżej, stanowić będą przedmiot zależnych praw autorskich w rozumieniu Ustawy z dnia 4 lutego 1994 r. o prawie autorskim i prawach pokrewnych Wykonawca przenosi na Zamawiającego wyłączne prawo zezwalania na wykonywanie zależnego prawa autorskiego do tego przedmiotu na wskazanych powyżej polach eksploatacji.</li>
+          <li>Modyfikacje i inne opracowania Serwisu przez Zamawiającego lub osoby trzecie przez czas trwania gwarancji na Serwis mogą wyłączyć gwarancję zgodnie z § 5 Umowy.</li>
+          <li>System CMS WordPress udostępniany jest na darmowej licencji GNU (GPL) i nie podlega licencjonowaniu przez Wykonawcę na rzecz Zamawiającego.</li>
+          <li>W przypadku, gdy na potrzeby realizacji Umowy Wykonawca wykorzystywać będzie lub przekazywać Zamawiającemu utwory stworzone przez osoby trzecie, co do których Wykonawca uzyska wyłącznie licencję na ich wykorzystanie, Wykonawca zobowiązany jest udzielić Zamawiającemu stosownej licencji lub sublicencji, uprawniającej do wykorzystania utworu stworzonego przez osobę trzecią.</li>
+          <li>Wykonawca może się powoływać na Zamawiającego oraz wykorzystywać firmę, logo oraz znak towarowy Zamawiającego w swoich materiałach promocyjnych i marketingowych oraz może wykorzystywać materiały wytworzone w ramach Umowy dla własnych uzasadnionych celów promocyjnych i marketingowych, włącznie z prezentacją tych materiałów innym zamawiającym i inwestorom. Ponadto Wykonawca może zamieszczać w mediach informacje na temat współpracy z Zamawiającym i jej zakresu, jednakże zamieszczenie takiego materiału wymagać będzie każdorazowo uprzedniej akceptacji Zamawiającego.</li>
+        </ol>
+
+        <h2>§ 7.<br>Wynagrodzenie</h2>
+        <ol>
+          <li>Z tytułu wykonania Umowy, Zamawiający zapłaci Wykonawcy wynagrodzenie w wysokości <strong>${d.totalAmount} zł brutto</strong> (słownie: ${d.totalAmountWords}) (dalej: „Wynagrodzenie"). Kwota wynagrodzenia będzie zawierać kwotę podatku VAT zgodną z obowiązującymi przepisami.</li>
+          <li>Wynagrodzenie jest płatne etapami, gdzie:
+            <br>a. pierwsza płatność (zadatku) w wysokości <strong>${d.depositAmount} zł brutto</strong> (słownie: ${d.depositAmountWords}) nastąpi w terminie <strong>${d.depositDays}</strong> (słownie: ${numberToWords(parseInt(d.depositDays))}) dni od dnia podpisania Umowy,
+            <br>b. kolejne każdorazowo po wykonaniu kolejnego etapu prac według etapów i w wysokości określonych w Załączniku nr 2
+            <br>c. Kolejne transze wynagrodzenia płatne będą w terminie <strong>${d.paymentDays}</strong> (słownie: ${numberToWords(parseInt(d.paymentDays))}) dni od dnia otrzymania faktury końcowej VAT wystawionej przez Wykonawcę.</li>
+          <li>Płatność Wynagrodzenia nastąpi przelewem na rachunek bankowy wskazany przez Wykonawcę.</li>
+          <li>Wynagrodzenie określone w ust. 1 powyżej obejmuje wynagrodzenie za przeniesienie majątkowych praw autorskich.</li>
+          <li>Prace dodatkowe rozliczane będą na bazie uzgodnionego pomiędzy Stronami wynagrodzenia godzinowego w wysokości <strong>${d.hourlyRate} zł brutto</strong> (słownie: ${amountToWords(parseFloat(d.hourlyRate)).replace(' brutto','')}) brutto/h pracy.</li>
+          <li>Za dzień zapłaty przyjmuje się datę wpływu Wynagrodzenia na rachunek Wykonawcy.</li>
+        </ol>
+
+        <h2>§ 8.<br>Czas trwania Umowy</h2>
+        <ol>
+          <li>Umowa wchodzi w życie z dniem zawarcia i zostaje zawarta na czas realizacji przedmiotu Umowy.</li>
+        </ol>
+
+        <h2>§ 9.<br>Rozwiązanie Umowy</h2>
+        <ol>
+          <li>Zamawiający może odstąpić od Umowy bez wyznaczania dodatkowego terminu, jeżeli opóźnienie Wykonawcy względem poszczególnych terminów realizacji Przedmiotu Umowy wynosi co najmniej <strong>${d.executorDelayDays} dni kalendarzowych</strong> i nastąpiło wyłącznej winy Wykonawcy.</li>
+          <li>Wykonawca może wypowiedzieć Umowę ze skutkiem natychmiastowym z zachowaniem dotychczasowego otrzymanego Wynagrodzenia w wypadku:
+            <br>a. opóźnienia w płatnościach ze strony Zamawiającego przekraczającego <strong>${d.paymentDelayDays}</strong> (słownie: ${numberToWords(parseInt(d.paymentDelayDays))}) dni;
+            <br>b. braku kontaktu lub braku decyzji lub akceptacji ze strony Zamawiającego przekraczającego <strong>${d.noContactDays}</strong> (słownie: ${numberToWords(parseInt(d.noContactDays))}) dni.</li>
+          <li>W przypadku wypowiedzenia Umowy przez Wykonawcę na podstawie ust. 2 powyżej, udostępni on dotychczas stworzone materiały Zamawiającemu na zasadach ustalonych w Umowie oraz:
+            <br>a. nie następują skutki wskazane w § 6 Umowy, w szczególności przeniesienie na Zamawiającego autorskich praw majątkowych do Utworów stworzonych przez Wykonawcę;
+            <br>b. zapłacone przez Zamawiającego wynagrodzenie nie ulega zwrotowi.</li>
+          <li>Odstąpienie lub wypowiedzenie Umowy wymaga złożenia oświadczenia w formie pisemnej pod rygorem nieważności.</li>
+        </ol>
+
+        <h2>§ 10.<br>Postanowienia końcowe</h2>
+        <ol>
+          <li>Umowa oraz wszelkie zmiany Umowy wymagają dochowania formy pisemnej pod rygorem nieważności.</li>
+          <li>Wszelkie informacje, dokumenty, materiały, wezwania, zawiadomienia i oświadczenia, dla których Umowa nie zastrzega formy pisemnej, mogą być przekazywane drugiej Stronie w postaci elektronicznej, za pomocą poczty elektronicznej.</li>
+          <li>Strony dążyć będą do polubownego rozstrzygania ewentualnych sporów mogących wyniknąć w związku z wykonaniem, niewykonaniem lub nienależytym wykonaniem Umowy. W przypadku nieosiągnięcia porozumienia, spór rozstrzygać będzie sąd właściwy dla siedziby Wykonawcy.</li>
+          <li>Jeżeli którekolwiek z postanowień Umowy okaże się nieważne, pozostałe jej postanowienia zachowują moc, a Strony zastąpią to nieważne postanowienie innym, mającym moc prawną i skutek ekonomiczny możliwie najbardziej zbliżony do postanowienia nieważnego.</li>
+          <li>Integralną częścią Umowy są następujące załączniki:
+            <br>a. Załącznik nr 1 – Specyfikacja Serwisu.
+            <br>b. Załącznik nr 2 – Harmonogram prac i płatności.</li>
+          <li>Umowa została sporządzona w dwóch jednobrzmiących egzemplarzach, po jednym dla każdej ze Stron.</li>
+        </ol>
+
+        <div class="signatures">
+          <div class="signature-place">
+            <strong>ZAMAWIAJĄCY</strong>
+            <div class="signature-line"></div>
+          </div>
+          <div class="signature-place">
+            <strong>WYKONAWCA</strong>
+            <div class="signature-line"></div>
+          </div>
+        </div>
+
+        <div class="contract-footer">
+          <div>${d.executorName}</div>
+          <div>NIP: ${d.executorNIP} | Regon: ${d.executorRegon}</div>
+          <div>Strony internetowe & marketing</div>
+          <div>${d.executorPhone} | ${d.executorEmail} | www.pixelmarketing.pl</div>
+        </div>
+
+        <!-- ZAŁĄCZNIK 1 -->
+        <div class="page-break"></div>
+        <h2>Załącznik nr 1 – Specyfikacja Serwisu</h2>
+
+        <table>
+          <tr>
+            <th>Technologia wykonania strony:</th>
+            <td>${d.specTechnology}</td>
+          </tr>
+          <tr>
+            <th>Domena:</th>
+            <td>${d.serviceDomain}</td>
+          </tr>
+          <tr>
+            <th>Ilość stron do wykonania:</th>
+            <td>${d.specPages}</td>
+          </tr>
+        </table>
+
+        <h3>Wymagane funkcjonalności strony:</h3>
+        <p>${featuresHTML}</p>
+
+        <h3>Zakładki:</h3>
+        <p>${tabsHTML}</p>
+
+        <div class="contract-footer">
+          <div>${d.executorName}</div>
+          <div>NIP: ${d.executorNIP} | Regon: ${d.executorRegon}</div>
+          <div>Strony internetowe & marketing</div>
+          <div>${d.executorPhone} | ${d.executorEmail} | www.pixelmarketing.pl</div>
+        </div>
+
+        <!-- ZAŁĄCZNIK 2 -->
+        <div class="page-break"></div>
+        <h2>Załącznik nr 2 – Harmonogram prac i płatności</h2>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Termin realizacji</th>
+              <th>Opis etapu</th>
+              <th>Kwota do zapłaty po akceptacji etapu</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${scheduleHTML}
+          </tbody>
+        </table>
+
+        <p style="margin-top:20px;font-size:10pt;">*Uwaga terminy mogą ulec zmianie w zależności od dostarczenia materiałów dot. Realizacji strony internetowej.</p>
+
+        <div class="contract-footer">
+          <div>${d.executorName}</div>
+          <div>NIP: ${d.executorNIP} | Regon: ${d.executorRegon}</div>
+          <div>Strony internetowe & marketing</div>
+          <div>${d.executorPhone} | ${d.executorEmail} | www.pixelmarketing.pl</div>
+        </div>
+      `;
+    }
+
+    function printContract() {
+      showSection('preview');
+      generatePreview();
+      setTimeout(() => window.print(), 300);
+    }
+
+    function saveTemplate() {
+      const data = {
+        contractDate: document.getElementById('contractDate').value,
+        contractPlace: document.getElementById('contractPlace').value,
+        executorName: document.getElementById('executorName').value,
+        executorBrand: document.getElementById('executorBrand').value,
+        executorNIP: document.getElementById('executorNIP').value,
+        executorRegon: document.getElementById('executorRegon').value,
+        executorAddress: document.getElementById('executorAddress').value,
+        executorEmail: document.getElementById('executorEmail').value,
+        executorPhone: document.getElementById('executorPhone').value,
+        clientName: document.getElementById('clientName').value,
+        clientLegalForm: document.getElementById('clientLegalForm').value,
+        clientBrand: document.getElementById('clientBrand').value,
+        clientNIP: document.getElementById('clientNIP').value,
+        clientAddress: document.getElementById('clientAddress').value,
+        clientEmail: document.getElementById('clientEmail').value,
+        clientPhone: document.getElementById('clientPhone').value,
+        serviceDomain: document.getElementById('serviceDomain').value,
+        materialsDays: document.getElementById('materialsDays').value,
+        requiredMaterials: document.getElementById('requiredMaterials').value,
+        totalAmount: document.getElementById('totalAmount').value,
+        depositDays: document.getElementById('depositDays').value,
+        paymentDays: document.getElementById('paymentDays').value,
+        hourlyRate: document.getElementById('hourlyRate').value,
+        vatRate: document.getElementById('vatRate').value,
+        warrantyMonths: document.getElementById('warrantyMonths').value,
+        stagesCount: document.getElementById('stagesCount').value,
+        acceptanceDays: document.getElementById('acceptanceDays').value,
+        maxRevisions: document.getElementById('maxRevisions').value,
+        paymentDelayDays: document.getElementById('paymentDelayDays').value,
+        noContactDays: document.getElementById('noContactDays').value,
+        executorDelayDays: document.getElementById('executorDelayDays').value,
+        specTechnology: document.getElementById('specTechnology').value,
+        specPages: document.getElementById('specPages').value,
+        specFeatures: document.getElementById('specFeatures').value,
+        specTabs: document.getElementById('specTabs').value,
+        scheduleRows: scheduleRows
+      };
+      localStorage.setItem('contractTemplate', JSON.stringify(data));
+      alert('✅ Szablon zapisany!');
+    }
+
+    function loadTemplate() {
+      const saved = localStorage.getItem('contractTemplate');
+      if (!saved) { alert('❌ Brak zapisanego szablonu'); return; }
+      const d = JSON.parse(saved);
+
+      Object.keys(d).forEach(key => {
+        const el = document.getElementById(key);
+        if (el) el.value = d[key];
+      });
+
+      if (d.scheduleRows) {
+        scheduleRows = d.scheduleRows;
+        renderSchedule();
+      }
+
+      updateAmountWords();
+      updateDeposit();
+      alert('✅ Szablon wczytany!');
+    }
+
+    // Init
+    renderSchedule();
+  </script>
+</body>
+</html>

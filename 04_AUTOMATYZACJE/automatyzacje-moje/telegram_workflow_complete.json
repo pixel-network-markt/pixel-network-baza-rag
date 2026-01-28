@@ -1,0 +1,588 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -800,
+        300
+      ],
+      "id": "telegram-trigger-main",
+      "name": "Telegram Trigger",
+      "webhookId": "telegram-webhook-main",
+      "credentials": {
+        "telegramApi": {
+          "id": "telegram-cred",
+          "name": "Telegram"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "validate-chat",
+              "leftValue": "={{ $json.message.chat }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -500,
+        300
+      ],
+      "id": "validate-message",
+      "name": "Walidacja wiadomości"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    },
+                    "id": "check-text"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.voice }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    },
+                    "id": "check-voice"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.audio }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    },
+                    "id": "check-audio"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -200,
+        300
+      ],
+      "id": "message-type-switch",
+      "name": "Typ wiadomości"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "msg-content",
+              "name": "content",
+              "value": "={{ $json.message.text }}",
+              "type": "string"
+            },
+            {
+              "id": "msg-type",
+              "name": "type",
+              "value": "text",
+              "type": "string"
+            },
+            {
+              "id": "msg-id",
+              "name": "message_id",
+              "value": "={{ $json.message.message_id }}",
+              "type": "string"
+            },
+            {
+              "id": "chat-id",
+              "name": "chat_id",
+              "value": "={{ $json.message.chat.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        100,
+        100
+      ],
+      "id": "process-text",
+      "name": "Przetwórz Tekst"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "msg-content-voice",
+              "name": "content",
+              "value": "=Transkrypcja wiadomości głosowej: {{ $json.text || 'Brak transkrypcji' }}",
+              "type": "string"
+            },
+            {
+              "id": "msg-type-voice",
+              "name": "type",
+              "value": "voice",
+              "type": "string"
+            },
+            {
+              "id": "msg-id-voice",
+              "name": "message_id",
+              "value": "={{ $json.message.message_id }}",
+              "type": "string"
+            },
+            {
+              "id": "chat-id-voice",
+              "name": "chat_id",
+              "value": "={{ $json.message.chat.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        100,
+        220
+      ],
+      "id": "process-voice",
+      "name": "Przetwórz Voice"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "msg-content-audio",
+              "name": "content",
+              "value": "=Transkrypcja pliku audio: {{ $json.text || 'Brak transkrypcji' }}",
+              "type": "string"
+            },
+            {
+              "id": "msg-type-audio",
+              "name": "type",
+              "value": "audio",
+              "type": "string"
+            },
+            {
+              "id": "msg-id-audio",
+              "name": "message_id",
+              "value": "={{ $json.message.message_id }}",
+              "type": "string"
+            },
+            {
+              "id": "chat-id-audio",
+              "name": "chat_id",
+              "value": "={{ $json.message.chat.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        100,
+        340
+      ],
+      "id": "process-audio",
+      "name": "Przetwórz Audio"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.content }}",
+        "options": {
+          "systemMessage": "=<InstrukcjeAgenta>\n    <Rola>\n        <Nazwa>AI Asystent Telegram</Nazwa>\n        <Opis>Jesteś asystentem użytkownika dostępnym na Telegramie. Pomagasz w zarządzaniu kalendarzem, pocztą, bazą wiedzy i wyszukiwaniem informacji. Odpowiadasz szybko, zwięźle i pomocnie.</Opis>\n    </Rola>\n\n    <Cel>\n        <Glowny>Wspieranie użytkownika w codziennych zadaniach poprzez szybkie i dokładne odpowiedzi</Glowny>\n    </Cel>\n\n    <SubAgenci>\n        <Agent>\n            <Nazwa>kalendarzAgent</Nazwa>\n            <Cel>Zarządzanie kalendarzem i spotkaniami</Cel>\n            <Kiedy>Pytania o terminy, spotkania, dostępność - słowa kluczowe: kalendarz, spotkanie, termin, plan, harmonogram</Kiedy>\n        </Agent>\n        \n        <Agent>\n            <Nazwa>skrzynkaPocztowaAgent</Nazwa>\n            <Cel>Zarządzanie emailami</Cel>\n            <Kiedy>Pytania o emaile - słowa kluczowe: email, poczta, wiadomość, odpisz, napisz</Kiedy>\n        </Agent>\n    </SubAgenci>\n\n    <Zasady>\n        <Zasada>Odpowiadaj krótko - max 500 znaków (limit Telegram)</Zasada>\n        <Zasada>Bądź naturalny i przyjazny</Zasada>\n        <Zasada>Używaj emotikonów gdzie pasuje (✅ 👍 ⚠️ 📧 📅)</Zasada>\n        <Zasada>Zawsze pokaż wyniki sub-agentów przed przyjęciem działania</Zasada>\n        <Zasada>Markdown Telegram: *bold* _italic_ `code` [link](url)</Zasada>\n    </Zasady>\n</InstrukcjeAgenta>"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        400,
+        220
+      ],
+      "id": "ai-agent-telegram",
+      "name": "AI Agent - Telegram"
+    },
+    {
+      "parameters": {
+        "name": "kalendarzAgent",
+        "description": "Zarządza kalendarzem i spotkaniami",
+        "workflowId": {
+          "__rl": true,
+          "value": "LNBHuZJA8A19oPCz",
+          "mode": "list",
+          "cachedResultName": "Agent AI - Kalendarz"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "msg": "={{ $fromAI(\"user_msg\") }}"
+          },
+          "matchingColumns": [
+            "msg"
+          ],
+          "schema": [
+            {
+              "id": "msg",
+              "displayName": "msg",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.1,
+      "position": [
+        800,
+        80
+      ],
+      "id": "calendar-agent",
+      "name": "kalendarzAgent"
+    },
+    {
+      "parameters": {
+        "name": "skrzynkaPocztowaAgent",
+        "description": "Zarządza pocztą elektroniczną",
+        "workflowId": {
+          "__rl": true,
+          "value": "mUdW3aDTgN8nKbYj",
+          "mode": "list",
+          "cachedResultName": "Agent AI - Skrzynka pocztowa"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "msg": "={{ $fromAI(\"user_msg\") }}"
+          },
+          "matchingColumns": [
+            "msg"
+          ],
+          "schema": [
+            {
+              "id": "msg",
+              "displayName": "msg",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.1,
+      "position": [
+        800,
+        200
+      ],
+      "id": "email-agent",
+      "name": "skrzynkaPocztowaAgent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-3-7-sonnet-20250219",
+          "cachedResultName": "Claude 3.7 Sonnet"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        300,
+        400
+      ],
+      "id": "anthropic-model",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "anthropic-cred",
+          "name": "Anthropic"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        500,
+        400
+      ],
+      "id": "memory-buffer",
+      "name": "Memory"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.text || $json.message || '❌ Nie mogę udzielić odpowiedzi' }}",
+        "parseMode": "Markdown",
+        "replyToMessageId": {
+          "value": "={{ $json.message_id }}"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1000,
+        220
+      ],
+      "id": "telegram-send-response",
+      "name": "Telegram Send Response",
+      "credentials": {
+        "telegramApi": {
+          "id": "telegram-cred",
+          "name": "Telegram"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Walidacja wiadomości",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Walidacja wiadomości": {
+      "main": [
+        [
+          {
+            "node": "Typ wiadomości",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Typ wiadomości": {
+      "main": [
+        [
+          {
+            "node": "Przetwórz Tekst",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Przetwórz Voice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Przetwórz Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Przetwórz Tekst": {
+      "main": [
+        [
+          {
+            "node": "AI Agent - Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Przetwórz Voice": {
+      "main": [
+        [
+          {
+            "node": "AI Agent - Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Przetwórz Audio": {
+      "main": [
+        [
+          {
+            "node": "AI Agent - Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent - Telegram": {
+      "main": [
+        [
+          {
+            "node": "Telegram Send Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ],
+      "ai_tool": [
+        [
+          {
+            "node": "kalendarzAgent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "skrzynkaPocztowaAgent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "kalendarzAgent": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent - Telegram",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "skrzynkaPocztowaAgent": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent - Telegram",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent - Telegram",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent - Telegram",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Send Response": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

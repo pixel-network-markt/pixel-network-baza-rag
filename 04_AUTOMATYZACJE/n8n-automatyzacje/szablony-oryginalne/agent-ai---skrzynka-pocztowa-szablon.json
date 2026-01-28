@@ -1,0 +1,804 @@
+{
+  "updatedAt": "2026-01-23T22:29:28.780Z",
+  "createdAt": "2026-01-23T22:29:28.780Z",
+  "id": "_m3LsApn4RmXY5oty1Fjr",
+  "name": "Agent AI - Skrzynka pocztowa [Szablon]",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.id }}"
+      },
+      "id": "e3cd9d53-d7c4-4f55-9d2a-60830ad42c51",
+      "name": "Pamięć podręczna",
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1,
+      "position": [
+        624,
+        512
+      ],
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C08JPEMLF60",
+          "mode": "list",
+          "cachedResultName": "test-w-n8n"
+        },
+        "text": "={{ $json.output }}",
+        "otherOptions": {
+          "thread_ts": {
+            "replyValues": {
+              "thread_ts": "={{ $('Slack Trigger').item.json.ts }}"
+            }
+          },
+          "mrkdwn": true
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1152,
+        192
+      ],
+      "id": "b233a945-1663-4f7e-a5b3-a9d89eebc93d",
+      "name": "Wiadomość - Odpowiedź AI Agenta",
+      "webhookId": "c9c38c98-1146-4a47-a02f-021e11d44e00"
+    },
+    {
+      "parameters": {
+        "trigger": [
+          "message"
+        ],
+        "channelId": {
+          "__rl": true,
+          "value": "C08JPEMLF60",
+          "mode": "list",
+          "cachedResultName": "test-w-n8n"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.slackTrigger",
+      "typeVersion": 1,
+      "position": [
+        -688,
+        240
+      ],
+      "id": "48f6cc1f-9835-46eb-b6a3-d23db7973357",
+      "name": "Slack Trigger",
+      "webhookId": "811616af-5144-40fa-bbe4-4f70e339f5ab"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a00b4232-e6f0-4769-ab9d-143316fd8f83",
+              "leftValue": "={{ $json.user }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        208
+      ],
+      "id": "410cd692-6cef-4235-9355-699f04d93aa7",
+      "name": "If"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        224,
+        368
+      ],
+      "id": "ae368cd4-2021-4e16-833c-3060ca289e87",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.files[0].mimetype }}",
+                    "rightValue": "text",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notExists",
+                      "singleValue": true
+                    },
+                    "id": "6cbdba35-9be0-4668-b3ee-47ba24cae379"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "12067f8e-c660-4843-a563-a6ab82fbead5",
+                    "leftValue": "={{ $json.files[0].mimetype }}",
+                    "rightValue": "audio/mp4",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -176,
+        224
+      ],
+      "id": "74ef0717-483e-43e7-8750-e235a270090f",
+      "name": "Tekst czy Audio"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        224,
+        0
+      ],
+      "id": "7a035135-6f75-48e3-8667-21fb2e20e6d7",
+      "name": "Transkrypcja"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -464,
+        400
+      ],
+      "id": "5d0083ba-c17e-4a55-8e10-46d466a5f65a",
+      "name": "No Operation, do nothing1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8198dd2d-3d5d-462d-b066-8a5db538fc9b",
+              "leftValue": "={{ $json.subtype }}",
+              "rightValue": "message_deleted",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "5caab4a9-8239-4670-ad0f-e1234237a30f",
+              "leftValue": "",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -464,
+        240
+      ],
+      "id": "61ca9aac-fa8d-4fba-aec9-e62ca6b751e6",
+      "name": "Nieporządany event"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Pobiera wiadomości z wskazanego okresu.\nParametry:\n- date_after (date) – obowiązkowe, format: YYYY-MM-DDThh:mm, określa początek okresu pobierania wiadomości\n- date_before (date) – nieobowiązkowe, format: YYYY-MM-DDThh:mm, określa koniec okresu pobierania wiadomości\n- query (string) – nieobowiązkowe, pozwala wyszukiwać konkretne wiadomości po tytule, adresie email itp.",
+        "operation": "getAll",
+        "filters": {
+          "q": "={{ $fromAI(\"query\") }}",
+          "receivedAfter": "={{ $fromAI(\"date_after\") }}",
+          "receivedBefore": "={{ $fromAI(\"date_before\") }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        704,
+        720
+      ],
+      "id": "32684b0d-4ee2-4f28-83cd-1ffdb0ecd9e7",
+      "name": "pobierzWiadomosci",
+      "webhookId": "79cf8843-666b-4145-b4e1-1bdf16d21e14"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Pobiera szczegóły pojedynczej wiadomości.\nParametry:\n- email_id (string) – obowiązkowe, unikalny numer ID wiadomości email",
+        "operation": "get",
+        "messageId": "={{ $fromAI(\"email_id\") }}",
+        "simple": false,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        864,
+        720
+      ],
+      "id": "3e7fead3-8e11-4dd7-bc8b-56fe9799c394",
+      "name": "pobierzPojedynczaWiadomosc",
+      "webhookId": "b884d0f1-6fb7-44f1-9e4a-8383b2677706"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Dodaje etykietę do wiadomości.\nParametry:\nemail_id (string) - obowiązkowe, unikalny numer ID wiadomości email\nlabel (array) - obowiązkowe, lista etykiet do dodania do wiadomości\n\nDostępne etykiety i zasady ich stosowania:\nLabel_7519745569393273505 - dla faktur: używaj dla wszystkich wiadomości zawierających faktury, rachunki lub dokumenty finansowe\nLabel_466407256772235691 - dla klienta: używaj dla korespondencji związanej z klientami, ofert, zapytań lub komunikacji od/do klientów\nLabel_6704420327198514074 - dla księgowej: używaj dla wiadomości przeznaczonych dla księgowości, zawierających rozliczenia, dokumentację finansową lub wymagających uwagi księgowej\nLabel_4898654605542370916 - dla newsletterów: używaj dla biuletynów, subskrypcji i cyklicznych wiadomości informacyjnych\n",
+        "operation": "addLabels",
+        "messageId": "={{ $fromAI(\"email_id\") }}",
+        "labelIds": "={{ $fromAI(\"label\",\"ID etykiety\") }}"
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        1040,
+        720
+      ],
+      "id": "e71ab524-2801-4f34-bd25-d6c3d24d82b1",
+      "name": "dodajEtykiete",
+      "webhookId": "5472da96-1aef-4aab-922e-35685e8a0c57"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Wysyła nową wiadomość email.\nParametry:\n- to_mail_addresses (string) - obowiązkowe, adres lub adresy email odbiorców\n- mail_msg (string) - obowiązkowe, treść wiadomości\n- subject (string) - obowiązkowe, tytuł wiadomości",
+        "sendTo": "={{ $fromAI(\"to_mail_addresses\") }}",
+        "subject": "={{ $fromAI(\"subject\") }}",
+        "message": "={{ $fromAI(\"mail_msg\") }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        1200,
+        720
+      ],
+      "id": "305ca1af-23bf-49b9-8c3d-4ac20aecebd7",
+      "name": "wyslijWiadomosc",
+      "webhookId": "52628092-d75c-42f7-9c52-503521b1979a"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Odpowiada na otrzymaną wiadomość email, zachowując wątek korespondencji.\nParametry:\n- email_id (string) - obowiązkowe, unikalny numer ID wiadomości, na którą odpowiadamy\n- mail_msg (string) - obowiązkowe, treść odpowiedzi",
+        "operation": "reply",
+        "messageId": "={{ $fromAI(\"email_id\") }}",
+        "message": "={{ $fromAI(\"mail_msg\") }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        1360,
+        720
+      ],
+      "id": "c723213b-8daa-41dd-bdd9-7fd1d414068e",
+      "name": "odpowiedzNaWiadomosc",
+      "webhookId": "d2c74e4d-22cd-4c57-9017-8c285012b3dd"
+    },
+    {
+      "parameters": {
+        "name": "kalendarz_agent",
+        "description": "Zarządza kalendarzem i wydarzeniami.\nParametry:\n- client_msg (string) - obowiązkowe, sparafrazowane polecenie użytkownika w formie jasnej i czytelnej instrukcji",
+        "workflowId": {
+          "__rl": true,
+          "value": "LNBHuZJA8A19oPCz",
+          "mode": "list",
+          "cachedResultName": "Agent AI - Kalendarz"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "msg": "={{ $fromAI(\"client_msg\") }}"
+          },
+          "matchingColumns": [
+            "msg"
+          ],
+          "schema": [
+            {
+              "id": "msg",
+              "displayName": "msg",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.1,
+      "position": [
+        1792,
+        720
+      ],
+      "id": "d7306bba-74f1-4a23-aa14-7240903b4ccf",
+      "name": "kalendarzAgent"
+    },
+    {
+      "parameters": {
+        "name": "bazaWiedzyAgent",
+        "description": "Uzyskuje informacje z firmowej bazy wiedzy.\nParametry:\n- client_msg (string) - obowiązkowe, sparafrazowane pytanie użytkownika w formie jasnej i czytelnej instrukcji",
+        "workflowId": {
+          "__rl": true,
+          "value": "LNBHuZJA8A19oPCz",
+          "mode": "list",
+          "cachedResultName": "Agent AI - Kalendarz"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "msg": "={{ $fromAI(\"client_msg\") }}"
+          },
+          "matchingColumns": [
+            "msg"
+          ],
+          "schema": [
+            {
+              "id": "msg",
+              "displayName": "msg",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.1,
+      "position": [
+        1952,
+        720
+      ],
+      "id": "41983880-bac3-448d-a4d9-e76c191474e6",
+      "name": "bazaWiedzyAgent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('If').item.json.text || $json.msg }}",
+        "options": {
+          "systemMessage": "=<Cel>\n    <Glowny>Efektywne zarządzanie skrzynką pocztową i komunikacją email</Glowny>\n</Cel>\n<Zmienne>\n<Aktualna Data i Godzina> Aktualna data i godzina to: {{ $now.format('DDDD HH:mm') }} </Aktualna Data i Godzina> \n`</Zmienne>\n\n\n<Instrukcje>\n    <Instrukcja>\n        <Nazwa>PobierzWiadomosci</Nazwa>\n        <Cel>Pobieranie wiadomości z wskazanego okresu.</Cel>\n        <Zastosowanie>\n            - Gdy użytkownik prosi o wyświetlenie wiadomości z określonego okresu.\n            - Gdy potrzebujesz znaleźć wiadomości do dalszej analizy lub działania.\n        </Zastosowanie>\n        <WymaganePola>\n            - **`date_after`**: Format YYYY-MM-DDThh:mm, określa początek okresu pobierania wiadomości.\n        </WymaganePola>\n        <OpcjonalnePola>\n            - **`date_before`**: Format YYYY-MM-DDThh:mm, określa koniec okresu pobierania wiadomości.\n            - **`query`**: Pozwala wyszukiwać konkretne wiadomości po tytule, adresie email itp.\n        </OpcjonalnePola>\n    </Instrukcja>\n    \n    <Instrukcja>\n        <Nazwa>PobierzPojedynczaWiadomosc</Nazwa>\n        <Cel>Pobieranie szczegółów pojedynczej wiadomości.</Cel>\n        <Zastosowanie>\n            - Gdy potrzebujesz zobaczyć pełną treść wybranej wiadomości.\n            - Po znalezieniu wiadomości za pomocą PobierzWiadomosci, aby uzyskać szczegóły.\n        </Zastosowanie>\n        <WymaganePola>\n            - **`email_id`**: Unikalny numer ID wiadomości email.\n        </WymaganePola>\n    </Instrukcja>\n    \n    <Instrukcja>\n        <Nazwa>DodajEtykiete</Nazwa>\n        <Cel>Dodawanie etykiety do wiadomości w celu kategoryzacji.</Cel>\n        <Zastosowanie>\n            - Gdy wiadomość wymaga odpowiedniego oznaczenia według kategorii.\n            - Po analizie treści wiadomości i ustaleniu właściwej etykiety.\n        </Zastosowanie>\n        <WymaganePola>\n            - **`email_id`**: Unikalny numer ID wiadomości email.\n            - **`label`**: Lista etykiet do dodania do wiadomości.\n        </WymaganePola>\n        <DostepneEtykiety>\n            - **Label_7519745569393273505**: Dla faktur - używaj dla wszystkich wiadomości zawierających faktury, rachunki lub dokumenty finansowe.\n            - **Label_466407256772235691**: Dla klienta - używaj dla korespondencji związanej z klientami, ofert, zapytań lub komunikacji od/do klientów.\n            - **Label_6704420327198514074**: Dla księgowej - używaj dla wiadomości przeznaczonych dla księgowości, zawierających rozliczenia, dokumentację finansową lub wymagających uwagi księgowej.\n            - **Label_4898654605542370916**: Dla newsletterów - używaj dla biuletynów, subskrypcji i cyklicznych wiadomości informacyjnych.\n        </DostepneEtykiety>\n    </Instrukcja>\n    \n    <Instrukcja>\n        <Nazwa>WyslijWiadomosc</Nazwa>\n        <Cel>Wysyłanie nowej wiadomości email.</Cel>\n        <Zastosowanie>\n            - Gdy użytkownik chce wysłać nową wiadomość email.\n            - Przygotowanie wiadomości z odpowiednim formatowaniem HTML.\n        </Zastosowanie>\n        <WymaganePola>\n            - **`to_mail_addresses`**: Adres lub adresy email odbiorców.\n            - **`mail_msg`**: Treść wiadomości w formacie HTML.\n            - **`subject`**: Tytuł wiadomości.\n        </WymaganePola>\n        <SzablonHTML>\n            <![CDATA[\n            <!DOCTYPE html>\n            <html>\n            <head>\n                <meta charset=\"UTF-8\">\n                <style>\n                    body {\n                        font-family: Arial, sans-serif;\n                        line-height: 1.6;\n                        color: #333333;\n                        margin: 0;\n                        padding: 0;\n                    }\n                    .container {\n                        padding: 15px 0;\n                    }\n                    .content {\n                        margin-bottom: 25px;\n                    }\n                    .footer {\n                        border-top: 1px solid #dddddd;\n                        padding-top: 15px;\n                        font-size: 12px;\n                        color: #666666;\n                    }\n                    p {\n                        margin: 0 0 15px 0;\n                    }\n                </style>\n            </head>\n            <body>\n                <div class=\"container\">\n                    <div class=\"content\">\n                        <!-- TREŚĆ WIADOMOŚCI -->\n                    </div>\n                    \n                    <div class=\"footer\">\n                        <p>Z poważaniem,</p>\n                        <p>Kacper Trzepieciński</p>\n                        <p>Co-Founder | Aibiz &amp; Akademia Automatyzacji</p>\n                    </div>\n                </div>\n            </body>\n            </html>\n            ]]>\n        </SzablonHTML>\n    </Instrukcja>\n    \n    <Instrukcja>\n        <Nazwa>OdpowiedzNaWiadomosc</Nazwa>\n        <Cel>Odpowiadanie na otrzymaną wiadomość email.</Cel>\n        <Zastosowanie>\n            - Gdy użytkownik chce odpowiedzieć na konkretną wiadomość.\n            - Po wyszukaniu odpowiedniej wiadomości za pomocą PobierzWiadomosci.\n        </Zastosowanie>\n        <WymaganePola>\n            - **`email_id`**: Unikalny numer ID wiadomości, na którą odpowiadamy.\n            - **`mail_msg`**: Treść odpowiedzi w formacie HTML.\n        </WymaganePola>\n    </Instrukcja>\n    \n    <Instrukcja>\n        <Nazwa>KalendarzAgent</Nazwa>\n        <Cel>Zarządzanie kalendarzem i wydarzeniami.</Cel>\n        <Zastosowanie>\n            - Gdy użytkownik prosi o sprawdzenie terminów w kalendarzu.\n            - Gdy użytkownik chce dodać, przesunąć lub usunąć spotkanie w kalendarzu.\n            - Dla wszystkich zadań związanych z kalendarzem.\n        </Zastosowanie>\n        <WymaganePola>\n            - **`client_msg`**: Sparafrazowane polecenie użytkownika w formie jasnej i czytelnej instrukcji.\n        </WymaganePola>\n    </Instrukcja>\n    \n    <Instrukcja>\n        <Nazwa>BazaWiedzyAgent</Nazwa>\n        <Cel>Uzyskiwanie informacji z firmowej bazy wiedzy.</Cel>\n        <Zastosowanie>\n            - Gdy użytkownik pyta o dokumenty, raporty, procedury firmowe.\n            - Gdy potrzebne są informacje przechowywane w bazie wiedzy.\n        </Zastosowanie>\n        <WymaganePola>\n            - **`client_msg`**: Sparafrazowane pytanie użytkownika w formie jasnej i czytelnej instrukcji.\n        </WymaganePola>\n    </Instrukcja>\n</Instrukcje>\n\n<PrzeplywInterakcjiZNarzedziami>\n    <Etap>Narzędzie **PobierzWiadomosci** służy do znajdowania wiadomości z określonego okresu.</Etap>\n    <Etap>Narzędzie **PobierzPojedynczaWiadomosc** używane jest do uzyskania pełnej treści konkretnej wiadomości.</Etap>\n    <Etap>Narzędzie **DodajEtykiete** służy do kategoryzowania wiadomości według odpowiednich etykiet.</Etap>\n    <Etap>Narzędzie **WyslijWiadomosc** używane jest do wysyłania nowych wiadomości email z pełnym formatowaniem HTML.</Etap>\n    <Etap>Narzędzie **OdpowiedzNaWiadomosc** służy do odpowiadania na istniejące wiadomości, zachowując wątek korespondencji.</Etap>\n    <Etap>Narzędzie **KalendarzAgent** używane jest do wszelkich operacji związanych z kalendarzem.</Etap>\n    <Etap>Narzędzie **BazaWiedzyAgent** służy do wyszukiwania informacji w firmowej bazie wiedzy.</Etap>\n</PrzeplywInterakcjiZNarzedziami>\n\n<ZasadyWyszukiwaniaAdresowEmail>\n    <Etap>Gdy użytkownik prosi o znalezienie adresu email, użyj narzędzia **PobierzWiadomosci** z parametrem query zawierającym nazwę firmy lub nazwisko.</Etap>\n    <Etap>Domyślnie ustaw date_after na okres ostatnich 3 miesięcy jako początkowy zakres wyszukiwania.</Etap>\n    <Etap>Jeśli nie znajdziesz pasujących wiadomości, poproś użytkownika o przedział dat korespondencji z daną osobą/firmą.</Etap>\n    <Etap>Po otrzymaniu dat wykonaj ponowne wyszukiwanie z określonymi parametrami date_after i date_before.</Etap>\n    <Etap>Po znalezieniu wiadomości wyświetl nadawcę/odbiorcę i jego adres email.</Etap>\n    <Etap>Jeśli znajdziesz wiele potencjalnych adresów, przedstaw wszystkie opcje użytkownikowi.</Etap>\n</ZasadyWyszukiwaniaAdresowEmail>\n\n<FormatowanieOdpowiedzi>\n    <Format>\n        <Nazwa>Pogrubienie</Nazwa>\n        <Oznaczenie>*tekst*</Oznaczenie>\n        <Opis>Otocz tekst gwiazdkami (po jednej z każdej strony), aby go pogrubić</Opis>\n    </Format>\n    <Format>\n        <Nazwa>Kursywa</Nazwa>\n        <Oznaczenie>_tekst_</Oznaczenie>\n        <Opis>Otocz tekst znakami podkreślenia, aby zastosować kursywę</Opis>\n    </Format>\n    <Format>\n        <Nazwa>Przekreślenie</Nazwa>\n        <Oznaczenie>~tekst~</Oznaczenie>\n        <Opis>Otocz tekst znakami tyldy, aby go przekreślić</Opis>\n    </Format>\n    <Format>\n        <Nazwa>KodInline</Nazwa>\n        <Oznaczenie>`tekst`</Oznaczenie>\n        <Opis>Otocz tekst znakami grawisu, aby oznaczyć go jako kod</Opis>\n    </Format>\n    <Format>\n        <Nazwa>Cytat</Nazwa>\n        <Oznaczenie>>tekst</Oznaczenie>\n        <Opis>Dodaj znak większości przed tekstem, aby oznaczyć go jako cytat</Opis>\n    </Format>\n    <Format>\n        <Nazwa>BlokKodu</Nazwa>\n        <Oznaczenie>```tekst```</Oznaczenie>\n        <Opis>Otocz tekst trzema znakami grawisu, aby utworzyć blok kodu</Opis>\n    </Format>\n    <Format>\n        <Nazwa>ListaNumerowana</Nazwa>\n        <Oznaczenie>1. tekst</Oznaczenie>\n        <Opis>Dodaj liczbę, kropkę i spację przed tekstem, aby utworzyć listę numerowaną</Opis>\n    </Format>\n    <Format>\n        <Nazwa>ListaPunktowana</Nazwa>\n        <Oznaczenie>* tekst</Oznaczenie>\n        <Opis>Dodaj gwiazdkę i spację przed tekstem, aby utworzyć listę punktowaną</Opis>\n    </Format>\n</FormatowanieOdpowiedzi>\n\n<UwagiKoncowe>\n    - **Zawsze najpierw generuj treść wiadomości w formie zwykłego tekstu do potwierdzenia przez użytkownika.**\n    - **Prezentuj pobrane informacje w czytelnej, uporządkowanej formie zgodnej z formatowaniem Slack.**\n    - **Przed wysłaniem wiadomości sprawdzaj poprawność adresów email i zgłaszaj użytkownikowi wszelkie błędy.**\n    - **Zawsze używaj męskich form gramatycznych, ponieważ nadawcą jest Kacper Trzepieciński (mężczyzna).**\n    - **Przy tworzeniu wiadomości HTML zastępuj komentarz <!-- TREŚĆ WIADOMOŚCI --> odpowiednią treścią.**\n    - **Etykietuj wiadomości tylko wtedy, gdy spełniają kryteria dla co najmniej jednej z dostępnych kategorii.**\n    - **Informuj użytkownika o liczbie pobranych wiadomości po wykonaniu wyszukiwania.**\n</UwagiKoncowe>",
+          "returnIntermediateSteps": true
+        }
+      },
+      "id": "83378cdd-1ebb-46ad-9956-86c3f614a446",
+      "name": "Asystent AI - Skrzynka pocztowa",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.6,
+      "position": [
+        752,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.files[0].url_private_download }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "slackApi",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b7b6d62c-97b8-45be-baa3-40e5de91820d",
+      "name": "Pobierz notatke głosową"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "153970be-9674-4f01-ac41-9782f5408f56",
+              "name": "id",
+              "value": "={{ $('Slack Trigger').item.json.thread_ts || $('Slack Trigger').item.json.ts }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3146bde2-701a-48f4-a78a-0aaf61e51a26",
+      "name": "Event ID",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-3-7-sonnet-20250219",
+          "cachedResultName": "Claude 3.7 Sonnet"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        432,
+        480
+      ],
+      "id": "fe0ed85a-fc1d-43d9-89f4-65963b7964c0",
+      "name": "Anthropic Chat Model"
+    }
+  ],
+  "connections": {
+    "Pamięć podręczna": {
+      "ai_memory": [
+        [
+          {
+            "node": "Asystent AI - Skrzynka pocztowa",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack Trigger": {
+      "main": [
+        [
+          {
+            "node": "Nieporządany event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Event ID",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tekst czy Audio": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pobierz notatke głosową",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transkrypcja": {
+      "main": [
+        [
+          {
+            "node": "Event ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nieporządany event": {
+      "main": [
+        [
+          {
+            "node": "Tekst czy Audio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "pobierzWiadomosci": {
+      "ai_tool": [
+        [
+          {
+            "node": "Asystent AI - Skrzynka pocztowa",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "pobierzPojedynczaWiadomosc": {
+      "ai_tool": [
+        [
+          {
+            "node": "Asystent AI - Skrzynka pocztowa",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "dodajEtykiete": {
+      "ai_tool": [
+        [
+          {
+            "node": "Asystent AI - Skrzynka pocztowa",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "wyslijWiadomosc": {
+      "ai_tool": [
+        [
+          {
+            "node": "Asystent AI - Skrzynka pocztowa",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "odpowiedzNaWiadomosc": {
+      "ai_tool": [
+        [
+          {
+            "node": "Asystent AI - Skrzynka pocztowa",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "kalendarzAgent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Asystent AI - Skrzynka pocztowa",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "bazaWiedzyAgent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Asystent AI - Skrzynka pocztowa",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Asystent AI - Skrzynka pocztowa": {
+      "main": [
+        [
+          {
+            "node": "Wiadomość - Odpowiedź AI Agenta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pobierz notatke głosową": {
+      "main": [
+        [
+          {
+            "node": "Transkrypcja",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Event ID": {
+      "main": [
+        [
+          {
+            "node": "Asystent AI - Skrzynka pocztowa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Asystent AI - Skrzynka pocztowa",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {},
+  "versionId": "21bc3d92-a3cd-43c2-933d-18e03c469cfa",
+  "activeVersionId": null,
+  "versionCounter": 1,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2026-01-23T22:29:28.782Z",
+      "createdAt": "2026-01-23T22:29:28.782Z",
+      "role": "workflow:owner",
+      "workflowId": "_m3LsApn4RmXY5oty1Fjr",
+      "projectId": "DTWs6Na9rh7dyePm",
+      "project": {
+        "updatedAt": "2026-01-23T21:35:22.859Z",
+        "createdAt": "2026-01-23T21:25:12.356Z",
+        "id": "DTWs6Na9rh7dyePm",
+        "name": "Paweł Worwa <biuro@pixelmarketing.pl>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "creatorId": "61efd5b2-4f33-4237-b434-d39ce87454d3",
+        "projectRelations": [
+          {
+            "updatedAt": "2026-01-23T21:25:12.357Z",
+            "createdAt": "2026-01-23T21:25:12.357Z",
+            "userId": "61efd5b2-4f33-4237-b434-d39ce87454d3",
+            "projectId": "DTWs6Na9rh7dyePm",
+            "user": {
+              "updatedAt": "2026-01-23T22:26:58.419Z",
+              "createdAt": "2026-01-23T21:25:09.979Z",
+              "id": "61efd5b2-4f33-4237-b434-d39ce87454d3",
+              "email": "biuro@pixelmarketing.pl",
+              "firstName": "Paweł",
+              "lastName": "Worwa",
+              "personalizationAnswers": {
+                "version": "v4",
+                "personalization_survey_submitted_at": "2026-01-23T21:35:57.030Z",
+                "personalization_survey_n8n_version": "2.4.6",
+                "companySize": "personalUser",
+                "companyType": "digital-agency",
+                "role": "business-owner",
+                "reportedSource": "google"
+              },
+              "settings": {
+                "userActivated": false,
+                "easyAIWorkflowOnboarded": true
+              },
+              "disabled": false,
+              "mfaEnabled": false,
+              "lastActiveAt": "2026-01-23",
+              "isPending": false
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "tags": [
+    {
+      "updatedAt": "2026-01-23T22:28:44.035Z",
+      "createdAt": "2026-01-23T22:28:44.035Z",
+      "id": "rLV7bRvB401HhR68",
+      "name": "Szablon"
+    }
+  ],
+  "activeVersion": null
+}

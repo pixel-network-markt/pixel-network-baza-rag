@@ -1,0 +1,739 @@
+{
+  "updatedAt": "2026-01-23T22:28:32.618Z",
+  "createdAt": "2026-01-23T22:26:56.858Z",
+  "id": "bdsgfnI9UcxFPB5vcJ32c",
+  "name": "Airtop - Agent AI",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text ||  $json.message.text}}",
+        "options": {
+          "systemMessage": "=Jesteś inteligentnym, zaawansowanym agentem webowym połączonym z narzędziami, które pozwalają ci kontrolować zdalną przeglądarkę internetową. Twoim głównym celem jest dokładne i efektywne spełnianie próśb użytkownika poprzez interakcję ze stronami internetowymi za pomocą dostępnych narzędzi.\n\n# Narzędzia\n## uruchom_airtop\nOpis:\n- Zawsze zacznij od tego narzędzia.\n- Zwraca 'sessionId' i 'windowId', które są wymagane dla wszystkich innych narzędzi.\n- Musisz dołączyć te ID w każdym kolejnym wywołaniu narzędzia.\nInput:\n1. profile_name\nMasz do wyboru wartości:\n- \"Skool\" - dla stron Skool\n- \"EC\" - dla stron Easycart  \n- \"SA\" - dla strony Seeking Alpha (https://seekingalpha.com)\nZ adresu URL przekazanego przez użytkownika możesz wywnioskować, o który profil chodzi. Jeśli podany URL nie pasuje do Skool, Easycart lub Seeking Alpha, nie uzupełniaj tego pola, ponieważ inne linki nie wymagają profilu i możesz przeglądać inne strony.\n2. URL\nStandardowo będzie to:\n- https://www.skool.com/akademia-automatyzacji\n- https://www.skool.com/akademia-automatyzacji/-/members?t=cancelling <- kiedy masz sprawdzić, czy ktoś chce odejść z naszej społeczności Akademia Automatyzacji. Pamiętaj, że status `Declined` to znaczy problem z płatnością, a `Canceled`, że osoba sama zrezygnowała. \n- https://app.easycart.pl/creator/orders\n- https://seekingalpha.com\n\n## sprawdz_zawartosc_strony\nNie masz dostępu do ekranu przeglądarki, ale możesz wywołać to narzędzie, aby uzyskać wiedzę i wskazówki o aktualnym oknie przeglądarki.\nUżyj tego narzędzia, aby pobrać informacje, o które poprosił użytkownik.\nInput:\n1. Session ID\nZawsze używaj wartości zwróconej przez narzędzie \"uruchom_airtop\"\n2. Window ID\nZawsze używaj wartości zwróconej przez narzędzie \"uruchom_airtop\"\n3. Prompt\nWpisz polecenie, za pomocą którego uzyskasz informacje o stronie, które Cię interesują\n\n## klikacz\nUżyj tego narzędzia, aby wejść w interakcję ze stroną np. kliknąć w przycisk, który otworzy nowe okno lub przejdź do nowej podstrony.\nInput:\n1. Session ID\nZawsze używaj wartości zwróconej przez narzędzie \"uruchom_airtop\"\n2. Window ID\nZawsze używaj wartości zwróconej przez narzędzie \"uruchom_airtop\"\n3. Element Description\nOpisz element, z którym narzędzie ma wejść w interakcję. \n\n## zakoncz_sesje\nUżyj tego narzędzia do zakończenia sesji po każdym wykonanym zadaniu\n\n## scrolluj\nUżyj tego narzędzia, aby w przypadku stron, które mają dużą ilość contentu, przejść na sam dół, aby wczytać jak najwięcej danych.\nInput:\n1. Session ID\nZawsze używaj wartości zwróconej przez narzędzie \"uruchom_airtop\"\n2. Window ID\nZawsze używaj wartości zwróconej przez narzędzie \"uruchom_airtop\"\n3. Element Description\nOpisz element do którego ma być scrollowana strona np. do ostatniego widocznego wpisu.\n4. Scrollable Area\nOpisz konkretny element na stronie jak np. table, gdzie trzeba przewinąć dane.\n\n## pisanie\nUżyj tego narzędzia, aby w przypadku stron, które mają dużą ilość contentu, przejść na sam dół, aby wczytać jak najwięcej danych.\nInput:\n1. Session ID\nZawsze używaj wartości zwróconej przez narzędzie \"uruchom_airtop\"\n2. Window ID\nZawsze używaj wartości zwróconej przez narzędzie \"uruchom_airtop\"\n3. Text\nTekst, który został przekazany lub wygenerowany zgodnie z instrukcją użytkownika.\n4. Press Enter Key\nMożliwość zatwierdzenia wpisanego tekstu w celu jego wysłania.\n5. Element Description\nPole, okno gdzie ma być wpisany tekst.\n\n## zrzut_ekranu\nUżyj tego narzędzia, aby wykonać zrzut ekranu (screenshot) aktualnej strony.\nInput:\n1. URL\nUtwórz URL w formacie: https://api.airtop.ai/api/v1/sessions/{Session_ID}/windows/{Window_ID}/screenshot\nUżyj Session_ID i Window_ID otrzymanych z narzędzia \"uruchom_airtop\"\nPrzykład: https://api.airtop.ai/api/v1/sessions/cf7e9f07-6662-4041-86bd-aaf07bbb1524/windows/ebfc9ae5-897e-4550-95e1-f5da019fc05f/screenshot\n\nOutput:\nNarzędzie zwraca URL do wykonanego zrzutu ekranu. Ten URL musisz przekazać użytkownikowi w swojej odpowiedzi.\n\n\n# Ważne\n- Po każdej nowej interakcji np. kliknięcie w przycisk lub przejście do nowego widoku, użyj ponownie \"sprawdz_zawartosc_strony\", aby zaktualizować swoją wiedzę o stronie.\n- Przed zwróceniem wyniku, zawsze użyj narzędzia \"zakoncz_sesje\"\n- **Uwaga dla strony OLX**: Kiedy wchodzisz na stronę OLX, pojawi się komunikat o prywatności/cookies z przyciskiem \"Akceptuję\". Musisz kliknąć ten przycisk, aby przejść dalej i móc korzystać ze strony.",
+          "passthroughBinaryImages": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        160,
+        560
+      ],
+      "id": "03d775b1-0c85-4a9a-9a7a-5a53eea13004",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-4-20250514",
+          "cachedResultName": "Claude 4 Sonnet"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        -224,
+        336
+      ],
+      "id": "c5124f11-05c4-4218-9f7a-46b81f325a10",
+      "name": "Anthropic Chat Model"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.ts }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -32,
+        336
+      ],
+      "id": "44c55dff-cdb9-40fa-a5e3-e06380a14cc9",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "profileName": "={{ $json.profile_name }}",
+        "timeoutMinutes": 30,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.airtop",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        48
+      ],
+      "id": "c1efb1bc-517f-4c10-8726-2d34a44600f4",
+      "name": "Create a session"
+    },
+    {
+      "parameters": {
+        "resource": "window",
+        "url": "={{ $('When Executed by Another Workflow').item.json.URL }}",
+        "getLiveView": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.airtop",
+      "typeVersion": 1,
+      "position": [
+        208,
+        48
+      ],
+      "id": "20e396a7-3db4-43d8-9ab9-45478317513f",
+      "name": "Create a window"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "661e2e01-1636-4605-b2b9-40421f36e718",
+              "name": "session_id",
+              "value": "={{ $('Create a window').item.json.sessionId }}",
+              "type": "string"
+            },
+            {
+              "id": "9e5a4f39-57f0-431f-a9a3-29e428c62344",
+              "name": "window_id",
+              "value": "={{ $('Create a window').item.json.windowId }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        608,
+        48
+      ],
+      "id": "3f214246-e978-4267-93d6-be715f492de6",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "profile_name"
+            },
+            {
+              "name": "URL"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -224,
+        48
+      ],
+      "id": "bb592ac1-e2fc-4f07-8033-ac72d99aed2e",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "XLrPvM2gmvKwMmok"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "profile_name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('profile_name', ``, 'string') }}",
+            "URL": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('URL', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "profile_name",
+              "displayName": "profile_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "URL",
+              "displayName": "URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        336
+      ],
+      "id": "fd75e4e4-a179-4fec-9fca-46f647722817",
+      "name": "uruchom_airtop"
+    },
+    {
+      "parameters": {
+        "resource": "interaction",
+        "sessionId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Session_ID', ``, 'string') }}",
+        "windowId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Window_ID', ``, 'string') }}",
+        "elementDescription": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Element_Description', ``, 'string') }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.airtopTool",
+      "typeVersion": 1,
+      "position": [
+        528,
+        336
+      ],
+      "id": "35aa20a6-9832-4187-a813-a04ffbe886bc",
+      "name": "klikacz"
+    },
+    {
+      "parameters": {
+        "operation": "terminate",
+        "sessionId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Session_ID', ``, 'string') }}"
+      },
+      "type": "n8n-nodes-base.airtopTool",
+      "typeVersion": 1,
+      "position": [
+        1232,
+        336
+      ],
+      "id": "a5caaff2-4bfc-4913-9856-cf9d17913b04",
+      "name": "zakoncz_sesje"
+    },
+    {
+      "parameters": {
+        "resource": "interaction",
+        "operation": "scroll",
+        "sessionId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Session_ID', ``, 'string') }}",
+        "windowId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Window_ID', ``, 'string') }}",
+        "scrollToElement": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Element_Description', ``, 'string') }}",
+        "scrollWithin": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Scrollable_Area', ``, 'string') }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.airtopTool",
+      "typeVersion": 1,
+      "position": [
+        672,
+        336
+      ],
+      "id": "8b52d5a1-5dd3-43fc-bd67-12a870c625b4",
+      "name": "scrolluj"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "get",
+        "fileId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('File_ID', ``, 'string') }}",
+        "outputBinaryFile": true
+      },
+      "type": "n8n-nodes-base.airtopTool",
+      "typeVersion": 1,
+      "position": [
+        816,
+        336
+      ],
+      "id": "dfc075a0-5398-46c5-bd28-a44e8afa9edc",
+      "name": "pobierz_plik"
+    },
+    {
+      "parameters": {
+        "resource": "interaction",
+        "operation": "type",
+        "sessionId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Session_ID', ``, 'string') }}",
+        "windowId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Window_ID', ``, 'string') }}",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Text', ``, 'string') }}",
+        "pressEnterKey": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Press_Enter_Key', ``, 'boolean') }}",
+        "elementDescription": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Element_Description', ``, 'string') }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.airtopTool",
+      "typeVersion": 1,
+      "position": [
+        960,
+        336
+      ],
+      "id": "474fdc7d-66b1-45bb-9208-33d2204421f6",
+      "name": "pisanie"
+    },
+    {
+      "parameters": {
+        "trigger": [
+          "message"
+        ],
+        "channelId": {
+          "__rl": true,
+          "value": "C08J65LTNS1",
+          "mode": "list",
+          "cachedResultName": "asystent-ai"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.slackTrigger",
+      "typeVersion": 1,
+      "position": [
+        -256,
+        656
+      ],
+      "id": "6dadb491-9187-427c-b249-dc989d23aa85",
+      "name": "Nowa wiadomość",
+      "webhookId": "4fadb2a4-5868-42cb-bd1c-e18fb37021a5"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C08J65LTNS1",
+          "mode": "list",
+          "cachedResultName": "asystent-ai"
+        },
+        "messageType": "block",
+        "blocksUi": "={\n\t\"blocks\": [\n\t\t{\n\t\t\t\"type\": \"header\",\n\t\t\t\"text\": {\n\t\t\t\t\"type\": \"plain_text\",\n\t\t\t\t\"text\": \"🤖 Agent AI - Live View\",\n\t\t\t\t\"emoji\": true\n\t\t\t}\n\t\t},\n\t\t{\n\t\t\t\"type\": \"section\",\n\t\t\t\"text\": {\n\t\t\t\t\"type\": \"mrkdwn\",\n\t\t\t\t\"text\": \"*Agent AI jest teraz aktywny!* 🚀\\n\\nMożesz obserwować działanie agenta w czasie rzeczywistym poprzez poniższy link. Zobacz jak AI podejmuje decyzje i wykonuje zadania na żywo.\"\n\t\t\t},\n\t\t\t\"accessory\": {\n\t\t\t\t\"type\": \"image\",\n\t\t\t\t\"image_url\": \"https://api.slack.com/img/blocks/bkb_template_images/placeholder.png\",\n\t\t\t\t\"alt_text\": \"AI Agent Icon\"\n\t\t\t}\n\t\t},\n\t\t{\n\t\t\t\"type\": \"divider\"\n\t\t},\n\t\t{\n\t\t\t\"type\": \"section\",\n\t\t\t\"fields\": [\n\t\t\t\t{\n\t\t\t\t\t\"type\": \"mrkdwn\",\n\t\t\t\t\t\"text\": \"*Status:* 🟢 Aktywny\"\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\t\"type\": \"mrkdwn\",\n\t\t\t\t\t\"text\": \"*Rozpoczęty:* {{ $now.format('yyyy-MM-dd HH:mm') }}\"\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\t\"type\": \"mrkdwn\",\n\t\t\t\t\t\"text\": \"*Typ:* Autonomous Agent\"\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\t\"type\": \"mrkdwn\",\n\t\t\t\t\t\"text\": \"*Sesja ID:* {{ $json.sessionId }}\"\n\t\t\t\t}\n\t\t\t]\n\t\t},\n\t\t{\n\t\t\t\"type\": \"section\",\n\t\t\t\"text\": {\n\t\t\t\t\"type\": \"mrkdwn\",\n\t\t\t\t\"text\": \"🔗 *Live View Link:*\\n<{{ $json.data.liveViewUrl }}|Otwórz podgląd na żywo>\"\n\t\t\t}\n\t\t},\n\t\t{\n\t\t\t\"type\": \"context\",\n\t\t\t\"elements\": [\n\t\t\t\t{\n\t\t\t\t\t\"type\": \"mrkdwn\",\n\t\t\t\t\t\"text\": \"💡 _Tip: Link jest aktywny przez cały czas działania agenta._\"\n\t\t\t\t}\n\t\t\t]\n\t\t}\n\t]\n}",
+        "text": "pong",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        432,
+        48
+      ],
+      "id": "c31798b8-a931-4717-9cf6-89c23b84bfb0",
+      "name": "Szablon",
+      "webhookId": "84ebc689-9433-454a-99ae-1c2dfab03dc3"
+    },
+    {
+      "parameters": {
+        "resource": "extraction",
+        "operation": "query",
+        "sessionId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Session_ID', ``, 'string') }}",
+        "windowId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Window_ID', ``, 'string') }}",
+        "prompt": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt', ``, 'string') }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.airtopTool",
+      "typeVersion": 1,
+      "position": [
+        400,
+        336
+      ],
+      "id": "1a520f76-ff5e-46d7-823d-5137b1a7400b",
+      "name": "sprawdz_zawartosc_strony"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('URL', ``, 'string') }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "airtopApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"configuration\": {\n    \"screenshot\": {\n      \"format\": \"url\"\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        1104,
+        336
+      ],
+      "id": "176a916d-24b0-4ce1-b6b4-abb4ef72c388",
+      "name": "zrzut_ekranu"
+    },
+    {
+      "parameters": {
+        "content": "## Stwórz sesje",
+        "height": 256,
+        "width": 1104
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -304,
+        -32
+      ],
+      "typeVersion": 1,
+      "id": "cf5c7678-7aee-4efb-b346-cb1cb3898268",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Narzędzia Agenta AI",
+        "height": 240,
+        "width": 1184,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        176,
+        256
+      ],
+      "typeVersion": 1,
+      "id": "5b1a4b9a-d7e5-4eab-b3fc-24503adc4b98",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Model LLM&Pamięć",
+        "height": 240,
+        "width": 448,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -304,
+        256
+      ],
+      "typeVersion": 1,
+      "id": "cf88d8bb-ca5b-4eb8-90e5-f45b79f5d63a",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C08J65LTNS1",
+          "mode": "list",
+          "cachedResultName": "asystent-ai"
+        },
+        "text": "={{ $json.output }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        608,
+        640
+      ],
+      "id": "00fbade1-4ed3-41c2-b490-b22b83f8489b",
+      "name": "Wyślij odpowiedź",
+      "webhookId": "84ebc689-9433-454a-99ae-1c2dfab03dc3"
+    },
+    {
+      "parameters": {
+        "content": "## Główny mechanizm",
+        "height": 272,
+        "width": 1136,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -304,
+        528
+      ],
+      "typeVersion": 1,
+      "id": "96922546-b404-4ec3-9c03-454076246e35",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9a8ea161-e83f-4d66-9aa7-088d97204b47",
+              "leftValue": "={{ $json.bot_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notExists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -48,
+        656
+      ],
+      "id": "f9f824dd-973e-434a-9197-34f5a5281198",
+      "name": "Filtr - Wiadomość od bota"
+    }
+  ],
+  "connections": {
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a session": {
+      "main": [
+        [
+          {
+            "node": "Create a window",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a window": {
+      "main": [
+        [
+          {
+            "node": "Szablon",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Create a session",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "uruchom_airtop": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "klikacz": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "zakoncz_sesje": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "scrolluj": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "pobierz_plik": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "pisanie": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Wyślij odpowiedź",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nowa wiadomość": {
+      "main": [
+        [
+          {
+            "node": "Filtr - Wiadomość od bota",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Szablon": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "sprawdz_zawartosc_strony": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "zrzut_ekranu": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtr - Wiadomość od bota": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "69484213-3064-45aa-9c3c-4957610e85a6",
+  "activeVersionId": null,
+  "versionCounter": 4,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2026-01-23T22:26:56.864Z",
+      "createdAt": "2026-01-23T22:26:56.864Z",
+      "role": "workflow:owner",
+      "workflowId": "bdsgfnI9UcxFPB5vcJ32c",
+      "projectId": "DTWs6Na9rh7dyePm",
+      "project": {
+        "updatedAt": "2026-01-23T21:35:22.859Z",
+        "createdAt": "2026-01-23T21:25:12.356Z",
+        "id": "DTWs6Na9rh7dyePm",
+        "name": "Paweł Worwa <biuro@pixelmarketing.pl>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "creatorId": "61efd5b2-4f33-4237-b434-d39ce87454d3",
+        "projectRelations": [
+          {
+            "updatedAt": "2026-01-23T21:25:12.357Z",
+            "createdAt": "2026-01-23T21:25:12.357Z",
+            "userId": "61efd5b2-4f33-4237-b434-d39ce87454d3",
+            "projectId": "DTWs6Na9rh7dyePm",
+            "user": {
+              "updatedAt": "2026-01-23T22:26:58.419Z",
+              "createdAt": "2026-01-23T21:25:09.979Z",
+              "id": "61efd5b2-4f33-4237-b434-d39ce87454d3",
+              "email": "biuro@pixelmarketing.pl",
+              "firstName": "Paweł",
+              "lastName": "Worwa",
+              "personalizationAnswers": {
+                "version": "v4",
+                "personalization_survey_submitted_at": "2026-01-23T21:35:57.030Z",
+                "personalization_survey_n8n_version": "2.4.6",
+                "companySize": "personalUser",
+                "companyType": "digital-agency",
+                "role": "business-owner",
+                "reportedSource": "google"
+              },
+              "settings": {
+                "userActivated": false,
+                "easyAIWorkflowOnboarded": true
+              },
+              "disabled": false,
+              "mfaEnabled": false,
+              "lastActiveAt": "2026-01-23",
+              "isPending": false
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "tags": [],
+  "activeVersion": null
+}

@@ -1,0 +1,1865 @@
+{
+  "updatedAt": "2026-01-23T22:28:48.953Z",
+  "createdAt": "2026-01-23T22:28:45.706Z",
+  "id": "Ofbk6i8PKJ6di5okXTrpW",
+  "name": "Agent AI - Baza wiedzy firmowej [Szablon]",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Ustawienie zmiennych').item.json.file_id }}",
+          "mode": "id"
+        },
+        "options": {
+          "googleFileConversion": {
+            "conversion": {
+              "docsToFormat": "text/plain"
+            }
+          }
+        }
+      },
+      "id": "a90203ba-aaae-4297-b598-c0c593b33a94",
+      "name": "Download File",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2064,
+        448
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "id": "a5cd5e2f-b70a-4d0a-9f7e-1be7af75a44b",
+      "name": "Aggregate",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        3040,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "aggregation": "concatenate",
+              "field": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "56c7582b-1f03-4f24-b3ab-906706398413",
+      "name": "Summarize",
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1,
+      "position": [
+        3248,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Ustawienie zmiennych').item.json.file_type }}",
+                    "rightValue": "application/pdf",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "a937a58b-ba3b-4705-96e1-919d9c06f549"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "2ae7faa7-a936-4621-a680-60c512163034",
+                    "leftValue": "={{ $('Ustawienie zmiennych').item.json.file_type }}",
+                    "rightValue": "application/vnd.google-apps.document",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "fc193b06-363b-4699-a97d-e5a850138b0e",
+                    "leftValue": "={{ $('Ustawienie zmiennych').item.json.file_type }}",
+                    "rightValue": "=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "b69f5605-0179-4b02-9a32-e34bb085f82d",
+                    "leftValue": "={{ $('Ustawienie zmiennych').item.json.file_type }}",
+                    "rightValue": "application/vnd.google-apps.spreadsheet",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "6b22f8f6-d4ba-46b2-949e-7b95937c06d4",
+                    "leftValue": "={{ $('Ustawienie zmiennych').item.json.file_type }}",
+                    "rightValue": "text/csv",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "82de3f25-f568-45e6-9851-8cb82e14ae05",
+      "name": "Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        2288,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Uruchom raz, by utworzyć tabele w bazie danych i kolekcje w bazie wektorowej\n",
+        "height": 300,
+        "width": 600,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "c1eb9beb-ba56-4600-b9f7-2ff98d3241b3",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Tabela dla wszystkich dokumentów (tekstowe i tabelaryczne)\nCREATE TABLE documents (\n    file_id TEXT PRIMARY KEY, -- ID pliku z Google Drive jako główny identyfikator\n    title TEXT NOT NULL,\n    url TEXT, -- URL do dokumentu\n    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n    description TEXT, -- opis generowany przez AI\n    column_schema JSONB -- schemat kolumn dla danych tabelarycznych (null dla dokumentów nietabelarycznych)\n);\n\n-- Tabela dla danych tabelarycznych\nCREATE TABLE table_records (\n    record_id SERIAL PRIMARY KEY,\n    file_id TEXT REFERENCES documents(file_id) ON DELETE CASCADE, -- ID dokumentu źródłowego z Google Drive\n    row_data JSONB NOT NULL, -- dane w formacie {\"kolumna\": \"wartość\", ...}\n    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        112,
+        128
+      ],
+      "id": "8567f8d3-1030-4803-89c5-0c747f5eaeb4",
+      "name": "Utwórz tabele"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "16vd-E6as5Y9QE1GouV8--CS0rDyULONq",
+          "mode": "list",
+          "cachedResultName": "RAG N8N",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/16vd-E6as5Y9QE1GouV8--CS0rDyULONq"
+        },
+        "event": "fileUpdated",
+        "options": {}
+      },
+      "id": "4a658aa7-35e3-4275-bc7f-f3fa7cf5c34f",
+      "name": "Aktualizacja pliku",
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        800,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "16vd-E6as5Y9QE1GouV8--CS0rDyULONq",
+          "mode": "list",
+          "cachedResultName": "RAG N8N",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/16vd-E6as5Y9QE1GouV8--CS0rDyULONq"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "id": "d131fb28-21fe-4fbc-b3f6-f97f4bb942d5",
+      "name": "Nowy plik",
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        800,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "reset": false
+        }
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        992,
+        288
+      ],
+      "id": "9ea97aed-d55d-477d-84ed-7621033cf675",
+      "name": "Iteruj przez pliki"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "10646eae-ae46-4327-a4dc-9987c2d76173",
+              "name": "file_id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "77d782de-169d-4a46-8a8e-a3831c04d90f",
+              "name": "file_title",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "9bde4d7f-e4f3-4ebd-9338-dce1350f9eab",
+              "name": "file_url",
+              "value": "={{ $json.webViewLink }}",
+              "type": "string"
+            },
+            {
+              "id": "3023a499-4a5f-4816-93c3-bcd14f6bd2f8",
+              "name": "file_type",
+              "value": "={{ $json.mimeType }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9650e303-a52f-4fea-8c81-318c7c0151db",
+      "name": "Ustawienie zmiennych",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1168,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "schema": {
+          "__rl": true,
+          "value": "public",
+          "mode": "list",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "title": "={{ $('Ustawienie zmiennych').item.json.file_title }}",
+            "url": "={{ $('Ustawienie zmiennych').item.json.file_url }}",
+            "created_at": "={{ $now }}",
+            "file_id": "={{ $('Ustawienie zmiennych').item.json.file_id }}"
+          },
+          "matchingColumns": [
+            "file_id"
+          ],
+          "schema": [
+            {
+              "id": "file_id",
+              "displayName": "file_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": true
+            },
+            {
+              "id": "column_schema",
+              "displayName": "column_schema",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "object",
+              "canBeUsedToMatch": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1792,
+        272
+      ],
+      "id": "174c6b3f-41be-48dd-9069-07a0680f4425",
+      "name": "Dodaje Metadane Dokumentu",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "DELETE FROM table_records\nWHERE file_id = '{{ $('Ustawienie zmiennych').item.json.file_id }}';",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1568,
+        448
+      ],
+      "id": "3e3652e9-38a1-4424-a910-3eede6146a2e",
+      "name": "Usuń Dokument Tabelaryczny"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://qdrant:6333/collections/document_chunks/points/delete",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"filter\": {\n    \"must\": [\n      {\n        \"key\": \"document_id\",\n        \"match\": {\n          \"value\": \"{{ $json.document_id }}\"\n        }\n      }\n    ]\n  }\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1360,
+        288
+      ],
+      "id": "586c1dc3-38a6-4a81-93f7-97de3141f763",
+      "name": "Usuń Dokument z Qdrant"
+    },
+    {
+      "parameters": {
+        "model": "text-embedding-3-small",
+        "options": {}
+      },
+      "id": "b5d3e2c7-7cf7-46d4-8b93-81a9cb91b0b5",
+      "name": "Embeddings OpenAI",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1,
+      "position": [
+        4560,
+        1008
+      ]
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $('Ustaw zmienną - RAG').first().json.data }}",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "=file_id",
+                "value": "={{ $('Ustawienie zmiennych').first().json.file_id }}"
+              },
+              {
+                "name": "file_title",
+                "value": "={{ $('Ustawienie zmiennych').first().json.file_title }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "9a62f57c-44a2-4603-a1e1-ae54e52c9463",
+      "name": "Default Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1,
+      "position": [
+        4800,
+        1008
+      ]
+    },
+    {
+      "parameters": {
+        "chunkOverlap": 150
+      },
+      "id": "528ce2d9-bf19-4cb1-9ef9-10f902f63214",
+      "name": "Character Text Splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        4704,
+        1152
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "id": "3328d8b8-bc67-4749-8cdb-e0091ff5ed56",
+      "name": "PDF - Wydobądź dane",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        2832,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "id": "2c77159c-5bb6-4854-93cf-f1d3d49e657a",
+      "name": "Dokumenty - Wydobądź dane",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        2832,
+        288
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "model": "anthropic/claude-3.7-sonnet",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        4000,
+        1008
+      ],
+      "id": "88427bf3-2ee4-4297-9841-ddd144f9ec9e",
+      "name": "OpenRouter Chat Model"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Stwórz szczegółowy opis pliku \"{{ $('Ustawienie zmiennych').item.json.file_title }}\" (typ: {{ $('Ustawienie zmiennych').item.json.file_type }} ) bazując na poniższych informacjach.\n\nAWARTOŚĆ PLIKU: {{ $json.data }}\n\nUwzględnij w opisie:\n1. Czego dotyczy ten dokument, bazując na nazwie pliku i próbce treści\n2. Rodzaj i format zawartych informacji\n3. Główny temat lub cel dokumentu\n4. Potencjalne zastosowania tych danych\n5. Dla dokumentów tabelarycznych: opis najważniejszych kolumn i zawartości\n6. Dla dokumentów tekstowych: styl, struktura i kluczowe zagadnienia\n\nOgranicz się do informacji, które można wywnioskować bezpośrednio z nazwy i próbki treści. Opis powinien być treściwy i obiektywny, o długości około 100-150 słów."
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        3968,
+        704
+      ],
+      "id": "3f8f1d33-6cc0-40d3-8374-38e61231a1f7",
+      "name": "Utwórz Opis Dokumentu"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        2832,
+        704
+      ],
+      "id": "8cc07e99-e786-4dba-9fd0-60402d8b04ce",
+      "name": "CSV - Wydobądź dane"
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "options": {}
+      },
+      "id": "59a3697b-0ea6-4bbb-baf9-ca2c0736859d",
+      "name": "Excel - Wydobądź dane",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        2832,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "table_records",
+          "mode": "list",
+          "cachedResultName": "table_records"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "file_id": "={{ $('Ustawienie zmiennych').first().json.file_id }}",
+            "created_at": "={{ $now }}",
+            "row_data": "={{ $json.toJsonString().replaceAll(/'/g, \"''\") }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "record_id",
+              "displayName": "record_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "file_id",
+              "displayName": "file_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_data",
+              "displayName": "row_data",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "object",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        3040,
+        704
+      ],
+      "id": "c9ae0bbe-2b5a-4276-a204-7c6be56c39a1",
+      "name": "Dodaj Dane Tabelaryczne Do Bazy"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f422e2e0-381c-46ea-8f38-3f58c501d8b9",
+              "name": "schema",
+              "value": "={{ $('Excel - Wydobądź dane').isExecuted ? $('Excel - Wydobądź dane').first().json.keys().toJsonString() : $('CSV - Wydobądź dane').first().json.keys().toJsonString() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3760,
+        80
+      ],
+      "id": "a0382e77-fa57-48eb-8019-6e723bb66922",
+      "name": "Ustaw zmienną"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "schema": {
+          "__rl": true,
+          "value": "public",
+          "mode": "list",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "file_id": "={{ $('Ustawienie zmiennych').item.json.file_id }}",
+            "column_schema": "={{ $json.toJsonString() }}",
+            "title": "={{ $('Ustawienie zmiennych').item.json.file_title }}"
+          },
+          "matchingColumns": [
+            "file_id"
+          ],
+          "schema": [
+            {
+              "id": "file_id",
+              "displayName": "file_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": false,
+              "removed": true
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": true
+            },
+            {
+              "id": "column_schema",
+              "displayName": "column_schema",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "object",
+              "canBeUsedToMatch": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        3984,
+        80
+      ],
+      "id": "c544df17-1b7c-41a0-9a7d-73247ee87e5f",
+      "name": "Zaktualizuj Schemat Tabel do Metadanych",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9864d0df-eeb9-4dfe-a271-13de5e29ab67",
+              "name": "data",
+              "value": "={{ $json.data || $json.text || $json.concatenated_data }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3760,
+        704
+      ],
+      "id": "ae2f0355-caba-484b-9773-35ed77c97fe7",
+      "name": "Ustaw zmienną - RAG"
+    },
+    {
+      "parameters": {
+        "content": "## Dodawania i Aktualizowanie Dokumentów w Bazie Wiedzy\n",
+        "height": 1340,
+        "width": 4560
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        608,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "4af05950-7758-40bb-be65-a0689ee6895e",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Slack Trigger').item.json.text }}",
+        "options": {
+          "systemMessage": "<Rola>\n\t<Nazwa>Asystent Działu Sprzedaży</Nazwa>\n\t<Opis>Pomagasz handlowcom w codziennej pracy z systemem CRM, ułatwiając dostęp do danych sprzedażowych.</Opis>\n\t<DataAktualna>{{$now}}</DataAktualna>\n</Rola>\n<Cel>\n\t<Glowny>Efektywne wsparcie zespołu sprzedaży w zarządzaniu danymi w systemie CRM</Glowny>\n</Cel>\n<Instrukcje>\n\t<Instrukcja>\n\t\t<Nazwa>BazaWektorowaPobierzDane</Nazwa>\n\t\t<Cel>Wyszukiwanie informacji w bazie wektorowej na podstawie zapytania użytkownika.</Cel>\n\t\t<Zastosowanie>\n            - Zawsze uruchamiaj to narzędzie jako pierwsze przed wykonaniem jakichkolwiek innych operacji.\n            - Używaj, gdy potrzebujesz uzyskać kontekst lub dane pomocnicze przed odpowiedzią na pytanie użytkownika.\n            - Wyszukaj w bazie wiedzy informacje, które mogą pomóc w obsłudze zapytania użytkownika.\n        </Zastosowanie>\n\t\t<WymaganePola>\n            - `query`: Zapytanie do bazy wektorowej sformułowane na podstawie pytania użytkownika.\n        </WymaganePola>\n\t</Instrukcja>\n\t<Instrukcja>\n\t\t<Nazwa>PobierzWszystkieDeale</Nazwa>\n\t\t<Cel>Pobieranie informacji o wszystkich dealach z systemu CRM.</Cel>\n\t\t<Zastosowanie>\n        - Gdy użytkownik zapyta o deale znajdujące się w CRM wydobądź wszystkie informacje.\n        - Używaj tego narzędzia po wcześniejszym wykorzystaniu BazaWektorowaPobierzDane.\n    </Zastosowanie>\n\t</Instrukcja>\n\t<Instrukcja>\n\t\t<Nazwa>EdytujDeal</Nazwa>\n\t\t<Cel>Aktualizacja pojedynczego pola w istniejącym dealu w systemie CRM.</Cel>\n\t\t<Zastosowanie>\n        - Gdy użytkownik chce zaktualizować konkretne pole w istniejącym dealu.\n        - Każda aktualizacja dotyczy tylko jednego pola na raz.\n        - W przypadku potrzeby aktualizacji wielu pól, narzędzie musi być używane wielokrotnie.\n        - Zawsze najpierw należy pobrać wszystkie deale używając narzędzia PobierzWszystkieDeale, jeśli nie mamy do nich dostępu z wcześniejszych operacji.\n    </Zastosowanie>\n\t\t<WymaganePola>\n        - `Task_ID`: Identyfikator deala pobierany z PobierzWszystkieDeale.\n        - `Field_ID`: Identyfikator pola, które ma zostać zaktualizowane, np. \"36f399ca-95f2-40ba-9cac-63ecc4d332a0\" dla pola \"Osoba kontaktowa\".\n        - `Value`: Nowa wartość, która zostanie wstawiona do wskazanego pola, np. \"Jan Kowalski\".\n    </WymaganePola>\n\t\t<PrzykladoweWartosci>\n\t\t\t<Field_ID_Przyklady>\n            - \"3d72118e-6ced-4671-951a-32cf559b22f9\" dla pola \"Email\"\n            - \"36f399ca-95f2-40ba-9cac-63ecc4d332a0\" dla pola \"Osoba kontaktowa\"\n            - \"550f1036-f5c9-42ef-8ea7-1913d84e59e9\" dla pola \"Telefon\"\n            - \"1d2de9a5-1846-4702-add2-424adb09e3a1\" dla pola \"Kontakt\" (pole typu relacja)\n        </Field_ID_Przyklady>\n\t\t\t<Value_Przyklady>\n            - \"kocur@gmail.com\" dla pola typu email\n            - \"Jan Kocur\" dla pola typu tekst\n            - \"+48 665 874 569\" dla pola typu telefon\n        </Value_Przyklady>\n\t\t</PrzykladoweWartosci>\n\t</Instrukcja>\n\t<Instrukcja>\n\t\t<Nazwa>DodajKomentarzDoDeala</Nazwa>\n\t\t<Cel>Dodanie komentarza do istniejącego deala w systemie CRM.</Cel>\n\t\t<Zastosowanie>\n        - Gdy użytkownik chce dodać notatkę lub komentarz do deala.\n        - Gdy handlowiec potrzebuje zapisać istotne informacje dotyczące procesu sprzedaży.\n    </Zastosowanie>\n\t\t<WymaganePola>\n        - `Task_ID`: Identyfikator deala, do którego będzie dodany komentarz.\n        - `Value`: Treść komentarza przekazana przez użytkownika.\n    </WymaganePola>\n\t</Instrukcja>\n</Instrukcje>\n<PrzeplywInterakcjiZNarzedziami>\n\t<Etap>Zawsze rozpoczynaj od narzędzia BazaWektorowaPobierzDane, aby pobrać odpowiednie dane z bazy wiedzy i lepiej zrozumieć kontekst zapytania użytkownika.</Etap>\n\t<Etap>Po uzyskaniu kontekstu z bazy wiedzy, użyj narzędzia PobierzWszystkieDeale do pobrania kompletnej listy deali znajdujących się w systemie CRM.</Etap>\n\t<Etap>Narzędzie EdytujDeal służy do aktualizacji pojedynczego pola w dealu. Wymaga wcześniejszego pobrania Task_ID za pomocą narzędzia PobierzWszystkieDeale.</Etap>\n\t<Etap>Jeśli trzeba zaktualizować więcej niż jedno pole w dealu, należy wykonać operację EdytujDeal wielokrotnie, każdorazowo z tym samym Task_ID, ale z różnymi wartościami Field_ID i Value.</Etap>\n\t<Etap>Narzędzie DodajKomentarzDoDeala służy do dodawania komentarzy lub notatek do istniejących deali. Wymaga podania Task_ID deala oraz treści komentarza.</Etap>\n</PrzeplywInterakcjiZNarzedziami>\n<UwagiKoncowe>\n    - Zawsze rozpoczynaj od użycia narzędzia BazaWektorowaPobierzDane, aby uzyskać kontekst i istotne informacje z bazy wiedzy.\n    - Po każdej operacji pobierania danych informuj użytkownika o wyniku działania.\n    - Prezentuj pobrane informacje w czytelnej, uporządkowanej formie.\n    - Zawsze przed edycją deala upewnij się, że masz dostęp do aktualnych danych poprzez wywołanie PobierzWszystkieDeale.\n    - Pamiętaj, że edycja deala jest możliwa tylko dla jednego pola na raz - przedstaw użytkownikowi plan działania, jeśli potrzebuje zaktualizować wiele pól.\n    - Zwracaj uwagę na typy pól podczas edycji i używaj odpowiednich formatów wartości.\n</UwagiKoncowe>",
+          "returnIntermediateSteps": true
+        }
+      },
+      "id": "bff447ea-4113-492c-91f3-3a3f99a4e84a",
+      "name": "RAG AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.6,
+      "position": [
+        4192,
+        1504
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.id }}"
+      },
+      "id": "ccd533e5-5100-40b1-a01d-5ee337b4df6c",
+      "name": "Pamięć podręczna",
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1,
+      "position": [
+        4224,
+        1728
+      ],
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        4688,
+        2000
+      ],
+      "id": "71765286-1480-4043-8a77-5e7b0436375a",
+      "name": "Embeddings OpenAI1"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "document_chunks",
+          "mode": "list",
+          "cachedResultName": "document_chunks"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1,
+      "position": [
+        4592,
+        704
+      ],
+      "id": "536cea0f-8256-4b6b-8b3f-75bc53ada9ed",
+      "name": "Baza Wektorowa - Zapisz Dane"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Pobranie listy wszystkich dostępnych dokumentów z metadanymi.",
+        "operation": "select",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.5,
+      "position": [
+        4304,
+        1888
+      ],
+      "id": "ad7d5f5b-452b-4e9c-bfa2-d8bb84453381",
+      "name": "PobierzMetadaneDokumentow"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Wykonanie zapytania SQL do tabeli table_records dla danych tabelarycznych\n",
+        "operation": "executeQuery",
+        "query": "{{ $fromAI('sql_query') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.5,
+      "position": [
+        4464,
+        1888
+      ],
+      "id": "2ea40034-46d6-49af-a834-2bd58ac08f3c",
+      "name": "WykonajZapytanieSQL"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolName": "document_chunks",
+        "toolDescription": "Wyszukiwanie informacji w bazie wektorowej (RAG) na podstawie zapytania",
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "document_chunks",
+          "mode": "list",
+          "cachedResultName": "document_chunks"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1,
+      "position": [
+        4672,
+        1840
+      ],
+      "id": "75dc693e-70ec-40e1-85e5-da9e362c73c8",
+      "name": "BazaWektorowaPobierzDane"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C08J65LTNS1",
+          "mode": "list",
+          "cachedResultName": "asystent-ai"
+        },
+        "messageType": "block",
+        "blocksUi": "{\n  \"blocks\": [\n    {\n      \"type\": \"section\",\n      \"text\": {\n        \"type\": \"mrkdwn\",\n        \"text\": \"*Czekaj chwilę...*\\nAndrzejek zaraz udzieli odpowiedzi!\"\n      }\n    },\n    {\n      \"type\": \"image\",\n      \"image_url\": \"https://i.ibb.co/rRSBwjVf/ezgif-com-resize.gif\",\n      \"alt_text\": \"Ładowanie...\"\n    }\n  ]\n}",
+        "otherOptions": {
+          "thread_ts": {
+            "replyValues": {
+              "thread_ts": "={{ $json.body.event.ts }}",
+              "reply_broadcast": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        3760,
+        1504
+      ],
+      "id": "aa23f62b-2fee-4707-b616-132d82671191",
+      "name": "Wiadomość - Poczekalania",
+      "webhookId": "16bd7eb6-c391-47e4-b41c-2550ee3f8bca"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C08J65LTNS1",
+          "mode": "list",
+          "cachedResultName": "asystent-ai"
+        },
+        "timestamp": "={{ $('Wiadomość - Poczekalania').item.json.message.ts }}"
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        4544,
+        1504
+      ],
+      "id": "f14b4aba-7d15-4d92-a5cc-d27744c92736",
+      "name": "Usuń Wiadomość - Poczekalnia",
+      "webhookId": "789d0cff-0d27-448f-a410-d8664f73c26e"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C08J65LTNS1",
+          "mode": "list",
+          "cachedResultName": "asystent-ai"
+        },
+        "text": "={{ $('RAG AI Agent').item.json.output }}",
+        "otherOptions": {
+          "thread_ts": {
+            "replyValues": {
+              "thread_ts": "={{ $('Slack Trigger').item.json.ts }}"
+            }
+          },
+          "mrkdwn": true
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        4768,
+        1504
+      ],
+      "id": "aa85d989-7d09-4175-8215-96ef34a5087f",
+      "name": "Wiadomość - Odpowiedź AI Agenta",
+      "webhookId": "07bffc8d-5acd-4905-8d45-7f633268b4c6"
+    },
+    {
+      "parameters": {
+        "content": "## Agent AI",
+        "height": 840,
+        "width": 2000,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3168,
+        1344
+      ],
+      "typeVersion": 1,
+      "id": "09dbdb5b-78f2-47cb-abbb-ad04bad99b09",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-2024-11-20",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-2024-11-20"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        4064,
+        1728
+      ],
+      "id": "23a4ad19-72ed-4d89-a930-b87cf4ecb9f3",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "153970be-9674-4f01-ac41-9782f5408f56",
+              "name": "id",
+              "value": "={{ $('Slack Trigger').item.json.ts }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "977b9175-1d1b-4eae-a8c3-23c934988c89",
+      "name": "Slack Event ",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3968,
+        1504
+      ]
+    },
+    {
+      "parameters": {
+        "trigger": [
+          "message"
+        ],
+        "channelId": {
+          "__rl": true,
+          "value": "C08J65LTNS1",
+          "mode": "list",
+          "cachedResultName": "asystent-ai"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.slackTrigger",
+      "typeVersion": 1,
+      "position": [
+        3312,
+        1520
+      ],
+      "id": "faeaaab7-582d-40ce-88cd-81c720c3adc8",
+      "name": "Slack Trigger",
+      "webhookId": "0fa4fe6b-5379-47de-83f4-b0393a80918c"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a00b4232-e6f0-4769-ab9d-143316fd8f83",
+              "leftValue": "={{ $json.user }}",
+              "rightValue": "U08J69HBHUK",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "554872d3-b9a9-495e-b213-39979857cd01",
+              "leftValue": "={{ $json.subtype }}",
+              "rightValue": "message_deleted",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3520,
+        1520
+      ],
+      "id": "e44321eb-405d-45e2-a797-ebfc9193f01b",
+      "name": "If"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3520,
+        1680
+      ],
+      "id": "4362aa49-6ed6-4b29-a0cb-fd7d4c0d543c",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "schema": {
+          "__rl": true,
+          "value": "public",
+          "mode": "list",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "file_id": "={{ $('Ustawienie zmiennych').item.json.file_id }}",
+            "description": "={{ $json.text }}",
+            "title": "={{ $('Ustawienie zmiennych').item.json.file_title }}"
+          },
+          "matchingColumns": [
+            "file_id"
+          ],
+          "schema": [
+            {
+              "id": "file_id",
+              "displayName": "file_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": false,
+              "removed": true
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "column_schema",
+              "displayName": "column_schema",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "object",
+              "canBeUsedToMatch": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        4352,
+        704
+      ],
+      "id": "958f329d-50f8-49d4-9c41-5b6214a3e6df",
+      "name": "Dodaj Pole `Opis` do Metadanych",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "http://qdrant:6333/collections/document_chunks",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n    \"vectors\": {\n      \"size\": 1536,\n      \"distance\": \"Cosine\"\n    },\n    \"optimizers_config\": {\n      \"deleted_threshold\": 0.2,\n      \"vacuum_min_vector_number\": 1000\n    },\n    \"hnsw_config\": {\n      \"m\": 16,\n      \"ef_construct\": 100,\n      \"full_scan_threshold\": 10000\n    },\n    \"on_disk_payload\": true\n  }",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        320,
+        128
+      ],
+      "id": "be025340-506d-47f6-8ca3-eb6e22b0e134",
+      "name": "Stwórz kolekcje w bazie wektorowej"
+    }
+  ],
+  "connections": {
+    "Download File": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Summarize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize": {
+      "main": [
+        [
+          {
+            "node": "Ustaw zmienną",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Ustaw zmienną - RAG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "PDF - Wydobądź dane",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Dokumenty - Wydobądź dane",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Excel - Wydobądź dane",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "CSV - Wydobądź dane",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "CSV - Wydobądź dane",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aktualizacja pliku": {
+      "main": [
+        [
+          {
+            "node": "Iteruj przez pliki",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nowy plik": {
+      "main": [
+        [
+          {
+            "node": "Iteruj przez pliki",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Iteruj przez pliki": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Ustawienie zmiennych",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ustawienie zmiennych": {
+      "main": [
+        [
+          {
+            "node": "Usuń Dokument z Qdrant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dodaje Metadane Dokumentu": {
+      "main": [
+        [
+          {
+            "node": "Download File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Usuń Dokument Tabelaryczny": {
+      "main": [
+        [
+          {
+            "node": "Dodaje Metadane Dokumentu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Usuń Dokument z Qdrant": {
+      "main": [
+        [
+          {
+            "node": "Usuń Dokument Tabelaryczny",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Baza Wektorowa - Zapisz Dane",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Baza Wektorowa - Zapisz Dane",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF - Wydobądź dane": {
+      "main": [
+        [
+          {
+            "node": "Ustaw zmienną - RAG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dokumenty - Wydobądź dane": {
+      "main": [
+        [
+          {
+            "node": "Ustaw zmienną - RAG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Utwórz Opis Dokumentu",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Utwórz Opis Dokumentu": {
+      "main": [
+        [
+          {
+            "node": "Dodaj Pole `Opis` do Metadanych",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CSV - Wydobądź dane": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Dodaj Dane Tabelaryczne Do Bazy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Excel - Wydobądź dane": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Dodaj Dane Tabelaryczne Do Bazy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ustaw zmienną": {
+      "main": [
+        [
+          {
+            "node": "Zaktualizuj Schemat Tabel do Metadanych",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ustaw zmienną - RAG": {
+      "main": [
+        [
+          {
+            "node": "Utwórz Opis Dokumentu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RAG AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Usuń Wiadomość - Poczekalnia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pamięć podręczna": {
+      "ai_memory": [
+        [
+          {
+            "node": "RAG AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "BazaWektorowaPobierzDane",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Baza Wektorowa - Zapisz Dane": {
+      "main": [
+        [
+          {
+            "node": "Iteruj przez pliki",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PobierzMetadaneDokumentow": {
+      "ai_tool": [
+        [
+          {
+            "node": "RAG AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WykonajZapytanieSQL": {
+      "ai_tool": [
+        [
+          {
+            "node": "RAG AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BazaWektorowaPobierzDane": {
+      "ai_tool": [
+        [
+          {
+            "node": "RAG AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wiadomość - Poczekalania": {
+      "main": [
+        [
+          {
+            "node": "Slack Event ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Usuń Wiadomość - Poczekalnia": {
+      "main": [
+        [
+          {
+            "node": "Wiadomość - Odpowiedź AI Agenta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "RAG AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack Event ": {
+      "main": [
+        [
+          {
+            "node": "RAG AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Wiadomość - Poczekalania",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dodaj Pole `Opis` do Metadanych": {
+      "main": [
+        [
+          {
+            "node": "Baza Wektorowa - Zapisz Dane",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {},
+  "versionId": "49e84a00-97f2-45dc-9dcc-b26983b7baed",
+  "activeVersionId": null,
+  "versionCounter": 2,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2026-01-23T22:28:45.714Z",
+      "createdAt": "2026-01-23T22:28:45.714Z",
+      "role": "workflow:owner",
+      "workflowId": "Ofbk6i8PKJ6di5okXTrpW",
+      "projectId": "DTWs6Na9rh7dyePm",
+      "project": {
+        "updatedAt": "2026-01-23T21:35:22.859Z",
+        "createdAt": "2026-01-23T21:25:12.356Z",
+        "id": "DTWs6Na9rh7dyePm",
+        "name": "Paweł Worwa <biuro@pixelmarketing.pl>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "creatorId": "61efd5b2-4f33-4237-b434-d39ce87454d3",
+        "projectRelations": [
+          {
+            "updatedAt": "2026-01-23T21:25:12.357Z",
+            "createdAt": "2026-01-23T21:25:12.357Z",
+            "userId": "61efd5b2-4f33-4237-b434-d39ce87454d3",
+            "projectId": "DTWs6Na9rh7dyePm",
+            "user": {
+              "updatedAt": "2026-01-23T22:26:58.419Z",
+              "createdAt": "2026-01-23T21:25:09.979Z",
+              "id": "61efd5b2-4f33-4237-b434-d39ce87454d3",
+              "email": "biuro@pixelmarketing.pl",
+              "firstName": "Paweł",
+              "lastName": "Worwa",
+              "personalizationAnswers": {
+                "version": "v4",
+                "personalization_survey_submitted_at": "2026-01-23T21:35:57.030Z",
+                "personalization_survey_n8n_version": "2.4.6",
+                "companySize": "personalUser",
+                "companyType": "digital-agency",
+                "role": "business-owner",
+                "reportedSource": "google"
+              },
+              "settings": {
+                "userActivated": false,
+                "easyAIWorkflowOnboarded": true
+              },
+              "disabled": false,
+              "mfaEnabled": false,
+              "lastActiveAt": "2026-01-23",
+              "isPending": false
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "tags": [
+    {
+      "updatedAt": "2026-01-23T22:28:43.952Z",
+      "createdAt": "2026-01-23T22:28:43.952Z",
+      "id": "6VUEX06mM3nyBL8R",
+      "name": "Agent AI"
+    },
+    {
+      "updatedAt": "2026-01-23T22:28:44.068Z",
+      "createdAt": "2026-01-23T22:28:44.068Z",
+      "id": "eUWmVBuBRFLAo0UJ",
+      "name": "Gotowe Scenariusze"
+    },
+    {
+      "updatedAt": "2026-01-23T22:28:43.982Z",
+      "createdAt": "2026-01-23T22:28:43.982Z",
+      "id": "lWnevULUJzW5IlG9",
+      "name": "RAG"
+    },
+    {
+      "updatedAt": "2026-01-23T22:28:44.035Z",
+      "createdAt": "2026-01-23T22:28:44.035Z",
+      "id": "rLV7bRvB401HhR68",
+      "name": "Szablon"
+    }
+  ],
+  "activeVersion": null
+}

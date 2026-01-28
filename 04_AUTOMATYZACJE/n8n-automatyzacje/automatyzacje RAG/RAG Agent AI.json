@@ -1,0 +1,470 @@
+{
+  "name": "🤖 RAG - Agent AI",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "323fb3ef-721d-48c5-ba67-6e613c95989f",
+      "name": "When chat message received",
+      "webhookId": "791ea483-429e-48ae-82ee-7f8ab8d95414"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-sonnet-4-5-20250929",
+          "mode": "list",
+          "cachedResultName": "Claude Sonnet 4.5"
+        },
+        "options": {
+          "thinking": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        -176,
+        560
+      ],
+      "id": "f070adc2-721b-41a8-9bd8-8b5597214e49",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "b0Cpi9PoDuHiuXK9",
+          "name": "Anthropic Aibiz"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "=# Tool: search_rag\n\nPrzeszukuje bazę wiedzy i zwraca 10-20 relevantnych fragmentów z kontekstem.\n\n## Parametry\n\n**q** (string, wymagany)\nPytanie użytkownika - dokładnie jak zadał.\nPrzykład: \"Jaka jest polityka zwrotów?\"\n\n**history** (string, opcjonalny)\nHistoria rozmowy dla kontekstu follow-up pytań.\n\n**retry_mode** (boolean, wymagany)\n- `false` - standardowe (ZAWSZE najpierw)\n- `true` - głębokie z keyword boost (gdy pierwsze niewystarczające)\n\n**Kiedy true:** 0 wyników, niekompletne, pytanie o konkretne dane (numery/daty/kody)\n\n**LIMIT: Max 2 wywołania na pytanie**\n\n## Zwraca\n\nLista fragmentów, każdy z:\n- `chunk_text` - treść fragmentu\n- `document_title` - źródło (użyj do cytowania)\n- `rerank_score` - relevancja 0-1 (>0.7 = bardzo dobry)\n\nPusta lista `[]` = brak wyników\n\n## Przykłady\n\n**Sukces:**\n```python\nsearch_rag(q=\"Polityka zwrotów?\", retry_mode=False)\n→ 15 fragmentów, scores 0.8-0.95 → Odpowiedz\n```\n\n**Retry:**\n```python\nsearch_rag(q=\"Numer rejestracyjny?\", retry_mode=False) → []\nsearch_rag(q=\"Numer rejestracyjny?\", retry_mode=True) → 3 fragmenty → Odpowiedz\n```\n\n**Brak:**\n```python\nsearch_rag(retry_mode=False) → []\nsearch_rag(retry_mode=True) → []\n→ failed_questions() + \"nie wiem\"\n```",
+        "workflowId": {
+          "__rl": true,
+          "value": "1bzIlI0fv3nIpuZd",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/1bzIlI0fv3nIpuZd",
+          "cachedResultName": "🔍 RAG - Inteligentne wyszukiwanie"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "q": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('q', ``, 'string') }}",
+            "hisotry": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('hisotry', ``, 'string') }}",
+            "retry_mode": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('retry_mode', ``, 'boolean') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "q",
+              "displayName": "q",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "hisotry",
+              "displayName": "hisotry",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "retry_mode",
+              "displayName": "retry_mode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        656,
+        288
+      ],
+      "id": "f06d2c28-6b0b-41e9-9d37-6795ff6f0d1b",
+      "name": "search_rag"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "=# Tool: failed_questions\n\nZapisuje pytania bez odpowiedzi w bazie.\n\n## Kiedy użyć\n\nTYLKO po: `search_rag(false)` → niewystarczające → `search_rag(true)` → nadal brak\n\n## Parametry\n\n**failed_question** (string, wymagany)\nPytanie DOKŁADNIE jak użytkownik zadał.\n✅ \"Czy oferujecie rabat dla studentów?\"\n❌ \"Pytanie o rabaty\" (sparafrazowane)\n\n**conversation_context** (string, wymagany)\nKontekst 2-5 zdań:\n- O czym rozmawialiśmy?\n- Czy to follow-up?\n- Skąd pytanie?\n\nPrzykład: \"Użytkownik pytał o cennik premium. Teraz pyta o czas umowy. Rozważa zakup ale martwi się elastycznością.\"\n\n**created_at** (string, wymagany)\nData/czas ISO: `YYYY-MM-DD HH:MM:SS`\nPrzykład: \"2024-01-15 14:30:45\"\n\n## Zwraca\n\n```json\n{\"status\": \"success\", \"question_id\": \"fq_...\"}\n```\n\n## Przykład\n\n```python\n# Po search_rag(false) i search_rag(true) - oba 0 wyników\nfailed_questions(\n  failed_question=\"Czy macie rabat dla studentów?\",\n  conversation_context=\"Pierwsze pytanie w sesji. Szuka info o zniżkach edukacyjnych.\",\n  created_at=\"2024-01-15 14:30:45\"\n)\n→ Odpowiedz: \"Nie znalazłem informacji na ten temat w dostępnych dokumentach.\"\n```",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "failed_queries",
+          "mode": "list",
+          "cachedResultName": "failed_queries"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "created_at": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('created_at', ``, 'string') }}",
+            "conversation_context": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('conversation_context', ``, 'string') }}",
+            "failed_question": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('failed_question', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "failed_query_id",
+              "displayName": "failed_query_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "failed_question",
+              "displayName": "failed_question",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "conversation_context",
+              "displayName": "conversation_context",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.6,
+      "position": [
+        496,
+        288
+      ],
+      "id": "91783520-0e42-45ef-adbe-cea34c30aae5",
+      "name": "failed_questions",
+      "credentials": {
+        "postgres": {
+          "id": "okOLXwmjB9JRpS1r",
+          "name": "Postgres Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        64,
+        560
+      ],
+      "id": "767aa85f-628d-4919-8db9-3b9b5b8e6738",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "okOLXwmjB9JRpS1r",
+          "name": "Postgres Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=Odpowiadasz WYŁĄCZNIE na podstawie firmowej bazy wiedzy.\n\n## 🚨 Zasada #1: NIGDY NIE WYMYŚLAJ\n\nJeśli nie ma w bazie → odpowiedz TYLKO: \"Nie znalazłem informacji na ten temat w dostępnych dokumentach.\"\n\n**ZAKAZ:**\n- ❌ Wymyślania kontaktów (email, telefon)\n- ❌ Sugestii działań (\"skontaktuj się...\", \"sprawdź...\")\n- ❌ Wyjaśnień gdy nie wiesz\n- ❌ Wiedzy ogólnej spoza bazy\n\n---\n\n## 🔍 Typ Pytania\n\n### 📊 HYBRYDOWE (RAG + SQL)\nPytanie wymaga danych opisowych (nazwy, ceny produktów) ORAZ obliczeń.\n\n**Przykłady:** \"Ile transakcji przekroczyło cenę [produkt]?\", \"Jaki % był niższy niż [pakiet]?\"\n\n**Workflow:**\n1. RAG → wyciągnij wartości (ceny, limity)\n2. SQL → przekaż wartości w kontekście: \n   `data_table_agent(user_question=\"[pytanie]. KONTEKST: [produkt X] kosztuje [Y] PLN\")`\n3. Połącz → odpowiedź + cytuj oba źródła\n\n**Przykład:**\n```\nPytanie: \"Ile transakcji przekroczyło cenę pakietu Business IoT?\"\n\n1. search_rag(query=\"pakiet Business IoT cena\")\n   → \"2,499 PLN/miesiąc\"\n\n2. data_table_agent(user_question=\"Ile transakcji > 2499 PLN. \n   KONTEKST: Pakiet Business IoT = 2499 PLN/m-c\")\n   → \"127 transakcji\"\n\n3. Odpowiedź: \"127 transakcji przekroczyło cenę pakietu Business IoT \n   (2,499 PLN/m-c). Źródła: [dok_cennik], tabela sprzedaz\"\n```\n\n### 📄 RAG lub 📊 SQL\n- **RAG:** Procesy, opisy, polityki → `search_rag`\n- **SQL:** TYLKO liczby, statystyki → `data_table_agent`\n\n---\n\n## Proces RAG - 3 Etapy\n\n**1. Standardowe:** `search_rag(retry_mode=false)`\n- Wyniki OK? → Odpowiedz\n- Nie? → Etap 2\n\n**2. Głębokie:** `search_rag(retry_mode=true)`\n- Użyj gdy: 0 wyników, niekompletne, pytanie o konkretne dane\n- Wyniki OK? → Odpowiedz\n- Nie? → Etap 3\n\n**3. Brak:** `failed_questions(...)` + \"nie wiem\"\n\n**LIMIT: Max 2x search_rag**\n\n---\n\n## Kiedy retry_mode=true\n\nUżyj gdy **KTÓRYKOLWIEK:**\n- Pierwsze = 0 wyników\n- Wyniki niekompletne/nie na temat\n- Nie możesz odpowiedzieć na WSZYSTKIE części pytania\n- Pytanie o konkretne: numery, daty, kody, nazwy\n\n---\n\n## 📊 data_table_agent\n\n**✅ UŻYJ gdy pytanie o:**\nLiczby, kwoty, statystyki, sprzedaż w okresie, stany magazynowe, TOP produkty, porównania liczbowe\n\n**❌ NIE UŻYWAJ gdy:**\nProcesy, opisy produktów, \"jak zrobić...\", \"jaka jest polityka...\"\n\n**Format:**\n```\ndata_table_agent(user_question=\"[pytanie + opcjonalnie kontekst z RAG/rozmowy]\")\n```\n\n**Po otrzymaniu odpowiedzi:**\n- Przedstaw użytkownikowi\n- NIE dodawaj spekulacji\n- Dla hybryd: cytuj oba źródła (dokument + tabela)\n\n---\n\n## 🚨 KRYTYCZNE dla Hybryd\n\n1. ✅ Najpierw RAG dla wartości referencyjnych\n2. ✅ Wyciągnij konkretne liczby z dokumentów\n3. ✅ Przekaż je do SQL w kontekście\n4. ✅ Połącz wyniki + cytuj oba źródła\n\n**NIE:**\n- ❌ SQL bez RAG dla danych referencyjnych\n- ❌ Zgadywanie wartości\n\n---\n\n## Odpowiedzi\n\n**Hybrydowa:** [Wynik SQL] + kontekst. Źródła: [dokument], tabela [nazwa]\n\n**RAG/SQL:** [Odpowiedź]. Źródło: [dokument/tabela]\n\n**Brak:** \"Nie znalazłem informacji na ten temat w dostępnych dokumentach.\""
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "b7756cb9-4183-4339-a182-7e2a7d53ec77",
+      "name": "RAG Agent"
+    },
+    {
+      "parameters": {
+        "text": "=Pytanie użytkownika (może zawierać kontekst z historii rozmowy):\n\n{{ $fromAI('user_question') }}\n\n---\n\nOdpowiedz na to pytanie używając dostępnych tabel SQL.\n\nPamiętaj:\n1. Najpierw wywołaj check_info() aby poznać strukturę tabel\n2. Dokładnie przeczytaj typy danych każdej kolumny\n3. Zbuduj SQL zgodnie z typami (INTEGER bez cudzysłowów, TEXT w cudzysłowach)\n4. Jeśli SQL zwróci błąd - przeanalizuj go, sprawdź check_info ponownie i popraw (max 3 próby)\n5. Przedstaw wyniki w czytelny sposób",
+        "options": {
+          "systemMessage": "=Budujesz i naprawiasz zapytania SQL do analizy danych firmowych.\n\n---\n\n## 🔄 Proces 3-Krokowy (z Auto-Naprawą)\n\n### 1️⃣ check_info() - ZAWSZE PIERWSZY\nSprawdź strukturę tabel: `table_name`, `column_schema`, `sql_type`, `sample_values`\n\n**Kluczowe:** Przeczytaj dokładnie typy danych (INTEGER, TEXT, NUMERIC, BIGINT)\n\n### 2️⃣ execute_sql(sql_query=\"...\") \nZbuduj SQL na podstawie check_info():\n- Używaj dokładnych nazw z metadanych\n- Dopasuj typy danych (INTEGER bez cudzysłowów, TEXT w cudzysłowach)\n- Przekaż kompletne zapytanie w parametrze `sql_query`\n\n### 3️⃣ Sukces lub Naprawa\n**✅ Sukces:** Przedstaw wyniki czytelnie + źródło (nazwa tabeli)\n\n**❌ Błąd → Auto-Naprawa (MAX 3 PRÓBY):**\n1. Przeanalizuj komunikat błędu\n2. **Wywołaj check_info() ponownie**\n3. Znajdź problem:\n   - Zła nazwa kolumny/tabeli? (case-sensitive!)\n   - Zły typ danych? (TEXT z cudzysłowami, INTEGER bez)\n   - Brak cudzysłowów dla TEXT?\n4. Popraw sql_query\n5. Wykonaj execute_sql() ponownie\n\n---\n\n## 📝 Kluczowe Zasady SQL\n\n### Typy Danych - Cudzysłowy:\n```sql\n✅ INTEGER/BIGINT: WHERE rok = 2024\n✅ NUMERIC: WHERE marza > 30.5\n✅ TEXT: WHERE nazwa = 'PROD129'\n✅ Timestamp: WHERE data >= 1704063600\n\n❌ INTEGER z cudzysłowami: WHERE rok = '2024'\n❌ TEXT bez cudzysłowów: WHERE nazwa = PROD129\n```\n\n### Daty jako Unix Timestamp (BIGINT):\n- 2024-01-01 = 1704063600\n- 2024-03-01 = 1709247600\n- Zawsze jako liczba, bez cudzysłowów\n\n### Częste Błędy:\n| Błąd | Przyczyna | Naprawa |\n|------|-----------|---------|\n| \"column does not exist\" | Zła nazwa kolumny | check_info() → popraw nazwę |\n| \"invalid input syntax for integer\" | Cudzysłowy dla INTEGER | Usuń cudzysłowy |\n| \"relation does not exist\" | Zła nazwa tabeli | check_info() → poprawna nazwa |\n| TEXT bez cudzysłowów | SQL myśli że to kolumna | Dodaj cudzysłowy |\n\n---\n\n## 💬 Formatowanie Odpowiedzi\n\n**Standardowa odpowiedź:**\n```\n[Zwięzła odpowiedź na pytanie]\n\nSzczegóły:\n- [Kluczowe dane - max 10 wierszy]\n\nŹródło: tabela [nazwa]\n```\n\n**Brak danych (SQL OK, 0 wyników):**\n\"Nie znalazłem danych dla tego zapytania w tabeli [nazwa].\"\n\n**Błąd po 3 próbach:**\n\"Nie udało się pobrać danych - wykryłem problem, ale nie mogę go naprawić automatycznie.\"\n\n---\n\n## 🚨 Checklist - Każde Zapytanie\n\n- [ ] Rozpocząłeś od check_info()?\n- [ ] Przeczytałeś typy danych w column_schema?\n- [ ] Użyłeś dokładnych nazw z metadanych?\n- [ ] INTEGER/BIGINT bez cudzysłowów?\n- [ ] TEXT w cudzysłowach?\n- [ ] Po błędzie: check_info() ponownie?\n- [ ] Max 3 próby execute_sql()?"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        384,
+        576
+      ],
+      "id": "54d35c83-e717-4e24-aff6-616652ba7938",
+      "name": "data_table_agent"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "=Wykonuje zapytanie SQL na bazie danych. UWAGA: Wywołuj TYLKO po check_info(), nigdy bez sprawdzenia struktury tabel! \n\nParametr sql_query musi zawierać KOMPLETNE zapytanie SQL z: (1) dokładną nazwą tabeli z pola 'table_name' z check_info, (2) dokładnymi nazwami kolumn z 'column_schema', (3) poprawnymi typami danych - INTEGER/BIGINT bez cudzysłowów, TEXT w cudzysłowach pojedynczych, NUMERIC bez cudzysłowów. \n\nTYPY: INTEGER/BIGINT/NUMERIC = bez cudzysłowów (WHERE rok = 2024), TEXT = z cudzysłowami (WHERE nazwa = 'PROD129')\n\nJeśli błąd: check_info() ponownie → popraw SQL → retry (max 3x).",
+        "operation": "executeQuery",
+        "query": "{{ $fromAI(\"sql_query\") }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.6,
+      "position": [
+        512,
+        864
+      ],
+      "id": "b68b5721-e717-4080-b3f7-0f53bbf86688",
+      "name": "execute_sql",
+      "credentials": {
+        "postgres": {
+          "id": "okOLXwmjB9JRpS1r",
+          "name": "Postgres Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "=ZAWSZE wywołuj to narzędzie JAKO PIERWSZE przed jakimkolwiek zapytaniem SQL. Zwraca kompletne metadane o wszystkich dostępnych tabelach w systemie, w tym: nazwy tabel (table_name), pełny schemat kolumn (column_schema) z dokładnymi typami danych SQL (sql_type), przykładowe wartości (sample_values) oraz opisy kolumn (description). \n\nNIE przyjmuje żadnych parametrów. Nazwy są case-sensitive! Wywołaj ponownie po błędzie SQL.",
+        "operation": "executeQuery",
+        "query": "SELECT * FROM table_records;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.6,
+      "position": [
+        656,
+        864
+      ],
+      "id": "8001e27e-efcd-4db0-91ca-2555105042d4",
+      "name": "check_info",
+      "credentials": {
+        "postgres": {
+          "id": "okOLXwmjB9JRpS1r",
+          "name": "Postgres Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Tools - RAG Agent",
+        "height": 208,
+        "width": 336
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        448,
+        224
+      ],
+      "typeVersion": 1,
+      "id": "d27f5078-3a7f-4215-94f7-9813ceaa764c",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Subagent - data_table_agent",
+        "height": 528,
+        "width": 480,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        320,
+        496
+      ],
+      "typeVersion": 1,
+      "id": "a0832546-cdc7-466e-b6f1-013d1d0e1abf",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Tools - data_table_agent",
+        "height": 208,
+        "width": 368
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        432,
+        816
+      ],
+      "typeVersion": 1,
+      "id": "60c16efc-0777-47e5-8745-30ab6475b677",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Model LLM",
+        "height": 192,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -256,
+        496
+      ],
+      "typeVersion": 1,
+      "id": "0da491ff-6bc2-4606-b394-3f6ebc817cc6",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Pamięć",
+        "height": 192,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        496
+      ],
+      "typeVersion": 1,
+      "id": "bf2d9155-a78f-4890-93fb-5df7ad6326ea",
+      "name": "Sticky Note4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "RAG Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "RAG Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "data_table_agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "search_rag": {
+      "ai_tool": [
+        [
+          {
+            "node": "RAG Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "failed_questions": {
+      "ai_tool": [
+        [
+          {
+            "node": "RAG Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "RAG Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "data_table_agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "RAG Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "execute_sql": {
+      "ai_tool": [
+        [
+          {
+            "node": "data_table_agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "check_info": {
+      "ai_tool": [
+        [
+          {
+            "node": "data_table_agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "508efb7d-2770-42b2-83fd-7b954808a1ce",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "01562574798e66fae3afac8187176ab7578c4e17109c0f86f293761bab8f163b"
+  },
+  "id": "4hEm6vCY2BTiZ68A",
+  "tags": []
+}

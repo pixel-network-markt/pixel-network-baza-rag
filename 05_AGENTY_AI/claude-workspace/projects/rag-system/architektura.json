@@ -1,0 +1,74 @@
+{
+  "project": "System RAG - Automatyzacja Pixel Network",
+  "created": "2026-01-23",
+  "status": "planowanie",
+  "diagram_zrodlowy": "architektura-agentow.png",
+  "architektura": {
+    "agent_centralny": {
+      "nazwa": "Agent Centralny Pixel Network",
+      "rola": "Hub zarządzający - routing zapytań do odpowiednich agentów",
+      "sub_agenci": [
+        "agent_baza_wiedzy",
+        "agent_pocztowy",
+        "agent_kalendarz",
+        "agent_seo",
+        "agent_grafik"
+      ]
+    },
+    "agenci": {
+      "agent_baza_wiedzy": {
+        "nazwa": "Agent Baza Wiedzy Firmowej",
+        "funkcje": [
+          "Dostęp do umów",
+          "Generowanie umów",
+          "Dostęp do ofert",
+          "Generowanie ofert"
+        ],
+        "zrodla_danych": ["folder Umowy", "wzory umów", "generator-umow.html"],
+        "integracje": ["Airtable (dane klientów)", "lokalne pliki"]
+      },
+      "agent_pocztowy": {
+        "nazwa": "Agent Pocztowy",
+        "funkcje": [
+          "Czyta wiadomości",
+          "Odpowiada na wiadomości",
+          "Segreguje wiadomości",
+          "Wysyła podsumowania rozmów",
+          "Wysyła powiadomienia SMS - z ofertami i podsumowaniem ustaleń"
+        ],
+        "integracje": ["Email (IMAP/SMTP)", "SMS gateway", "n8n"]
+      },
+      "agent_kalendarz": {
+        "nazwa": "Agent Kalendarz",
+        "funkcje": [
+          "Zarządza kalendarzem",
+          "Umawia spotkania / konsultacje online",
+          "Usuwa spotkania",
+          "Wysyła powiadomienia o spotkaniach (Email/SMS)"
+        ],
+        "integracje": ["Google Calendar / Cal.com", "Email", "SMS"]
+      },
+      "agent_seo": {
+        "nazwa": "Agent SEO",
+        "funkcje": [
+          "Dodaje wpisy do bloga",
+          "Dodaje posty na social media (FB/IG/TikTok/LinkedIn)"
+        ],
+        "integracje": ["WordPress", "Facebook API", "Instagram API", "TikTok API", "LinkedIn API"]
+      },
+      "agent_grafik": {
+        "nazwa": "Agent Grafik",
+        "funkcje": [
+          "Generuje grafiki na social media"
+        ],
+        "integracje": ["DALL-E / Midjourney / Canva API"]
+      }
+    }
+  },
+  "technologie_do_rozważenia": {
+    "llm": "OpenAI GPT / Claude API",
+    "orchestracja": "n8n / LangChain / custom",
+    "vector_db": "Pinecone / Qdrant / ChromaDB",
+    "komunikacja": "Telegram bot jako interfejs"
+  }
+}

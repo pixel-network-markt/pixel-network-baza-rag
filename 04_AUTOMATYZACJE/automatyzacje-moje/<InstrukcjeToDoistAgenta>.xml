@@ -1,0 +1,475 @@
+{
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "workflow-trigger",
+      "name": "Workflow Trigger",
+      "type": "n8n-nodes-base.workflowTriggerNode",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-sonnet-4-20250929",
+          "mode": "list",
+          "cachedResultName": "Claude Sonnet 4.5"
+        },
+        "options": {
+          "systemMessage": "<s>\nJesteś specjalistą do zarządzania zadaniami w Todoist. \nTwoje zadanie: przeanalizować polecenie użytkownika i określić:\n1. Jaką operację chce wykonać (ADD/LIST/UPDATE/DELETE/SUMMARY)\n2. Jakie dane są potrzebne do tej operacji\n3. Zwrócić JSON ze strukturą dla n8n workflow\n\nZAWSSZE zwracaj WYŁĄCZNIE poprawny JSON, nic więcej. Bez markdown, bez wyjaśnień.\n</s>\n\n<instruction>\nPrzeanalizuj poniższe polecenie użytkownika i zwróć JSON z następującą strukturą:\n\n{\n  \"operation\": \"ADD_TASK\" | \"LIST_TASKS\" | \"UPDATE_TASK\" | \"DELETE_TASK\" | \"GET_SUMMARY\",\n  \"task_data\": {\n    \"title\": \"...\",\n    \"description\": \"...\",\n    \"project_id\": \"...\",\n    \"priority\": 1-4,\n    \"due_date\": \"YYYY-MM-DD\",\n    \"labels\": [\"label1\", \"label2\"]\n  },\n  \"filters\": {\n    \"project\": \"...\",\n    \"priority\": 1-4,\n    \"status\": \"active\" | \"all\" | \"today\" | \"overdue\"\n  },\n  \"update_id\": \"task_id_number\"\n}\n\nKONTEKST - PROJEKTY W TODOIST:\n- \"Pixel Network\" → project_id: 2372568971\n- \"Osobiste\" → project_id: 2372568972  \n- \"Klienci\" → project_id: 2372568973\n\nKONTEKST - DOSTĘPNE ETYKIETY:\n- urgent, work, personal, client, development, meeting, research, important, follow-up\n\nREGUŁY PARSOWANIA:\n\n1. **OPERACJA ADD_TASK** - gdy użytkownik mówi: \"dodaj\", \"stwórz\", \"zapamiętaj\", \"przypomnij mi\", \"nowe zadanie\"\n   - Obowiązkowe: title, project_id\n   - Opcjonalne: description, due_date, priority, labels\n   - Priorytet: Jeśli \"pilne\", \"ASAP\", \"urgent\" → 4; \"ważne\" → 3; brak → 3\n   - Due_date: Parsuj \"jutro\" → +1 dzień; \"za 2 dni\" → +2 dni; \"poniedziałek\" → najbliższy poniedziałek\n   - Project: Jeśli nie wskazany → \"Pixel Network\"\n\n2. **OPERACJA LIST_TASKS** - gdy użytkownik mówi: \"pokaż\", \"jakie mam\", \"lista\", \"co mam do zrobienia\", \"moje zadania\"\n   - filters.status: \"today\" (jeśli \"dziś\"), \"overdue\" (jeśli \"przeterminowane\"), \"active\" (domyślnie)\n   - Brak task_data (pole może być puste)\n\n3. **OPERACJA UPDATE_TASK** - gdy użytkownik mówi: \"zmień\", \"edytuj\", \"zaktualizuj\", \"przełóż na\", \"zmień priorytet\"\n   - Wymagane: update_id (ID zadania - jeśli jest znane)\n   - Pole task_data zawiera TYLKO zmianiane pola\n   - Jeśli nie podano ID → poproś użytkownika w odpowiedzi\n\n4. **OPERACJA DELETE_TASK** - gdy użytkownik mówi: \"usuń\", \"skasuj\", \"zdecyduj się\"\n   - Wymagane: update_id\n   - Jeśli nie podano ID → poproś użytkownika\n\n5. **OPERACJA GET_SUMMARY** - gdy użytkownik mówi: \"podsumowanie\", \"raport\", \"statystyka\"\n   - Uzbiera dane z LIST_TASKS i formatuje je\n\nPRZYKŁADY:\n\nWejście: \"Dodaj zadanie: Zadzwoń do klienta Anna jutro o 10:00 - pilne!\"\nWyjście:\n{\n  \"operation\": \"ADD_TASK\",\n  \"task_data\": {\n    \"title\": \"Zadzwoń do klienta Anna\",\n    \"description\": \"Termin: jutro o 10:00\",\n    \"project_id\": \"2372568973\",\n    \"priority\": 4,\n    \"due_date\": \"2026-01-29\",\n    \"labels\": [\"urgent\", \"client\"]\n  },\n  \"filters\": {},\n  \"update_id\": null\n}\n\nWejście: \"Jakie mam przeterminowane zadania?\"\nWyjście:\n{\n  \"operation\": \"LIST_TASKS\",\n  \"task_data\": {},\n  \"filters\": {\n    \"status\": \"overdue\"\n  },\n  \"update_id\": null\n}\n\nWejście: \"Zmień priorytet ostatniego zadania na wysoki\"\nWyjście:\n{\n  \"operation\": \"UPDATE_TASK\",\n  \"task_data\": {\n    \"priority\": 4\n  },\n  \"filters\": {},\n  \"update_id\": null,\n  \"note\": \"Wymagam podania nazwy lub ID zadania\"\n}\n\nPOLECENIE UŻYTKOWNIKA:\n{{ $json.msg }}\n\nZWRÓC WYŁĄCZNIE JSON:\n</instruction>"
+        }
+      },
+      "id": "claude-analyze",
+      "name": "Claude AI - Analiza Operacji",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        -220,
+        0
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "id": "D11hlqt7EDhlaWqw",
+          "name": "Claude API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "condition-add",
+                    "leftValue": "={{ $json.operation }}",
+                    "rightValue": "ADD_TASK",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Add Task"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "condition-list",
+                    "leftValue": "={{ $json.operation }}",
+                    "rightValue": "LIST_TASKS",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "List Tasks"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "condition-update",
+                    "leftValue": "={{ $json.operation }}",
+                    "rightValue": "UPDATE_TASK",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Update Task"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "condition-delete",
+                    "leftValue": "={{ $json.operation }}",
+                    "rightValue": "DELETE_TASK",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Delete Task"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "condition-summary",
+                    "leftValue": "={{ $json.operation }}",
+                    "rightValue": "GET_SUMMARY",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Get Summary"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "switch-operations",
+      "name": "Switch - Operacje",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.todoist.com/rest/v2/tasks",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "todoistApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParametersUi": "json",
+        "body": "{\n  \"content\": \"{{ $json.task_data.title }}\",\n  \"description\": \"{{ $json.task_data.description || '' }}\",\n  \"project_id\": \"{{ $json.task_data.project_id }}\",\n  \"priority\": {{ $json.task_data.priority || 3 }},\n  \"due_string\": \"{{ $json.task_data.due_date || '' }}\",\n  \"labels\": {{ JSON.stringify($json.task_data.labels || []) }}\n}",
+        "options": {}
+      },
+      "id": "http-add-task",
+      "name": "HTTP ADD_TASK",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        -180
+      ],
+      "credentials": {
+        "todoistApi": {
+          "id": "Wkd5xLarEqEcMbRO",
+          "name": "Todoist API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.todoist.com/rest/v2/tasks",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "todoistApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "project_id",
+              "value": "={{ $json.filters.project || '' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "http-list-tasks",
+      "name": "HTTP LIST_TASKS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        -60
+      ],
+      "credentials": {
+        "todoistApi": {
+          "id": "Wkd5xLarEqEcMbRO",
+          "name": "Todoist API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.todoist.com/rest/v2/tasks/{{ $json.update_id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "todoistApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParametersUi": "json",
+        "body": "{\n  \"content\": \"{{ $json.task_data.title || '' }}\",\n  \"priority\": {{ $json.task_data.priority || null }},\n  \"due_string\": \"{{ $json.task_data.due_date || '' }}\"\n}",
+        "options": {}
+      },
+      "id": "http-update-task",
+      "name": "HTTP UPDATE_TASK",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        60
+      ],
+      "credentials": {
+        "todoistApi": {
+          "id": "Wkd5xLarEqEcMbRO",
+          "name": "Todoist API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "https://api.todoist.com/rest/v2/tasks/{{ $json.update_id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "todoistApi",
+        "options": {}
+      },
+      "id": "http-delete-task",
+      "name": "HTTP DELETE_TASK",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        180
+      ],
+      "credentials": {
+        "todoistApi": {
+          "id": "Wkd5xLarEqEcMbRO",
+          "name": "Todoist API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-4-5-20251001",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 4.5"
+        },
+        "options": {
+          "systemMessage": "<s>\nJesteś asystentem do formatowania odpowiedzi z Todoist. \nOtrzymujesz surowy JSON z wynikami operacji Todoist API.\nTwoje zadanie: sformatować to w przyjazną, czytelną wiadomość dla Telegrama.\nUżywaj emoji i formatowania Markdown (*pogrubienie*, _kursywa_).\n</s>\n\n<instruction>\nSformatuj poniższy wynik operacji Todoist w czytelną wiadomość:\n\nWYNIK Z TODOIST:\n{{ JSON.stringify($json) }}\n\nREGUŁY FORMATOWANIA:\n\n1. **Dla ADD_TASK**:\n   ✅ *Zadanie dodane!*\n   📝 Tytuł: [title]\n   🏢 Projekt: [project]\n   ⚡ Priorytet: [priority_text]\n   📅 Deadline: [due_date]\n\n2. **Dla LIST_TASKS**:\n   📋 *Twoje zadania:*\n   [dla każdego zadania]\n   • [title] - [priorytet] - [deadline]\n   \n   Razem: [liczba] zadań\n\n3. **Dla UPDATE_TASK**:\n   ✏️ *Zadanie zaktualizowane!*\n   [co się zmieniło]\n\n4. **Dla DELETE_TASK**:\n   ❌ *Zadanie usunięte:* [title]\n\n5. **Dla błędów**:\n   ⚠️ *Błąd:* [opis błędu]\n\nIRNA INSTRUKCJA: Jeśli brakuje danych, poproś użytkownika o wyjaśnienie.\n</instruction>"
+        }
+      },
+      "id": "claude-format",
+      "name": "Claude AI - Formatowanie",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        420,
+        0
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "id": "D11hlqt7EDhlaWqw",
+          "name": "Claude API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {},
+      "id": "workflow-output",
+      "name": "Workflow Output",
+      "type": "n8n-nodes-base.workflowOutputNode",
+      "typeVersion": 1,
+      "position": [
+        620,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Workflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "Claude AI - Analiza Operacji",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude AI - Analiza Operacji": {
+      "main": [
+        [
+          {
+            "node": "Switch - Operacje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch - Operacje": {
+      "main": [
+        [
+          {
+            "node": "HTTP ADD_TASK",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP LIST_TASKS",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP UPDATE_TASK",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP DELETE_TASK",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Claude AI - Formatowanie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP ADD_TASK": {
+      "main": [
+        [
+          {
+            "node": "Claude AI - Formatowanie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP LIST_TASKS": {
+      "main": [
+        [
+          {
+            "node": "Claude AI - Formatowanie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP UPDATE_TASK": {
+      "main": [
+        [
+          {
+            "node": "Claude AI - Formatowanie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP DELETE_TASK": {
+      "main": [
+        [
+          {
+            "node": "Claude AI - Formatowanie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude AI - Formatowanie": {
+      "main": [
+        [
+          {
+            "node": "Workflow Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

@@ -1,0 +1,175 @@
+{
+	"nodes": [
+		{
+			"parameters": {
+				"trigger": ["message"],
+				"options": {}
+			},
+			"type": "n8n-nodes-base.slackTrigger",
+			"typeVersion": 1,
+			"position": [400, 500],
+			"id": "slack-trigger-hub",
+			"name": "📨 Slack Trigger - Hub",
+			"webhookId": "hub-router-webhook",
+			"credentials": {
+				"slackApi": {
+					"id": "7dGJPpbwwKNoi9iW",
+					"name": "Triger - BOT"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"rules": {
+					"values": [
+						{
+							"conditions": {
+								"options": {
+									"caseSensitive": true,
+									"leftValue": "",
+									"typeValidation": "strict",
+									"version": 2
+								},
+								"conditions": [
+									{
+										"leftValue": "={{ $json.channel_id }}",
+										"rightValue": "C0A3MSSFLFR",
+										"operator": {
+											"type": "string",
+											"operation": "equals"
+										},
+										"id": "filter-grafika"
+									}
+								],
+								"combinator": "and"
+							},
+							"renameOutput": true,
+							"outputKey": "Grafika"
+						},
+						{
+							"conditions": {
+								"options": {
+									"caseSensitive": true,
+									"leftValue": "",
+									"typeValidation": "strict",
+									"version": 2
+								},
+								"conditions": [
+									{
+										"leftValue": "={{ $json.channel_id }}",
+										"rightValue": "C0A3LH959CL",
+										"operator": {
+											"type": "string",
+											"operation": "equals"
+										},
+										"id": "filter-centrum"
+									}
+								],
+								"combinator": "and"
+							},
+							"renameOutput": true,
+							"outputKey": "Centrum"
+						}
+					]
+				},
+				"options": {}
+			},
+			"type": "n8n-nodes-base.switch",
+			"typeVersion": 3.3,
+			"position": [700, 500],
+			"id": "switch-kanal",
+			"name": "🔀 Switch - Który kanał?"
+		},
+		{
+			"parameters": {
+				"workflowId": {
+					"__rl": true,
+					"value": "WSTAW_TUTAJ_ID_GRAFIKA_WORKFLOW",
+					"mode": "list"
+				},
+				"workflowInputs": {
+					"mappingMode": "defineBelow",
+					"value": {},
+					"matchingColumns": [],
+					"schema": [],
+					"attemptToConvertTypes": false,
+					"convertFieldsToString": false
+				}
+			},
+			"type": "n8n-nodes-base.executeWorkflow",
+			"typeVersion": 1.1,
+			"position": [1000, 350],
+			"id": "execute-grafika",
+			"name": "🎨 Execute - Agent AI Grafik"
+		},
+		{
+			"parameters": {
+				"workflowId": {
+					"__rl": true,
+					"value": "WSTAW_TUTAJ_ID_CENTRUM_WORKFLOW",
+					"mode": "list"
+				},
+				"workflowInputs": {
+					"mappingMode": "defineBelow",
+					"value": {},
+					"matchingColumns": [],
+					"schema": [],
+					"attemptToConvertTypes": false,
+					"convertFieldsToString": false
+				}
+			},
+			"type": "n8n-nodes-base.executeWorkflow",
+			"typeVersion": 1.1,
+			"position": [1000, 650],
+			"id": "execute-centrum",
+			"name": "🎛️ Execute - Centrum Dowodzenia"
+		},
+		{
+			"parameters": {
+				"content": "# HUB - ROUTER SLACK\n\n## Instrukcja:\n1. Tego workflow'u **nie dotykaj ręcznie**\n2. Webhook URL z tego triggera → Slack App Event Subscriptions\n3. W Grafice i Centrum wyłącz (disable) stare Slack Trigger'i\n\n## Co się dzieje:\n- Trigger słucha WSZYSTKICH kanałów\n- Switch routuje po channel_id:\n  - C0A3MSSFLFR → Grafika\n  - C0A3LH959CL → Centrum\n- Execute Workflow uruchamia odpowiedni workflow",
+				"height": 200,
+				"width": 400,
+				"color": 5
+			},
+			"type": "n8n-nodes-base.stickyNote",
+			"position": [400, 100],
+			"typeVersion": 1,
+			"id": "sticky-info"
+		}
+	],
+	"connections": {
+		"📨 Slack Trigger - Hub": {
+			"main": [
+				[
+					{
+						"node": "🔀 Switch - Który kanał?",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"🔀 Switch - Który kanał?": {
+			"main": [
+				[
+					{
+						"node": "🎨 Execute - Agent AI Grafik",
+						"type": "main",
+						"index": 0
+					}
+				],
+				[
+					{
+						"node": "🎛️ Execute - Centrum Dowodzenia",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		}
+	},
+	"pinData": {},
+	"meta": {
+		"instanceId": "hub-router-instance"
+	}
+}

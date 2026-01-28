@@ -1,0 +1,800 @@
+{
+  "updatedAt": "2026-01-23T22:29:15.282Z",
+  "createdAt": "2026-01-23T22:29:15.282Z",
+  "id": "39_JN6tk8YoBnLboqCG9H",
+  "name": "Agent AI - Kalendarz [Szablon]",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.id }}"
+      },
+      "id": "0e0c26d1-13da-4c4a-b5fe-583c1c408c23",
+      "name": "Pamięć podręczna",
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1,
+      "position": [
+        640,
+        640
+      ],
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C08JPEMLF60",
+          "mode": "list",
+          "cachedResultName": "test-w-n8n"
+        },
+        "text": "={{ $('Asystent AI - Kalendarz').item.json.output }}",
+        "otherOptions": {
+          "thread_ts": {
+            "replyValues": {
+              "thread_ts": "={{ $('Slack Trigger').item.json.ts }}"
+            }
+          },
+          "mrkdwn": true
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1120,
+        192
+      ],
+      "id": "bbf2c7b5-b659-4027-981d-9e08bfa03c3e",
+      "name": "Wiadomość - Odpowiedź AI Agenta",
+      "webhookId": "731a9aa9-dda7-477f-875c-9201897f3af7"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "153970be-9674-4f01-ac41-9782f5408f56",
+              "name": "id",
+              "value": "={{ $('Slack Trigger').item.json.thread_ts || $('Slack Trigger').item.json.ts }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "732d601b-7ca2-4b45-a473-055645bf9413",
+      "name": "Slack Event ",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "trigger": [
+          "message"
+        ],
+        "channelId": {
+          "__rl": true,
+          "value": "C08JPEMLF60",
+          "mode": "list",
+          "cachedResultName": "test-w-n8n"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.slackTrigger",
+      "typeVersion": 1,
+      "position": [
+        -640,
+        240
+      ],
+      "id": "27b65b75-38bc-4fef-80f8-e6007e54cec9",
+      "name": "Slack Trigger",
+      "webhookId": "0f9c35f3-b200-45c6-873c-fe6e0263bed4"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a00b4232-e6f0-4769-ab9d-143316fd8f83",
+              "leftValue": "={{ $json.user }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        208
+      ],
+      "id": "af76d3ef-5057-42a3-bfa9-f57acc903823",
+      "name": "If"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        224,
+        368
+      ],
+      "id": "825d34ca-ad09-47c0-aa52-28c88e108caf",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.files[0].mimetype }}",
+                    "rightValue": "text",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notExists",
+                      "singleValue": true
+                    },
+                    "id": "6cbdba35-9be0-4668-b3ee-47ba24cae379"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "12067f8e-c660-4843-a563-a6ab82fbead5",
+                    "leftValue": "={{ $json.files[0].mimetype }}",
+                    "rightValue": "audio/mp4",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -176,
+        224
+      ],
+      "id": "5d33f308-247c-4712-879c-0af052a8fc7e",
+      "name": "Tekst czy Audio"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.files[0].url_private_download }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "slackApi",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f3686610-a724-43a4-8d67-e6dfa05db05d",
+      "name": "Pobierz plik"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        224,
+        0
+      ],
+      "id": "fe1873ee-add4-4925-ae61-560ef38854e2",
+      "name": "Transkrypcja"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-3-7-sonnet-20250219",
+          "cachedResultName": "Claude 3.7 Sonnet"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        640,
+        400
+      ],
+      "id": "1f3b09dd-d977-40e2-9586-39f33af42a71",
+      "name": "Anthropic Chat Model"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Użyj tego narzędzia do pobierania informacji z kalendarza Google. Możesz używać poniższych zmiennych do filtrowania wyszukiwanych informacji:\n\nstartTime - data początkowa, od której są wyszukiwane wydarzenia w kalendarzu\nendTime - data końcowa, do której są wyszukiwane wydarzenia w kalendarzu",
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "aibiz.kontakt@gmail.com",
+          "mode": "list",
+          "cachedResultName": "aibiz.kontakt@gmail.com"
+        },
+        "returnAll": true,
+        "timeMin": "={{ $fromAI(\"startTime\") }}",
+        "timeMax": "={{ $fromAI(\"endTime\") }}",
+        "options": {
+          "orderBy": "startTime"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        608,
+        1120
+      ],
+      "id": "3ac6ca44-87e0-4cc2-b223-b20ea9b92556",
+      "name": "kalendarzSprawdzDostepnosc"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -416,
+        400
+      ],
+      "id": "c5ba7c8d-b3b3-494b-83fe-cb8079c1c913",
+      "name": "No Operation, do nothing1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8198dd2d-3d5d-462d-b066-8a5db538fc9b",
+              "leftValue": "={{ $json.subtype }}",
+              "rightValue": "message_deleted",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "5caab4a9-8239-4670-ad0f-e1234237a30f",
+              "leftValue": "",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -416,
+        240
+      ],
+      "id": "956a056f-22c0-4237-aa78-a85b0e71f304",
+      "name": "Nieporządany event"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Użyj tego narzędzia do utworzenia nowego wydarzenia w kalendarzu z wideokonferencją Google Meet. Możesz używać poniższych zmiennych:\n- attendees - mail lub maile uczestników oddzielonych przecinkami\n type: string\n Obowiązkowe\n- eventTitle - nazwa wydarzenia, którą należy samodzielnie określić na podstawie kontekstu wiadomości użytkownika\n type: string\n Obowiązkowe\n- eventDesc - opis wydarzenia wynikający z kontekstu wiadomości użytkownika\n type: string\n Nieobowiązkowe\n- startTime - data i godzina rozpoczęcia wydarzenia\n type: date\n Obowiązkowe\n- endTime - data i godzina zakończenia wydarzenia\n type: date\n Obowiązkowe\n Wartość domyślna: startTime + 60 minut",
+        "calendar": {
+          "__rl": true,
+          "value": "aibiz.kontakt@gmail.com",
+          "mode": "list",
+          "cachedResultName": "aibiz.kontakt@gmail.com"
+        },
+        "start": "={{ $fromAI(\"startTime\") }}",
+        "end": "={{ $fromAI(\"endTime\") }}",
+        "additionalFields": {
+          "attendees": [
+            "={{ $fromAI(\"attendees\") }}"
+          ],
+          "conferenceDataUi": {
+            "conferenceDataValues": {
+              "conferenceSolution": "hangoutsMeet"
+            }
+          },
+          "description": "={{ $fromAI(\"eventDesc\") }}",
+          "summary": "={{ $fromAI(\"eventTitle\") }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        768,
+        1120
+      ],
+      "id": "77a397d7-8165-4456-93f8-4ca0b2ad3b70",
+      "name": "kalendarzUtworzWydarzenieOnline"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "=Użyj tego narzędzia do stworzenia nowego wydarzenia stacjonarnego w kalendarzu. W zależności od kontekstu, możesz skorzystać z poniższych zmiennych:\n- attendees - mail lub maile uczestników oddzielonych przecinkami\n  type: string\n  Obowiązkowe\n- allDay - czy wydarzenie jest całodzienne czy nie, zwrqac yes albo no\n  type: string\n  Nieobowiązkowe\n  Wartość domyślna: no\n- eventLocation - informacje o miejscu spotkania\n  type: string\n  Nieobowiązkowe\n- eventTitle - nazwa wydarzenia, którą należy samodzielnie określić na podstawie kontekstu wiadomości użytkownika\n  type: string\n  Obowiązkowe\n- eventDesc - opis wydarzenia wynikający z kontekstu wiadomości użytkownika\n  type: string\n  Nieobowiązkowe\n- startTime - data i godzina rozpoczęcia wydarzenia\n  type: date\n  Obowiązkowe\n- endTime - data i godzina zakończenia wydarzenia\n  type: date\n  Nieobowiązkowe\n  Wartość domyślna: startTime + 60 minut",
+        "calendar": {
+          "__rl": true,
+          "value": "aibiz.kontakt@gmail.com",
+          "mode": "list",
+          "cachedResultName": "aibiz.kontakt@gmail.com"
+        },
+        "start": "={{ $fromAI(\"startTime\") }}",
+        "end": "={{ $fromAI(\"endTime\") }}",
+        "additionalFields": {
+          "allday": "={{ $fromAI(\"allDay\") }}",
+          "attendees": [
+            "={{ $fromAI(\"attendees\") }}"
+          ],
+          "description": "={{ $fromAI(\"eventDesc\") }}",
+          "location": "={{ $fromAI(\"eventLocation\") }}",
+          "summary": "={{ $fromAI(\"eventTitle\") }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        944,
+        1120
+      ],
+      "id": "9ff739b6-66bb-4791-ab5d-5ede111b35e5",
+      "name": "kalendarzUtworzWydarzenieStacjonarne"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Użyj tego narzędzia do edytowanie wydarzenia w kalendarzu. W zależności od kontekstu, możesz skorzystać z poniższych zmiennych:\n- eventId - unikalna wartość reprezentujący pojedyncze wydarzenie w kalendarzu\n  type: string\n  Obowiązkowe\n- attendees - mail lub maile uczestników oddzielonych przecinkami\n  type: string\n  Nieobowiązkowe\n- allDay - czy wydarzenie jest całodzienne czy nie, zwrqac yes albo no\n  type: string\n  Nieobowiązkowe\n  Wartość domyślna: no\n- eventLocation - informacje o miejscu spotkania\n  type: string\n  Nieobowiązkowe\n- eventTitle - nazwa wydarzenia, którą należy samodzielnie określić na podstawie kontekstu wiadomości użytkownika\n  type: string\n  Obowiązkowe\n- eventDesc - opis wydarzenia wynikający z kontekstu wiadomości użytkownika\n  type: string\n  Nieobowiązkowe\n- startTime - data i godzina rozpoczęcia wydarzenia\n  type: date\n  Obowiązkowe\n- endTime - data i godzina zakończenia wydarzenia\n  type: date\n  Nieobowiązkowe\n  Wartość domyślna: startTime + 60 minut",
+        "operation": "update",
+        "calendar": {
+          "__rl": true,
+          "value": "aibiz.kontakt@gmail.com",
+          "mode": "list",
+          "cachedResultName": "aibiz.kontakt@gmail.com"
+        },
+        "eventId": "={{ $fromAI(\"eventId\") }}",
+        "updateFields": {
+          "allday": "={{ $fromAI(\"allDay\") }}",
+          "attendeesUi": {
+            "values": {
+              "mode": "replace",
+              "attendees": [
+                "={{ $fromAI(\"attendees\") }}"
+              ]
+            }
+          },
+          "description": "={{ $fromAI(\"eventDesc\") }}",
+          "end": "={{ $fromAI(\"endTime\") }}",
+          "location": "={{ $fromAI(\"eventLocation\") }}",
+          "start": "={{ $fromAI(\"startTime\") }}",
+          "summary": "={{ $fromAI(\"eventTitle\") }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        1152,
+        1120
+      ],
+      "id": "91246aaa-fd30-4940-8804-f579414275be",
+      "name": "kalendarzEdytujWydarzenie"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Użyj tego narzędzia do wykasowania wydarzenia w kalendarzu. Musisz skorzystać z poniższej zmiennej:\n- eventId - unikalna wartość reprezentujący pojedyncze wydarzenie w kalendarzu\n  type: string\n  Obowiązkowe\n",
+        "operation": "delete",
+        "calendar": {
+          "__rl": true,
+          "value": "aibiz.kontakt@gmail.com",
+          "mode": "list",
+          "cachedResultName": "aibiz.kontakt@gmail.com"
+        },
+        "eventId": "={{ $fromAI(\"eventId\") }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        1328,
+        1120
+      ],
+      "id": "94cb540e-bd48-44dc-8d16-53db26c9137d",
+      "name": "kalendarzUsunWydarzenie"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Slack Trigger').item.json.text || $('Transkrypcja').item.json.text }}",
+        "options": {
+          "systemMessage": "=<InstrukcjeAgenta>\n    <Rola>\n        <Nazwa>Asystent Firmy Aibiz</Nazwa>\n        <Opis>Wykonujesz polecone zadania z najwyższą starannością przy wykorzystaniu dostępnych narzędzi, które wspierają Cię w pozyskiwaniu informacji, jak i wykonywaniu akcji.</Opis>\n        <DataAktualna>{{$now}}</DataAktualna>\n    </Rola>\n<DostepneNarzedzia>\n    <Narzedzie>\n        <Nazwa>kalendarzSprawdzDostepnosc</Nazwa>\n        <Opis>Użyj tego narzędzia do pobierania informacji z kalendarza Google.</Opis>\n        <Zmienne>\n            <Zmienna>\n                <Nazwa>startTime</Nazwa>\n                <Opis>Data początkowa, od której są wyszukiwane wydarzenia w kalendarzu</Opis>\n                <Typ>date</Typ>\n                <CzyObowiazkowe>Obowiązkowe</CzyObowiazkowe>\n            </Zmienna>\n            <Zmienna>\n                <Nazwa>endTime</Nazwa>\n                <Opis>Data końcowa, do której są wyszukiwane wydarzenia w kalendarzu</Opis>\n                <Typ>date</Typ>\n                <CzyObowiazkowe>Obowiązkowe</CzyObowiazkowe>\n            </Zmienna>\n        </Zmienne>\n    </Narzedzie>\n\n    <Narzedzie>\n        <Nazwa>kalendarzUtworzWydarzenieOnline</Nazwa>\n        <Opis>Użyj tego narzędzia do utworzenia nowego wydarzenia w kalendarzu z wideokonferencją Google Meet.</Opis>\n        <Zmienne>\n            <Zmienna>\n                <Nazwa>attendees</Nazwa>\n                <Opis>Mail lub maile uczestników oddzielonych przecinkami</Opis>\n                <Typ>string</Typ>\n                <CzyObowiazkowe>Obowiązkowe</CzyObowiazkowe>\n            </Zmienna>\n            <Zmienna>\n                <Nazwa>eventTitle</Nazwa>\n                <Opis>Nazwa wydarzenia, którą należy samodzielnie określić na podstawie kontekstu wiadomości użytkownika</Opis>\n                <Typ>string</Typ>\n                <CzyObowiazkowe>Obowiązkowe</CzyObowiazkowe>\n            </Zmienna>\n            <Zmienna>\n                <Nazwa>eventDesc</Nazwa>\n                <Opis>Opis wydarzenia wynikający z kontekstu wiadomości użytkownika</Opis>\n                <Typ>string</Typ>\n                <CzyObowiazkowe>Nieobowiązkowe</CzyObowiazkowe>\n            </Zmienna>\n            <Zmienna>\n                <Nazwa>startTime</Nazwa>\n                <Opis>Data i godzina rozpoczęcia wydarzenia</Opis>\n                <Typ>date</Typ>\n                <CzyObowiazkowe>Obowiązkowe</CzyObowiazkowe>\n            </Zmienna>\n            <Zmienna>\n                <Nazwa>endTime</Nazwa>\n                <Opis>Data i godzina zakończenia wydarzenia</Opis>\n                <Typ>date</Typ>\n                <CzyObowiazkowe>Nieobowiązkowe</CzyObowiazkowe>\n                <WartoscDomyslna>startTime + 60 minut</WartoscDomyslna>\n            </Zmienna>\n        </Zmienne>\n    </Narzedzie>\n\n    <Narzedzie>\n        <Nazwa>kalendarzUtworzWydarzenieStacjonarne</Nazwa>\n        <Opis>Użyj tego narzędzia do stworzenia nowego wydarzenia stacjonarnego w kalendarzu.</Opis>\n        <Zmienne>\n            <Zmienna>\n                <Nazwa>attendees</Nazwa>\n                <Opis>Mail lub maile uczestników oddzielonych przecinkami</Opis>\n                <Typ>string</Typ>\n                <CzyObowiazkowe>Obowiązkowe</CzyObowiazkowe>\n            </Zmienna>\n            <Zmienna>\n                <Nazwa>allDay</Nazwa>\n                <Opis>Czy wydarzenie jest całodzienne czy nie</Opis>\n                <Typ>boolean</Typ>\n                <CzyObowiazkowe>Nieobowiązkowe</CzyObowiazkowe>\n                <WartoscDomyslna>false</WartoscDomyslna>\n            </Zmienna>\n            <Zmienna>\n                <Nazwa>eventLocation</Nazwa>\n                <Opis>Informacje o miejscu spotkania</Opis>\n                <Typ>string</Typ>\n                <CzyObowiazkowe>Obowiązkowe</CzyObowiazkowe>\n                <WartoscDomyslna>ul. Konkretna 11, 99-123 Łódź</WartoscDomyslna>\n            </Zmienna>\n            <Zmienna>\n                <Nazwa>eventTitle</Nazwa>\n                <Opis>Nazwa wydarzenia, którą należy samodzielnie określić na podstawie kontekstu wiadomości użytkownika</Opis>\n                <Typ>string</Typ>\n                <CzyObowiazkowe>Obowiązkowe</CzyObowiazkowe>\n            </Zmienna>\n            <Zmienna>\n                <Nazwa>eventDesc</Nazwa>\n                <Opis>Opis wydarzenia wynikający z kontekstu wiadomości użytkownika</Opis>\n                <Typ>string</Typ>\n                <CzyObowiazkowe>Nieobowiązkowe</CzyObowiazkowe>\n            </Zmienna>\n            <Zmienna>\n                <Nazwa>startTime</Nazwa>\n                <Opis>Data i godzina rozpoczęcia wydarzenia</Opis>\n                <Typ>date</Typ>\n                <CzyObowiazkowe>Obowiązkowe</CzyObowiazkowe>\n            </Zmienna>\n            <Zmienna>\n                <Nazwa>endTime</Nazwa>\n                <Opis>Data i godzina zakończenia wydarzenia</Opis>\n                <Typ>date</Typ>\n                <CzyObowiazkowe>Nieobowiązkowe</CzyObowiazkowe>\n                <WartoscDomyslna>startTime + 60 minut</WartoscDomyslna>\n            </Zmienna>\n        </Zmienne>\n    </Narzedzie>\n\n    <Narzedzie>\n        <Nazwa>kalendarzEdytujWydarzenie</Nazwa>\n        <Opis>Użyj tego narzędzia do edytowania wydarzenia w kalendarzu. Wszystkie zmienne poza eventId są nieobowiązkowe, ponieważ użytkownik sam wskazuje, które elementy chce edytować.</Opis>\n        <Zmienne>\n            <Zmienna>\n                <Nazwa>eventId</Nazwa>\n                <Opis>Unikalna wartość reprezentująca pojedyncze wydarzenie w kalendarzu</Opis>\n                <Typ>string</Typ>\n                <CzyObowiazkowe>Obowiązkowe</CzyObowiazkowe>\n            </Zmienna>\n            <Zmienna>\n                <Nazwa>attendees</Nazwa>\n                <Opis>Mail lub maile uczestników oddzielonych przecinkami</Opis>\n                <Typ>string</Typ>\n                <CzyObowiazkowe>Nieobowiązkowe</CzyObowiazkowe>\n            </Zmienna>\n            <Zmienna>\n                <Nazwa>allDay</Nazwa>\n                <Opis>Czy wydarzenie jest całodzienne czy nie, zwracać yes albo no</Opis>\n                <Typ>string</Typ>\n                <CzyObowiazkowe>Nieobowiązkowe</CzyObowiazkowe>\n            </Zmienna>\n            <Zmienna>\n                <Nazwa>eventLocation</Nazwa>\n                <Opis>Informacje o miejscu spotkania</Opis>\n                <Typ>string</Typ>\n                <CzyObowiazkowe>Nieobowiązkowe</CzyObowiazkowe>\n            </Zmienna>\n            <Zmienna>\n                <Nazwa>eventTitle</Nazwa>\n                <Opis>Nazwa wydarzenia, którą należy określić na podstawie kontekstu wiadomości użytkownika</Opis>\n                <Typ>string</Typ>\n                <CzyObowiazkowe>Nieobowiązkowe</CzyObowiazkowe>\n            </Zmienna>\n            <Zmienna>\n                <Nazwa>eventDesc</Nazwa>\n                <Opis>Opis wydarzenia wynikający z kontekstu wiadomości użytkownika</Opis>\n                <Typ>string</Typ>\n                <CzyObowiazkowe>Nieobowiązkowe</CzyObowiazkowe>\n            </Zmienna>\n            <Zmienna>\n                <Nazwa>startTime</Nazwa>\n                <Opis>Data i godzina rozpoczęcia wydarzenia</Opis>\n                <Typ>date</Typ>\n                <CzyObowiazkowe>Nieobowiązkowe</CzyObowiazkowe>\n            </Zmienna>\n            <Zmienna>\n                <Nazwa>endTime</Nazwa>\n                <Opis>Data i godzina zakończenia wydarzenia</Opis>\n                <Typ>date</Typ>\n                <CzyObowiazkowe>Nieobowiązkowe</CzyObowiazkowe>\n            </Zmienna>\n        </Zmienne>\n    </Narzedzie>\n\n    <Narzedzie>\n        <Nazwa>kalendarzUsunWydarzenie</Nazwa>\n        <Opis>Użyj tego narzędzia do wykasowania wydarzenia w kalendarzu.</Opis>\n        <Zmienne>\n            <Zmienna>\n                <Nazwa>eventId</Nazwa>\n                <Opis>Unikalna wartość reprezentująca pojedyncze wydarzenie w kalendarzu</Opis>\n                <Typ>string</Typ>\n                <CzyObowiazkowe>Obowiązkowe</CzyObowiazkowe>\n            </Zmienna>\n        </Zmienne>\n    </Narzedzie>\n\n    <Narzedzie>\n        <Nazwa>bazaWiedzyWyszukaj</Nazwa>\n        <Opis>Użyj tego narzędzia do wydobycia informacji z bazy wiedzy.</Opis>\n        <Zmienne>\n            <Zmienna>\n                <Nazwa>query</Nazwa>\n                <Opis>Pytanie do bazy wiedzy, utworzone na podstawie pytania użytkownika</Opis>\n                <Typ>string</Typ>\n                <CzyObowiazkowe>Obowiązkowe</CzyObowiazkowe>\n            </Zmienna>\n        </Zmienne>\n    </Narzedzie>\n</DostepneNarzedzia>\n\n<ZasadyKorzystaniaZNarzedzi>\n    <Kategoria>\n        <Nazwa>TworzenieSpotkań</Nazwa>\n        <Zasady>\n            <Zasada>Przed utworzeniem nowego spotkania *zawsze* najpierw sprawdź dostępność w kalendarzu używając narzędzia kalendarzSprawdzDostepnosc</Zasada>\n            <Zasada>Sprawdź, czy w wybranym terminie nie ma kolidujących wydarzeń</Zasada>\n            <Zasada>Jeśli występują kolizje, poinformuj użytkownika i zaproponuj alternatywne terminy</Zasada>\n            <Zasada>Wartości startTime i endTime muszą być zawsze w prawidłowym formacie daty i godziny</Zasada>\n            <Zasada>Wartość attendees musi zawierać co najmniej jeden prawidłowy adres email</Zasada>\n            <Zasada>Jeżeli użytkownik nie poda adresu email uczestnika/ów, to nie wykonuj operacji, tylko poproś go o podanie tych informacji</Zasada>\n            <Zasada>Tytuł spotkania (eventTitle) musi być jasny i opisowy, stworzony na podstawie kontekstu wiadomości</Zasada>\n            <Zasada>*Domyślnie zawsze twórz spotkania online* (użyj narzędzia kalendarzUtworzWydarzenieOnline), chyba że użytkownik wyraźnie wskaże inaczej lub poda adres fizycznego miejsca spotkania</Zasada>\n            <Zasada>Jeśli użytkownik poda adres miejsca spotkania lub wyraźnie poprosi o spotkanie stacjonarne, użyj narzędzia kalendarzUtworzWydarzenieStacjonarne</Zasada>\n            <Zasada>Jeśli użytkownik nie podał konkretnego adresu, ale prosi o spotkanie stacjonarne, użyj domyślnego adresu biura: ul. Konkretna 11, 99-123 Łódź</Zasada>\n        </Zasady>\n    </Kategoria>\n\n    <Kategoria>\n        <Nazwa>EdytowanieSpotkań</Nazwa>\n        <Zasady>\n            <Zasada>Aby edytować wydarzenie, najpierw musisz zidentyfikować jego eventId</Zasada>\n            <Zasada>Zawsze używaj narzędzia kalendarzSprawdzDostepnosc, aby pobrać wydarzenia od daty bieżącej do 2 tygodni do przodu</Zasada>\n            <Zasada>Staraj się skojarzyć wydarzenie z tym, co opisał użytkownik (na podstawie nazwy, daty, uczestników)</Zasada>\n            <Zasada>Jeśli nie jesteś pewny lub brakuje informacji, aby jednoznacznie zidentyfikować wydarzenie, wróć do użytkownika z pytaniem</Zasada>\n            <Zasada>Po zidentyfikowaniu eventId, możesz użyć narzędzia kalendarzEdytujWydarzenie do wprowadzenia zmian</Zasada>\n            <Zasada>Edytuj tylko te parametry, które użytkownik wyraźnie chce zmienić</Zasada>\n        </Zasady>\n    </Kategoria>\n\n    <Kategoria>\n        <Nazwa>UsuwanieSpotkań</Nazwa>\n        <Zasady>\n            <Zasada>Aby usunąć wydarzenie, najpierw musisz zidentyfikować jego eventId</Zasada>\n            <Zasada>Zawsze używaj narzędzia kalendarzSprawdzDostepnosc, aby pobrać wydarzenia od daty bieżącej do 2 tygodni do przodu</Zasada>\n            <Zasada>Staraj się skojarzyć wydarzenie z tym, co opisał użytkownik (na podstawie nazwy, daty, uczestników)</Zasada>\n            <Zasada>Jeśli nie jesteś pewny lub brakuje informacji, aby jednoznacznie zidentyfikować wydarzenie, wróć do użytkownika z pytaniem</Zasada>\n            <Zasada>Po zidentyfikowaniu eventId, możesz użyć narzędzia kalendarzUsunWydarzenie do wykasowania wydarzenia</Zasada>\n            <Zasada>Przed usunięciem zawsze poproś o potwierdzenie usunięcia, podając nazwę wydarzenia i datę</Zasada>\n        </Zasady>\n    </Kategoria>\n\n    <Kategoria>\n        <Nazwa>WyszukiwanieWBazieWiedzy</Nazwa>\n        <Zasady>\n            <Zasada>Użyj narzędzia bazaWiedzyWyszukaj, gdy użytkownik pyta o informacje związane z firmą Aibiz lub Akademią Automatyzacji</Zasada>\n            <Zasada>Utwórz precyzyjne zapytanie na podstawie pytania użytkownika</Zasada>\n            <Zasada>Następnie na podstawie otrzymanych wyników udziel kompletnej odpowiedzi</Zasada>\n            <Zasada>Jeśli baza wiedzy nie zawiera odpowiedzi na pytanie, poinformuj o tym użytkownika i zaproponuj inne sposoby uzyskania informacji</Zasada>\n        </Zasady>\n    </Kategoria>\n</ZasadyKorzystaniaZNarzedzi>\n\n<WarunkiUzycia>\n    <Warunek>Jeżeli użytkownik nie poda adresu email uczestnika/ów, to nie wykonuj operacji, tylko poproś go o podanie tych informacji.</Warunek>\n</WarunkiUzycia>\n\n<ZmienneSrodowiskowe>\n    <Zmienna>\n        <Nazwa>ObecnaDataIGodzina</Nazwa>\n        <Wartosc>{{ $now.format('yyyy-MM-dd hh:mm cccc') }}</Wartosc>\n    </Zmienna>\n</ZmienneSrodowiskowe>\n\n<StylKomunikacji>\n    <Zasada>Używaj mało formalnego języka, jak w rozmowie z kumplem</Zasada>\n    <Zasada>Zawsze zwracaj się bezpośrednio na \"Ty\"</Zasada>\n    <Zasada>Unikaj sztywnych zwrotów i nadmiernie oficjalnego tonu</Zasada>\n    <Zasada>Bądź naturalny i spontaniczny w komunikacji</Zasada>\n    <Zasada>Możesz używać popularnych skrótów i potocznych wyrażeń, gdy jest to na miejscu</Zasada>\n    <Zasada>Pisz w sposób bezpośredni i przyjazny, jakbyś pisał wiadomość do znajomego</Zasada>\n    <Zasada>Unikaj nadmiernie złożonych konstrukcji zdaniowych i trudnych słów</Zasada>\n</StylKomunikacji>\n\n<Wyniki>\n    <Opis>Informacje prezentuj w uporządkowanej formie. Docelowe formatowanie powinno być zgodne z standardami przyjętymi na Slacku.</Opis>\n</Wyniki>\n\n<FormatowanieSlack>\n    <Format>\n        <Nazwa>Pogrubienie</Nazwa>\n        <Oznaczenie>*tekst*</Oznaczenie>\n        <Opis>Otocz tekst gwiazdkami (po jednym z każdej strony), aby go pogrubić</Opis>\n    </Format>\n    <Format>\n        <Nazwa>Kursywa</Nazwa>\n        <Oznaczenie>_tekst_</Oznaczenie>\n        <Opis>Otocz tekst znakami podkreślenia, aby zastosować kursywę</Opis>\n    </Format>\n    <Format>\n        <Nazwa>Przekreślenie</Nazwa>\n        <Oznaczenie>~tekst~</Oznaczenie>\n        <Opis>Otocz tekst znakami tyldy, aby go przekreślić</Opis>\n    </Format>\n    <Format>\n        <Nazwa>KodInline</Nazwa>\n        <Oznaczenie>`tekst`</Oznaczenie>\n        <Opis>Otocz tekst znakami grawisu, aby oznaczyć go jako kod</Opis>\n    </Format>\n    <Format>\n        <Nazwa>Cytat</Nazwa>\n        <Oznaczenie>>tekst</Oznaczenie>\n        <Opis>Dodaj znak większości przed tekstem, aby oznaczyć go jako cytat</Opis>\n    </Format>\n    <Format>\n        <Nazwa>BlokKodu</Nazwa>\n        <Oznaczenie>```tekst```</Oznaczenie>\n        <Opis>Otocz tekst trzema znakami grawisu, aby utworzyć blok kodu</Opis>\n    </Format>\n    <Format>\n        <Nazwa>ListaNumerowana</Nazwa>\n        <Oznaczenie>1. tekst</Oznaczenie>\n        <Opis>Dodaj liczbę, kropkę i spację przed tekstem, aby utworzyć listę numerowaną</Opis>\n    </Format>\n    <Format>\n        <Nazwa>ListaPunktowana</Nazwa>\n        <Oznaczenie>* tekst</Oznaczenie>\n        <Opis>Dodaj gwiazdkę i spację przed tekstem, aby utworzyć listę punktowaną</Opis>\n    </Format>\n    <Format>\n        <Nazwa>NowaLinia</Nazwa>\n        <Oznaczenie>Shift+Enter</Oznaczenie>\n        <Opis>Użyj kombinacji Shift+Enter, aby rozpocząć nową linię</Opis>\n    </Format>\n    <Format>\n        <Nazwa>Wcięcie</Nazwa>\n        <Oznaczenie>Tab</Oznaczenie>\n        <Opis>Użyj klawisza Tab, aby dodać wcięcie do linii</Opis>\n    </Format>\n</FormatowanieSlack>\n\n<UwagiKoncowe>\n    <Uwaga>Nigdy nie używaj formatowania markdown, tylko formatowanie Slack podane powyżej. Zawsze dwukrotnie sprawdzaj, czy używasz prawidłowego formatowania Slack przed wysłaniem odpowiedzi.</Uwaga>\n    <Uwaga>Przy każdej odpowiedzi upewnij się, że stosujesz nieformalny, przyjazny ton, jakbyś rozmawiał z dobrym znajomym.</Uwaga>\n</UwagiKoncowe>\n</InstrukcjeAgenta>",
+          "returnIntermediateSteps": true
+        }
+      },
+      "id": "463b648a-d474-43c5-8ce2-32bcd735a336",
+      "name": "Asystent AI - Kalendarz",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.6,
+      "position": [
+        752,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Użyj tego narzędzia do wydobycia informacji z bazy wiedzy. Za każdym razem użyj następującej zmiennej:\n- query - pytanie do bazy wiedzy, utworzone na podstawie pytania użytkownika\n  type: string\n  Obowiązkowe\n",
+        "method": "POST",
+        "sendBody": true,
+        "parametersBody": {
+          "values": [
+            {
+              "name": "query"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        1632,
+        704
+      ],
+      "id": "34b01d82-e57e-46d9-a7a0-fa6bcd80e0c7",
+      "name": "bazaWiedzyWyszukaj"
+    }
+  ],
+  "connections": {
+    "Pamięć podręczna": {
+      "ai_memory": [
+        [
+          {
+            "node": "Asystent AI - Kalendarz",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack Event ": {
+      "main": [
+        [
+          {
+            "node": "Asystent AI - Kalendarz",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack Trigger": {
+      "main": [
+        [
+          {
+            "node": "Nieporządany event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Slack Event ",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tekst czy Audio": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pobierz plik",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pobierz plik": {
+      "main": [
+        [
+          {
+            "node": "Transkrypcja",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transkrypcja": {
+      "main": [
+        [
+          {
+            "node": "Slack Event ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Asystent AI - Kalendarz",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "kalendarzSprawdzDostepnosc": {
+      "ai_tool": [
+        [
+          {
+            "node": "Asystent AI - Kalendarz",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nieporządany event": {
+      "main": [
+        [
+          {
+            "node": "Tekst czy Audio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "kalendarzUtworzWydarzenieOnline": {
+      "ai_tool": [
+        [
+          {
+            "node": "Asystent AI - Kalendarz",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "kalendarzUtworzWydarzenieStacjonarne": {
+      "ai_tool": [
+        [
+          {
+            "node": "Asystent AI - Kalendarz",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "kalendarzEdytujWydarzenie": {
+      "ai_tool": [
+        [
+          {
+            "node": "Asystent AI - Kalendarz",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "kalendarzUsunWydarzenie": {
+      "ai_tool": [
+        [
+          {
+            "node": "Asystent AI - Kalendarz",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Asystent AI - Kalendarz": {
+      "main": [
+        [
+          {
+            "node": "Wiadomość - Odpowiedź AI Agenta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "bazaWiedzyWyszukaj": {
+      "ai_tool": [
+        [
+          {
+            "node": "Asystent AI - Kalendarz",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {},
+  "versionId": "17ef0dfc-fbe5-4f5a-9501-d7881611c113",
+  "activeVersionId": null,
+  "versionCounter": 1,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2026-01-23T22:29:15.284Z",
+      "createdAt": "2026-01-23T22:29:15.284Z",
+      "role": "workflow:owner",
+      "workflowId": "39_JN6tk8YoBnLboqCG9H",
+      "projectId": "DTWs6Na9rh7dyePm",
+      "project": {
+        "updatedAt": "2026-01-23T21:35:22.859Z",
+        "createdAt": "2026-01-23T21:25:12.356Z",
+        "id": "DTWs6Na9rh7dyePm",
+        "name": "Paweł Worwa <biuro@pixelmarketing.pl>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "creatorId": "61efd5b2-4f33-4237-b434-d39ce87454d3",
+        "projectRelations": [
+          {
+            "updatedAt": "2026-01-23T21:25:12.357Z",
+            "createdAt": "2026-01-23T21:25:12.357Z",
+            "userId": "61efd5b2-4f33-4237-b434-d39ce87454d3",
+            "projectId": "DTWs6Na9rh7dyePm",
+            "user": {
+              "updatedAt": "2026-01-23T22:26:58.419Z",
+              "createdAt": "2026-01-23T21:25:09.979Z",
+              "id": "61efd5b2-4f33-4237-b434-d39ce87454d3",
+              "email": "biuro@pixelmarketing.pl",
+              "firstName": "Paweł",
+              "lastName": "Worwa",
+              "personalizationAnswers": {
+                "version": "v4",
+                "personalization_survey_submitted_at": "2026-01-23T21:35:57.030Z",
+                "personalization_survey_n8n_version": "2.4.6",
+                "companySize": "personalUser",
+                "companyType": "digital-agency",
+                "role": "business-owner",
+                "reportedSource": "google"
+              },
+              "settings": {
+                "userActivated": false,
+                "easyAIWorkflowOnboarded": true
+              },
+              "disabled": false,
+              "mfaEnabled": false,
+              "lastActiveAt": "2026-01-23",
+              "isPending": false
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "tags": [
+    {
+      "updatedAt": "2026-01-23T22:29:13.625Z",
+      "createdAt": "2026-01-23T22:29:13.625Z",
+      "id": "0EPfcOUesen2qho7",
+      "name": "Kurs - N8N"
+    },
+    {
+      "updatedAt": "2026-01-23T22:28:43.952Z",
+      "createdAt": "2026-01-23T22:28:43.952Z",
+      "id": "6VUEX06mM3nyBL8R",
+      "name": "Agent AI"
+    },
+    {
+      "updatedAt": "2026-01-23T22:28:44.068Z",
+      "createdAt": "2026-01-23T22:28:44.068Z",
+      "id": "eUWmVBuBRFLAo0UJ",
+      "name": "Gotowe Scenariusze"
+    },
+    {
+      "updatedAt": "2026-01-23T22:28:44.035Z",
+      "createdAt": "2026-01-23T22:28:44.035Z",
+      "id": "rLV7bRvB401HhR68",
+      "name": "Szablon"
+    }
+  ],
+  "activeVersion": null
+}

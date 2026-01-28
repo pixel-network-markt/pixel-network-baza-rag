@@ -1,0 +1,2796 @@
+{
+  "name": "📥 RAG - Przetwarzanie dokumentów",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Uruchom raz, by utworzyć tabele w bazie danych postgres",
+        "height": 300,
+        "width": 408,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -3360,
+        560
+      ],
+      "typeVersion": 1,
+      "id": "c2471332-0844-415e-a5d9-4e90ecd79c5a",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## UPLOAD QDRANT",
+        "height": 480,
+        "width": 336,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1008,
+        1360
+      ],
+      "typeVersion": 1,
+      "id": "e97e1c88-37dc-43fc-bd51-ef2a924d3cd1",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-4-5-20251001",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 4.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        672,
+        816
+      ],
+      "id": "836b6083-35a0-4d66-a541-af5957a00066",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "b0Cpi9PoDuHiuXK9",
+          "name": "Anthropic Aibiz"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Uruchom raz, by utworzyć i skonfigurować kolekcje w bazie wektorowej",
+        "height": 300,
+        "width": 712,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -2912,
+        560
+      ],
+      "typeVersion": 1,
+      "id": "a64561d7-3c60-45d7-831e-c676a451ee67",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-4-5-20251001",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 4.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        -416,
+        2432
+      ],
+      "id": "53c65b04-a306-4dcd-a8ef-d9e1418e868e",
+      "name": "Anthropic Chat Model1",
+      "credentials": {
+        "anthropicApi": {
+          "id": "b0Cpi9PoDuHiuXK9",
+          "name": "Anthropic Aibiz"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"sheet_name\": {\"type\": \"string\"},\n    \"description\": {\"type\": \"string\"},\n    \"business_domain\": {\"type\": \"string\", \"enum\": [\"sales\",\"finance\",\"inventory\",\"hr\",\"other\"]},\n    \"table_name\": {\"type\": \"string\"},\n    \"columns\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"name\": {\"type\": \"string\"},\n          \"sql_type\": {\"type\": \"string\"},\n          \"sample_values\": {\"type\": \"array\"},\n          \"description\": {\"type\": \"string\"}\n        },\n        \"required\": [\"name\", \"sql_type\", \"sample_values\", \"description\"]\n      }\n    },\n    \"ddl_statement\": {\"type\": \"string\"}\n  },\n  \"required\": [\"sheet_name\", \"description\", \"business_domain\", \"table_name\", \"columns\", \"ddl_statement\"]\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -272,
+        2336
+      ],
+      "id": "a4d812ea-a9d9-4774-9331-7ae72d60014f",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-4-5-20251001",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 4.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        -896,
+        1760
+      ],
+      "id": "f5d5c7dc-a777-4361-b43f-e8ce90722331",
+      "name": "Anthropic Chat Model2",
+      "credentials": {
+        "anthropicApi": {
+          "id": "b0Cpi9PoDuHiuXK9",
+          "name": "Anthropic Aibiz"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"sheet_name\": {\"type\": \"string\"},\n    \"description\": {\"type\": \"string\"},\n    \"business_domain\": {\"type\": \"string\", \"enum\": [\"sales\",\"finance\",\"inventory\",\"hr\",\"other\"]},\n    \"table_name\": {\"type\": \"string\"},\n    \"columns\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"name\": {\"type\": \"string\"},\n          \"sql_type\": {\"type\": \"string\"},\n          \"sample_values\": {\"type\": \"array\"},\n          \"description\": {\"type\": \"string\"}\n        },\n        \"required\": [\"name\", \"sql_type\", \"sample_values\", \"description\"]\n      }\n    },\n    \"ddl_statement\": {\"type\": \"string\"}\n  },\n  \"required\": [\"sheet_name\", \"description\", \"business_domain\", \"table_name\", \"columns\", \"ddl_statement\"]\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -784,
+        1760
+      ],
+      "id": "0be66823-3179-4b3a-b273-d8bd417a717a",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "content": "## DOKUMENT TEKSTOWY → RAG",
+        "height": 720,
+        "width": 896,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        448,
+        608
+      ],
+      "typeVersion": 1,
+      "id": "5b93e770-0ed6-4022-87c6-47ff52681cd8",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## PDF",
+        "height": 448,
+        "width": 1760
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1984,
+        544
+      ],
+      "typeVersion": 1,
+      "id": "fe68a895-b9cc-4939-a783-a7a070790fff",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## MS DOCS → EXTRACT TEXT",
+        "height": 304,
+        "width": 400,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1984,
+        1008
+      ],
+      "typeVersion": 1,
+      "id": "06654bf2-9923-4a4a-b434-7f9db8124c06",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "## CSV → POSTGRES SQL",
+        "height": 624,
+        "width": 2368,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1984,
+        1376
+      ],
+      "typeVersion": 1,
+      "id": "7db54a07-29a5-4367-a13b-6ff0f49e5a6d",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "## XLSX → POSTGRES SQL (multi-sheet)",
+        "height": 544,
+        "width": 2816,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1984,
+        2048
+      ],
+      "typeVersion": 1,
+      "id": "ff124fe2-b013-4663-b143-8c40c087daa3",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "content": "## Monitoring nowych plików w Google Drive",
+        "height": 316,
+        "width": 1192,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -3376,
+        1232
+      ],
+      "typeVersion": 1,
+      "id": "76b833ae-2741-49a6-a8c8-74def779db06",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Tabela dla wszystkich dokumentów (tekstowe i tabelaryczne)\nCREATE TABLE documents (\n    file_id TEXT PRIMARY KEY, -- ID pliku z Google Drive jako główny identyfikator\n    title TEXT NOT NULL,\n    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n    description TEXT -- opis generowany przez AI\n\n);\n\n-- Tabela dla danych tabelarycznych\nCREATE TABLE table_records (\n    file_id TEXT PRIMARY KEY,\n    table_name TEXT,\n    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n    description TEXT, -- opis generowany przez AI\n    column_schema JSONB -- schemat kolumn dla danych tabelarycznych \n);\n\n-- Tabela dla pytań bez odpowiedzi \nCREATE TABLE failed_queries (\n    failed_query_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),\n    failed_question TEXT NOT NULL,\n    conversation_context TEXT,\n    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -3216,
+        672
+      ],
+      "id": "9204e348-7da1-4a11-8f7f-3e89649b6bef",
+      "name": "0.1 Utwórz tabele Postgres",
+      "credentials": {
+        "postgres": {
+          "id": "okOLXwmjB9JRpS1r",
+          "name": "Postgres Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1Ank2-lZ5NahRpd2tx9pjPlKx8yTFB_5o",
+          "mode": "list",
+          "cachedResultName": "RAG",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1Ank2-lZ5NahRpd2tx9pjPlKx8yTFB_5o"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        -3296,
+        1312
+      ],
+      "id": "c65f6ad5-c284-43a7-a19a-8a346398508b",
+      "name": "1.1 Trigger - Nowy plik (Google Drive)",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "syFg3u59wF2VfnS7",
+          "name": "Google Drive Account - aibiz.kontakt@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "reset": false
+        }
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -3088,
+        1312
+      ],
+      "id": "9a70b6dc-635b-4604-8eba-978c68cb54d9",
+      "name": "1.3 Loop - Iteruj przez pliki"
+    },
+    {
+      "parameters": {
+        "operation": "share",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "permissionsUi": {
+          "permissionsValues": {
+            "role": "reader",
+            "type": "anyone"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -2832,
+        1328
+      ],
+      "id": "979641f4-e14a-430d-9ed7-aaf289c9529d",
+      "name": "2.1 Udostępnij plik (Google Drive)",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "syFg3u59wF2VfnS7",
+          "name": "Google Drive Account - aibiz.kontakt@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('1.3 Loop - Iteruj przez pliki').item.json.id }}",
+          "mode": "id"
+        },
+        "options": {
+          "googleFileConversion": {
+            "conversion": {
+              "docsToFormat": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            }
+          }
+        }
+      },
+      "id": "43b3c0d7-8115-46e1-8e61-edac7407adfb",
+      "name": "2.2 Pobierz Plik (Google Drive)",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -2608,
+        1328
+      ],
+      "executeOnce": false,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "syFg3u59wF2VfnS7",
+          "name": "Google Drive Account - aibiz.kontakt@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $binary.data.mimeType }}",
+                    "rightValue": "application/pdf",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "a937a58b-ba3b-4705-96e1-919d9c06f549"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "PDF"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "e3c753cc-86e0-4332-bf83-3036032340b3",
+                    "leftValue": "={{ $binary.data.mimeType }}",
+                    "rightValue": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "MS Docs"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "fc193b06-363b-4699-a97d-e5a850138b0e",
+                    "leftValue": "={{ $binary.data.mimeType }}",
+                    "rightValue": "=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "XLSX"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "6b22f8f6-d4ba-46b2-949e-7b95937c06d4",
+                    "leftValue": "={{ $binary.data.mimeType }}",
+                    "rightValue": "text/csv",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "CSV"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ae31a6a0-02d1-4f76-9240-a5dab0e9711f",
+      "name": "3A.1 Rozdziel PDF na strony",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        -2368,
+        1296
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -1712,
+        640
+      ],
+      "id": "d4f519ee-ea88-4e99-a7b7-9e7645c3de8c",
+      "name": "3A.3 Loop - Iteruj strony PDF"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1264,
+        656
+      ],
+      "id": "7d53ef23-1550-456e-b927-342d291835e0",
+      "name": "3A.4 Pobierz stronę PDF (HTTP)",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -1056,
+        656
+      ],
+      "id": "9c5f24a7-71dd-4a06-88b7-f01297709222",
+      "name": "3A.5 Extract - OCR tekstu z PDF"
+    },
+    {
+      "parameters": {
+        "resource": "document",
+        "modelId": {
+          "__rl": true,
+          "value": "claude-haiku-4-5-20251001",
+          "mode": "list",
+          "cachedResultName": "claude-haiku-4-5-20251001"
+        },
+        "text": "=Przeanalizuj dokument PDF i zidentyfikuj TYLKO te elementy wizualne, które bezpośrednio wspierają zrozumienie treści tekstowej.\n\nKONTEKST TEKSTOWY ZE STRONY:\n{{ $json.text }}\n\nKRYTYCZNE ZASADY:\n1. Opisuj WYŁĄCZNIE elementy, które:\n   - Zawierają dane liczbowe, statystyki, wyniki\n   - Ilustrują koncepcje/procesy opisane w tekście\n   - Pokazują struktury, schematy, architektury\n   - Prezentują tabele z informacjami\n\n2. NIE OPISUJ elementów, które:\n   - Są wyłącznie dekoracyjne (abstrakcyjne kształty, ozdobniki)\n   - Nie mają bezpośredniego związku z treścią tekstową\n   - Są logo, ikonami nawigacyjnymi, separatorami\n   - Są elementami brandingowymi lub tłem\n\nKLUCZOWY TEST:\nJeśli usunięcie tego elementu NIE utrudnia zrozumienia tekstu → POMIŃ GO\n\nOPISUJ TYLKO:\n✓ Wykresy słupkowe/liniowe/kołowe z danymi\n✓ Diagramy przepływu/architektury\n✓ Tabele z danymi liczbowymi/tekstowymi\n✓ Schematy techniczne/koncepcyjne\n✓ Zdjęcia ilustrujące konkretne pojęcia z tekstu\n✓ Infografiki z informacjami\n\nZWRÓĆ ODPOWIEDŹ W FORMACIE JSON:\n{\n  \"graphics\": [\n    {\n      \"graphic_type\": \"diagram/chart/table/infographic/schema/technical_illustration\",\n      \"description\": \"szczegółowy opis w kontekście tekstu\"\n    }\n  ]\n}\n\nJeśli NIE MA elementów bezpośrednio związanych z treścią, zwróć:\n{\n  \"graphics\": []\n}\n\nWYTYCZNE:\n- Pisz w tym samym języku co tekst\n- Bądź precyzyjny - opisz dane, wartości, struktury\n- Jeśli masz wątpliwości czy element jest istotny → POMIŃ GO\n- Nie pisz uzasadnie, jak lista graphics jest pusta",
+        "documentUrls": "={{ $('3A.3 Loop - Iteruj strony PDF1').item.json.body }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [
+        -832,
+        656
+      ],
+      "id": "9f9840fa-5d9e-4a52-86ad-dfa7fc8fca23",
+      "name": "3A.6 AI - Analiza grafik na stronie",
+      "retryOnFail": true,
+      "credentials": {
+        "anthropicApi": {
+          "id": "b0Cpi9PoDuHiuXK9",
+          "name": "Anthropic Aibiz"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pobierz dane z węzłów\nconst extractData = $(\"3A.5 Extract - OCR tekstu z PDF\").first().json; // Dane z Extract from PDF\nconst aiResponseRaw = $input.first().json.content[0].text; // Odpowiedź AI\n\n// Pobierz tekst z węzła Extract from PDF\nconst text = extractData.text || \"\";\n\n// Parsuj odpowiedź AI - ULEPSZONA WERSJA\nlet parsedAI;\ntry {\n  // Usuń bloki markdown ```json i ```\n  let cleanedResponse = aiResponseRaw.replace(/```json\\n?/g, '').replace(/```\\n?/g, '').trim();\n  \n  // Znajdź pierwszy { i ostatni } - to będzie nasz JSON\n  const firstBrace = cleanedResponse.indexOf('{');\n  const lastBrace = cleanedResponse.lastIndexOf('}');\n  \n  if (firstBrace !== -1 && lastBrace !== -1) {\n    cleanedResponse = cleanedResponse.substring(firstBrace, lastBrace + 1);\n  }\n  \n  // Parsuj JSON\n  parsedAI = JSON.parse(cleanedResponse);\n  \n} catch (e) {\n  return {\n    json: {\n      error: true,\n      error_message: `Błąd parsowania odpowiedzi AI: ${e.message}`,\n      raw_ai_response: aiResponseRaw,\n      ...extractData\n    }\n  };\n}\n\n// Zaczynamy od oryginalnego tekstu\nlet finalText = text;\n\n// Dodaj opisy grafik jeśli są\nif (parsedAI.graphics && parsedAI.graphics.length > 0) {\n  finalText += \"\\n\\n--- ELEMENTY WIZUALNE ---\\n\";\n  \n  parsedAI.graphics.forEach((graphic) => {\n    finalText += `\\n[${graphic.graphic_type.toUpperCase()}]\\n${graphic.description}\\n`;\n  });\n}\n\n// Zwróć wynik\nreturn {\n  json: {\n    final_text: finalText,\n    graphics_count: parsedAI.graphics ? parsedAI.graphics.length : 0,\n    has_graphics: parsedAI.graphics && parsedAI.graphics.length > 0\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -640,
+        656
+      ],
+      "id": "6168cf8f-8a5a-41fa-b233-15f6653ed485",
+      "name": "3A.7 Scal tekst + opisy grafik"
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "aggregation": "concatenate",
+              "field": "final_text",
+              "separateBy": "\n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1.1,
+      "position": [
+        -1504,
+        848
+      ],
+      "id": "aeb5e3e4-5f6a-42a7-b54b-90653a067c91",
+      "name": "3A.9 Konkatenacja - Złącz strony dokumentu"
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -464,
+        656
+      ],
+      "id": "bb609cb4-e453-4f49-bbb1-3e9fe5d511ca",
+      "name": "3A.8 Uśpij proces - Limity API",
+      "webhookId": "884a59d9-7c19-4b42-9daa-0dfd0059854d"
+    },
+    {
+      "parameters": {
+        "code": {
+          "execute": {
+            "code": "/**\n * INCREMENTAL HIERARCHICAL CHUNKING - CHAIN + LAST WORD APPROACH\n *\n * KLUCZOWE ZMIANY:\n * ================\n * 1. ✅ LangChain Chain (PromptTemplate + pipe) zamiast direct invoke\n * 2. ✅ \"Last word before split\" zamiast phrase-based approach\n * 3. ✅ Mniejszy prompt w Faza 1 (5k zamiast 30k)\n * 4. ✅ Robust finding logic (lastIndexOf + case-insensitive fallback)\n * 5. ✅ Sequential search dla children (indexOf + currentPos)\n * 6. ✅ Zero data loss - merge remaining content into last chunk\n * 7. ✅ LLM retry z \"avoid word X\" instruction (zamiast stem matching)\n * 8. ✅ Last child = pusty obiekt (bierzemy całą resztę parent text)\n * 9. ✅ Enhanced diagnostic logging (fragment preview, similar words)\n * 10. ✅ Max 5 retries (zwiększone z 3)\n *\n * STABILITY FIXES (2025-11-02):\n * ==============================\n * ✅ FIX 1: Fallback Sentence Split - eliminuje total failures\n * ✅ FIX 2: Pre-Validation Word - wykrywa hallucination wcześnie\n * ✅ FIX 3: Stronger LLM Prompt - reduces hallucination rate\n *\n * EXPECTED PERFORMANCE:\n * ====================\n * - Quality: ⭐⭐⭐⭐⭐ (99%+ accuracy - LLM retry dla ALL levels!)\n * - Time: ~1-5 min (dłuższe przy children retries, zależy od failures)\n * - Cost: ~$0.03-0.10 per dokument (20k doc, +30-100% jeśli children retries)\n * - Reliability: 100% (fallback sentence split po 5 retry failures)\n *\n * BUGFIX (2025-01-27):\n * ====================\n * - Fixed data loss issue: małe remaining fragmenty (<min size) były pomijane\n * - Teraz mergują się do ostatniego chunka w sekcji/grandparent\n * - 100% document coverage guaranteed\n *\n * BUGFIX (2025-10-28):\n * ====================\n * - Fixed \"Cannot find word\" error dla ostatniego child chunka\n * - LLM prompt: ostatni child zwraca pusty obiekt {} (bez last_word_before_split)\n * - Kod: ostatni child = cała reszta parent text (substring od currentPos do końca)\n *\n * MAJOR REFACTOR (2025-10-28):\n * ============================\n * - Usunięto word stem fallback (zamówienia → zamówi)\n * - Dodano LLM retry z explicit \"avoid word X\" instruction\n * - Nowa klasa WordNotFoundError dla lepszej obsługi błędów\n * - Funkcja debugTextFragment() pokazuje kontekst błędu (150 chars before/after, similar words)\n * - Enhanced logging: LLM response preview (500 chars), fragment preview (200 chars)\n * - Max retries zwiększone: 3 → 5\n * - Parent/Grandparent: przy WordNotFoundError → nowy LLM call z retry prompt\n * - Children: przy WordNotFoundError → throw error (nie retry, zbyt kosztowne)\n * - Strategia przy max retries: throw error (strategia B) zamiast accept invalid chunk\n *\n * LLM RETRY FOR CHILDREN (2025-10-28):\n * =====================================\n * - Dodano rechunkChildrenWithRetryPrompt() - retry function dla children\n * - convertChildrenToInternalFormat() teraz async z retry loop\n * - Przy WordNotFoundError w middle child: wywołaj LLM ponownie dla całego parent\n * - LLM dostaje info o failed word: \"NIE UŻYWAJ słowa 'X' - znajdź INNE\"\n * - Max 5 retries per parent (CONFIG.maxRetries)\n * - Retry regeneruje CAŁĄ listę children (nie tylko failed chunk)\n * - Koszt: +30-100% per dokument (zależy od ilości failures)\n * - Last child dalej używa \"remaining text\" fallback (bez retry)\n */\n\nconst { PromptTemplate } = require('@langchain/core/prompts');\n\n// ============================================\n// CUSTOM ERROR CLASSES\n// ============================================\n\nclass WordNotFoundError extends Error {\n    constructor(word, context) {\n        super(`Cannot find word \"${word}\" (${context})`);\n        this.name = 'WordNotFoundError';\n        this.word = word;\n        this.context = context;\n    }\n}\n\n// ============================================\n// CONFIGURATION\n// ============================================\nconst CONFIG = {\n    // Document size threshold for hierarchy\n    useGrandparentsThreshold: 20000,\n\n    // ELASTIC SIZING - Target sizes (not strict limits!)\n    grandparent: {\n        target: 10000,\n        min: 5000,\n        max: 20000,\n        allowFlexible: true\n    },\n    parent: {\n        target: 3000,\n        min: 1500,\n        max: 5000,\n        allowFlexible: true\n    },\n    child: {\n        target: 700,\n        min: 200,\n        max: 1500,\n        allowFlexible: true\n    },\n\n    // INCREMENTAL PROCESSING - Fragment sizes\n    gpFragmentSize: 15000,      // Grandparent fragment\n    parentFragmentSize: 6000,   // Parent fragment\n    overlapContextSize: 150,    // Previous chunk overlap\n\n    // Faza 1 - Structure analysis\n    structureAnalysisPreviewSize: 5000, // ← ZMIANA: 30k → 5k\n\n    // Contextual Retrieval\n    enableContextualRetrieval: true,\n\n    // Performance\n    maxRetries: 5,\n    retryDelayMs: 1000,\n\n    // Parallel processing for children\n    enableParallelChildren: true,\n    maxParallelChildren: 5,\n};\n\n// ============================================\n// INPUT VALIDATION\n// ============================================\nfunction validateInput() {\n    if (!$input.item?.json) {\n        throw new Error('❌ No input data found. Check n8n workflow connection.');\n    }\n\n    const documentContent = $input.item.json.concatenated_final_text || $input.item.json.text;\n    if (!documentContent) {\n        throw new Error('❌ No document content found in input.');\n    }\n\n    const fileData = $('1.3 Loop - Iteruj przez pliki').first();\n    if (!fileData?.json) {\n        throw new Error('❌ No file data found from \"Iteruj przez pliki\" node.');\n    }\n\n    const documentTitle = fileData.json.name || 'Untitled Document';\n    const documentId = fileData.json.id;\n\n    if (!documentId) {\n        throw new Error('❌ Document ID is required.');\n    }\n\n    return { documentContent, documentTitle, documentId };\n}\n\nasync function validateLLM() {\n    const llm = await this.getInputConnectionData('ai_languageModel', 0);\n    if (!llm) {\n        throw new Error('❌ LLM not configured. Connect an AI language model.');\n    }\n    return llm;\n}\n\n// ============================================\n// UTILITY FUNCTIONS\n// ============================================\nfunction cleanText(text) {\n    return text.replace(/\\s+/g, ' ').trim();\n}\n\nfunction sleep(ms) {\n    return new Promise(resolve => setTimeout(resolve, ms));\n}\n\n// ============================================\n// ADAPTIVE SIZING\n// ============================================\nfunction calculateSizes(documentLength) {\n    const useGrandparents = documentLength >= CONFIG.useGrandparentsThreshold;\n\n    return {\n        useGrandparents,\n        grandparent: CONFIG.grandparent,\n        parent: CONFIG.parent,\n        child: CONFIG.child,\n        documentLength\n    };\n}\n\n// ============================================\n// ✅ FIX 1: FALLBACK SENTENCE SPLIT\n// ============================================\n\n/**\n * Fallback sentence-based chunking when LLM retry fails\n *\n * @param {string} text - Text to chunk\n * @param {number} targetMin - Minimum chunk size\n * @param {number} targetMax - Maximum chunk size\n * @returns {object} - { text, summary } (compatible with LLM chunking)\n */\nfunction fallbackSentenceSplit(text, targetMin, targetMax) {\n    console.warn(`🔧 FALLBACK: Using sentence-based split (LLM retry exhausted)`);\n\n    // Split by sentence terminators\n    const sentences = text.match(/[^.!?]+[.!?]+/g) || [text];\n\n    let chunk = '';\n    let targetSize = (targetMin + targetMax) / 2;\n\n    for (const sentence of sentences) {\n        if (chunk.length + sentence.length <= targetMax) {\n            chunk += sentence;\n        } else {\n            // Stop when we hit target range\n            if (chunk.length >= targetMin) {\n                break;\n            }\n            // Continue if still below min\n            chunk += sentence;\n        }\n    }\n\n    // If still empty or too small, take at least one sentence\n    if (chunk.length < targetMin && sentences.length > 0) {\n        chunk = sentences[0];\n    }\n\n    // Ensure we have at least something\n    if (chunk.length === 0) {\n        chunk = text.substring(0, Math.min(targetMax, text.length));\n    }\n\n    return {\n        text: chunk.trim(),\n        summary: `Automatyczny podział (fallback, ${chunk.length} znaków)`\n    };\n}\n\n/**\n * ✅ MECHANICAL CHILDREN SPLIT - Zero LLM calls\n *\n * Splits parent text into children chunks mechanically (by sentences)\n * Used as fallback when LLM chunking fails completely\n *\n * @param {string} parentText - Parent text to split\n * @param {string} parentId - Parent ID for logging\n * @param {object} sizes - Size config (child.target, child.min)\n * @returns {Array} - Array of children objects (compatible with LLM format)\n */\nfunction mechanicalChildrenSplit(parentText, parentId, sizes) {\n    console.warn(`🔧 MECHANICAL FALLBACK: Splitting ${parentId} into children by sentences (no LLM)`);\n\n    const sentences = parentText.match(/[^.!?]+[.!?]+/g) || [parentText];\n    const children = [];\n    const targetSize = sizes.child.target;\n\n    let currentChunk = '';\n\n    for (const sentence of sentences) {\n        // If adding this sentence would exceed target, save current chunk\n        if (currentChunk.length > 0 && currentChunk.length + sentence.length > targetSize) {\n            children.push({\n                // Format compatible with LLM chunking (needs last_word_before_split)\n                last_word_before_split: currentChunk.trim().split(/\\s+/).pop().replace(/[.!?,;:]$/, '')\n            });\n            currentChunk = sentence;\n        } else {\n            currentChunk += sentence;\n        }\n    }\n\n    // Add remaining text as last child (empty object, per LLM convention)\n    if (currentChunk.trim().length > 0) {\n        children.push({}); // Last child = empty object (no last_word_before_split)\n    }\n\n    console.log(`   ✓ Created ${children.length} mechanical children for ${parentId}`);\n    return children;\n}\n\n// ============================================\n// RETRY WRAPPER FOR CHAIN CALLS\n// ============================================\nasync function retryChain(chainFn, operation = 'Chain call') {\n    let lastError;\n\n    for (let attempt = 0; attempt <= CONFIG.maxRetries; attempt++) {\n        try {\n            return await chainFn();\n        } catch (error) {\n            lastError = error;\n\n            const isRetryable = error.message?.toLowerCase().includes('rate limit') ||\n                               error.message?.toLowerCase().includes('network') ||\n                               error.message?.toLowerCase().includes('timeout');\n\n            if (isRetryable && attempt < CONFIG.maxRetries) {\n                const delay = CONFIG.retryDelayMs * Math.pow(2, attempt);\n                console.warn(`⚠️ ${operation} failed (attempt ${attempt + 1}/${CONFIG.maxRetries + 1}). Retrying in ${delay}ms...`);\n                await sleep(delay);\n                continue;\n            }\n\n            throw error;\n        }\n    }\n\n    throw lastError;\n}\n\n// ============================================\n// EXTRACT TEXT FROM CHAIN RESPONSE\n// ============================================\nfunction extractTextFromChain(response) {\n    if (typeof response === 'string') {\n        return response;\n    } else if (response.content) {\n        return response.content;\n    } else if (response.text) {\n        return response.text;\n    } else if (response.message?.content) {\n        return response.message.content;\n    }\n    return response.toString();\n}\n\n// ============================================\n// PARSE JSON FROM RESPONSE\n// ============================================\nfunction parseJSONFromResponse(responseText) {\n    responseText = responseText.trim();\n\n    // Pattern 1: ```json ... ```\n    let jsonMatch = responseText.match(/```json\\s*\\n([\\s\\S]*?)\\n```/);\n    if (jsonMatch) {\n        return JSON.parse(jsonMatch[1].trim());\n    }\n\n    // Pattern 2: ``` ... ```\n    jsonMatch = responseText.match(/```\\s*\\n([\\s\\S]*?)\\n```/);\n    if (jsonMatch) {\n        return JSON.parse(jsonMatch[1].trim());\n    }\n\n    // Pattern 3: First { to last }\n    const firstBrace = responseText.indexOf('{');\n    const lastBrace = responseText.lastIndexOf('}');\n    if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {\n        const jsonText = responseText.substring(firstBrace, lastBrace + 1);\n        return JSON.parse(jsonText);\n    }\n\n    // Pattern 4: Try direct parse\n    return JSON.parse(responseText);\n}\n\n// ============================================\n// AGGRESSIVE JSON REPAIR\n// ============================================\nfunction repairJSON(text) {\n    text = text.replace(/,(\\s*[}\\]])/g, '$1');\n    text = text.replace(/\\}(\\s*)\\{/g, '},${1}{');\n    text = text.replace(/\\\"(\\s*)\\\"/g, '\",${1}\"');\n\n    const firstBrace = text.indexOf('{');\n    const lastBrace = text.lastIndexOf('}');\n    if (firstBrace !== -1 && lastBrace !== -1) {\n        text = text.substring(firstBrace, lastBrace + 1);\n    }\n\n    return text;\n}\n\n// ============================================\n// FINDING LOGIC - LAST WORD APPROACH\n// ============================================\n\n/**\n * Find word in text with fallbacks\n *\n * @param {string} text - Text to search in\n * @param {string} word - Word to find\n * @param {number} startFrom - Start search position (for indexOf)\n * @param {boolean} useLast - Use lastIndexOf (for GP/P) vs indexOf (for children)\n * @param {string} context - Debug context\n * @returns {number} - Index of word in text\n */\nfunction findWordIndex(text, word, startFrom = 0, useLast = true, context = '') {\n    const cleanWord = word.trim();\n\n    // Try exact match\n    const index = useLast\n        ? text.lastIndexOf(cleanWord)\n        : text.indexOf(cleanWord, startFrom);\n\n    if (index !== -1) {\n        return index;\n    }\n\n    // Fallback - case insensitive\n    const lowerText = text.toLowerCase();\n    const lowerWord = cleanWord.toLowerCase();\n\n    const indexCI = useLast\n        ? lowerText.lastIndexOf(lowerWord)\n        : lowerText.indexOf(lowerWord, startFrom);\n\n    if (indexCI !== -1) {\n        console.warn(`⚠️ Found word \"${cleanWord}\" using case-insensitive search (${context})`);\n        return indexCI;\n    }\n\n    // Word not found - call debug helper and throw custom error\n    debugTextFragment(text, startFrom, cleanWord, context);\n    throw new WordNotFoundError(cleanWord, context);\n}\n\n/**\n * Move to sentence end after word\n *\n * @param {string} text - Full text\n * @param {number} wordEndPos - Position after word\n * @returns {number} - Position after sentence terminator + space\n */\nfunction moveToSentenceEnd(text, wordEndPos) {\n    let pos = wordEndPos;\n\n    // Move past punctuation and single space\n    while (pos < text.length) {\n        const char = text[pos];\n\n        if (char === '.' || char === '!' || char === '?') {\n            pos++; // Include terminator\n\n            // Include one space after terminator\n            if (pos < text.length && text[pos] === ' ') {\n                pos++;\n            }\n            break;\n        } else if (char === ' ') {\n            pos++; // Skip spaces after word\n        } else {\n            break; // Stop at next character\n        }\n    }\n\n    return pos;\n}\n\n/**\n * Debug helper - shows context around failed word search\n *\n * @param {string} text - Text being searched\n * @param {number} searchPos - Search start position\n * @param {string} word - Word that wasn't found\n * @param {string} context - Debug context (e.g., \"parent g1_p2\")\n */\nfunction debugTextFragment(text, searchPos, word, context) {\n    const before = text.substring(Math.max(0, searchPos - 150), searchPos);\n    const after = text.substring(searchPos, Math.min(text.length, searchPos + 200));\n\n    console.error(`🔍 DIAGNOSTIC - Word Not Found (${context}):`);\n    console.error(`   🎯 Search word: \"${word}\"`);\n    console.error(`   📍 Search position: ${searchPos} / ${text.length} (${((searchPos/text.length)*100).toFixed(1)}%)`);\n    console.error(`   📖 Text BEFORE search pos (150 chars): \"...${before}\"`);\n    console.error(`   📖 Text AFTER search pos (200 chars): \"${after}...\"`);\n\n    // Find similar words (case-insensitive, partial matches)\n    const wordLower = word.toLowerCase();\n    const words = text.split(/\\s+/);\n    const similar = words.filter(w => {\n        const wLower = w.toLowerCase().replace(/[.,!?;:]/g, '');\n        return wLower.includes(wordLower) || wordLower.includes(wLower.substring(0, Math.max(5, wLower.length - 2)));\n    }).slice(0, 8);\n\n    console.error(`   🔤 Similar words in text: [${similar.join(', ')}]`);\n\n    // Show first words to verify fragment start\n    const firstWords = words.slice(0, 5).map(w => w.substring(0, 20)).join(', ');\n    console.error(`   💡 First 5 words in fragment: [${firstWords}]`);\n}\n\n// ============================================\n// FAZA 1: DOCUMENT STRUCTURE ANALYSIS (CHAIN)\n// ============================================\n\nasync function analyzeDocumentStructure(text, sizes, llm) {\n    console.log(`🤖 FAZA 1: Document Structure Analysis (1 Chain call)...`);\n    console.log(`   Document length: ${text.length} chars`);\n    console.log(`   Strategy: ${sizes.useGrandparents ? 'THREE-LEVEL' : 'TWO-LEVEL'}`);\n\n    const isLargeDoc = sizes.useGrandparents;\n\n    // ✅ ZMIANA: 5k preview zamiast 30k\n    const previewSize = CONFIG.structureAnalysisPreviewSize;\n    const textPreview = text.substring(0, previewSize);\n\n    const targetSectionsCount = isLargeDoc\n        ? Math.ceil(text.length / CONFIG.grandparent.target)\n        : 1;\n\n    const maxSections = Math.min(targetSectionsCount, 15);\n\n    // ✅ CHAIN APPROACH - PromptTemplate\n    const promptTemplate = PromptTemplate.fromTemplate(\n`Zwróć TYLKO poprawny JSON. Bez markdown, bez wyjaśnień.\n\nZadanie: Przeanalizuj dokument ({documentLength} znaków) i podziel go na {maxSections} GŁÓWNYCH SEKCJI TEMATYCZNYCH.\n\nNIE zwracaj dokładnych breakpointów - tylko PRZYBLIŻONE zakresy znaków dla każdej sekcji.\n\nStrategia hierarchii: {strategy}\n\n{hierarchyInfo}\n\nWAŻNE - LIMIT SEKCJI:\n- Zwróć MAKSYMALNIE {maxSections} sekcji (nie więcej!)\n- Każda sekcja powinna być DUŻĄ tematyczną częścią dokumentu\n- Nie dziel na zbyt małe fragmenty\n\nFormat JSON - DOKŁADNIE 4 POLA, BEZ ZAGNIEŻDŻEŃ:\n{{\n  \"document_summary\": \"2-3 zdania opisujące główny temat dokumentu\",\n  \"suggested_strategy\": \"{strategy}\",\n  \"thematic_sections\": [\n    {{\n      \"title\": \"Krótki tytuł sekcji (np. Wprowadzenie)\",\n      \"theme\": \"Główny temat tej sekcji (1 zdanie)\",\n      \"char_start_approx\": 0,\n      \"char_end_approx\": 12000\n    }},\n    {{\n      \"title\": \"Implementacja\",\n      \"theme\": \"Szczegóły techniczne implementacji\",\n      \"char_start_approx\": 12000,\n      \"char_end_approx\": 35000\n    }}\n  ]\n}}\n\nKRYTYCZNE - STRUKTURA JSON:\n- Każdy obiekt w thematic_sections ma DOKŁADNIE 4 pola: title, theme, char_start_approx, char_end_approx\n- NIE dodawaj innych pól (children, subsections, etc.)\n- NIE zagnieżdżaj struktury\n- PŁASKA LISTA sekcji (max {maxSections})\n\nWAŻNE:\n- Zakresy znaków są PRZYBLIŻONE (nie muszą być dokładne)\n- Sekcje powinny być TEMATYCZNIE SPÓJNE\n- Każda sekcja = oddzielny GŁÓWNY temat dokumentu\n- Summary i theme po POLSKU\n- Theme = KRÓTKIE 1 zdanie (max 100 znaków!)\n\nTekst dokumentu (pierwsze {previewSize} znaków jako podgląd):\n{textPreview}{remainingInfo}`\n    );\n\n    const chain = promptTemplate.pipe(llm);\n\n    let responseText = '';\n\n    try {\n        const response = await retryChain(async () => {\n            return await chain.invoke({\n                documentLength: text.length,\n                maxSections: maxSections,\n                strategy: isLargeDoc ? 'THREE-LEVEL (grandparents + parents + children)' : 'TWO-LEVEL (parents + children)',\n                hierarchyInfo: isLargeDoc\n                    ? `Każda sekcja tematyczna powinna mieć ~${CONFIG.grandparent.target} znaków (zakres: ${CONFIG.grandparent.min}-${CONFIG.grandparent.max})`\n                    : `Każda sekcja tematyczna to cały dokument (TWO-LEVEL)`,\n                previewSize: previewSize,\n                textPreview: textPreview,\n                remainingInfo: text.length > previewSize\n                    ? `\\n\\n[... dokument ma jeszcze ${text.length - previewSize} znaków ...]`\n                    : ''\n            });\n        }, 'Structure analysis');\n\n        responseText = extractTextFromChain(response);\n\n        // Parse JSON with repair\n        let structure;\n        try {\n            structure = parseJSONFromResponse(responseText);\n        } catch (parseError) {\n            console.warn('⚠️ Initial JSON parse failed, attempting aggressive repair...');\n            const repairedText = repairJSON(responseText);\n            structure = parseJSONFromResponse(repairedText);\n            console.log('✓ JSON repaired successfully');\n        }\n\n        // VALIDATION & CLEANUP\n        if (structure.thematic_sections) {\n            structure.thematic_sections = structure.thematic_sections\n                .map((section, idx) => {\n                    const hasAllFields = section.title && section.theme &&\n                                       typeof section.char_start_approx === 'number' &&\n                                       typeof section.char_end_approx === 'number';\n\n                    if (!hasAllFields) {\n                        console.warn(`⚠️ Section ${idx + 1} is incomplete - filtered out`);\n                        return null;\n                    }\n\n                    // Keep only required 4 fields\n                    return {\n                        title: section.title,\n                        theme: section.theme,\n                        char_start_approx: section.char_start_approx,\n                        char_end_approx: section.char_end_approx\n                    };\n                })\n                .filter(section => section !== null);\n        }\n\n        // Ensure at least one section\n        if (!structure.thematic_sections || structure.thematic_sections.length === 0) {\n            console.warn(`⚠️ No valid sections found. Creating default section.`);\n            structure.thematic_sections = [{\n                title: structure.document_summary || 'Document',\n                theme: structure.document_summary || 'Full document content',\n                char_start_approx: 0,\n                char_end_approx: text.length\n            }];\n        }\n\n        console.log(`✅ Faza 1 completed`);\n        console.log(`   Document summary: \"${structure.document_summary}\"`);\n        console.log(`   Thematic sections: ${structure.thematic_sections.length}`);\n\n        structure.thematic_sections.forEach((section, idx) => {\n            console.log(`      ${idx + 1}. ${section.title} (${section.char_start_approx}-${section.char_end_approx}, ~${section.char_end_approx - section.char_start_approx} chars)`);\n        });\n\n        return structure;\n\n    } catch (error) {\n        if (error instanceof SyntaxError) {\n            console.error('❌ JSON Parse Error in Faza 1:', error.message);\n            console.error('Response preview:', responseText?.substring(0, 500));\n            throw new Error(`Structure analysis returned invalid JSON: ${error.message}`);\n        }\n        throw error;\n    }\n}\n\n// ============================================\n// SHARED HELPER FUNCTIONS\n// ============================================\n\n/**\n * Validate chunk size and sentence terminator\n * @returns {object} - { isValid: boolean, reason: string }\n */\nfunction validateChunk(chunkText, minSize, maxSize, chunkId) {\n    const actualSize = chunkText.length;\n\n    if (actualSize < minSize || actualSize > maxSize) {\n        return {\n            isValid: false,\n            reason: `size validation failed: ${actualSize} (target: ${minSize}-${maxSize})`\n        };\n    }\n\n    const lastChar = chunkText.trim().slice(-1);\n    if (!['.', '!', '?'].includes(lastChar)) {\n        return {\n            isValid: false,\n            reason: `doesn't end with sentence terminator: \"${lastChar}\"`\n        };\n    }\n\n    return { isValid: true, reason: '' };\n}\n\n/**\n * Log chunk attempt details\n */\nfunction logChunkAttempt(chunkType, chunkId, fragment, word, responseText) {\n    console.log(`   📄 LLM response preview (500 chars): ${responseText.substring(0, 500)}`);\n    console.log(`   📝 Fragment preview (200 chars): ${fragment.substring(0, 200)}`);\n    console.log(`   🎯 Looking for wo§rd: \"${word}\"`);\n}\n\n// ============================================\n// FAZA 2: INCREMENTAL GRANDPARENT CHUNKING (CHAIN)\n// ============================================\n\n/**\n * Rechunk with retry prompt (when word not found) - GENERIC VERSION\n *\n * @param {string} fragment - Text fragment to chunk\n * @param {string} failedWord - Word that couldn't be found\n * @param {string} theme - Theme/context\n * @param {string} previousContext - Previous chunk context (last 150 chars)\n * @param {object} chunkSizes - Size config (target, min, max)\n * @param {string} chunkType - 'grandparent' or 'parent'\n * @param {string} chunkId - Chunk identifier (for logging)\n * @param {object} llm - LLM instance\n * @param {number} attempt - Retry attempt number\n * @returns {object} - result with summary and last_word_before_split\n */\nasync function rechunkWithRetryPrompt(fragment, failedWord, theme, previousContext, chunkSizes, chunkType, chunkId, llm, attempt) {\n    console.warn(`   🔄 RETRY LLM CALL: Requesting NEW word (avoiding \"${failedWord}\")...`);\n\n    const summaryDescription = chunkType === 'grandparent'\n        ? 'Podsumowanie tego grandparenta (2-3 zdania po polsku)'\n        : 'Podsumowanie tego parenta (1-2 zdania po polsku)';\n\n    const contextDescription = chunkType === 'grandparent'\n        ? `POPRZEDNI GRANDPARENT KOŃCZYŁ SIĘ (ostatnie 150 znaków):\\n---\\n${previousContext}\\n---\\n\\nWAŻNE: Nowy chunk MUSI zaczynać się ZARAZ PO tym tekście (bez duplikatów, bez luk).`\n        : `POPRZEDNI PARENT KOŃCZYŁ SIĘ (ostatnie 150 znaków):\\n---\\n${previousContext}\\n---\\n\\nWAŻNE: Nowy parent MUSI zaczynać się ZARAZ PO tym tekście.`;\n\n    const firstChunkDescription = chunkType === 'grandparent'\n        ? 'To jest PIERWSZY grandparent w dokumencie.'\n        : 'To jest PIERWSZY parent w tym grandparent.';\n\n    const promptTemplate = PromptTemplate.fromTemplate(\n`Zwróć TYLKO poprawny JSON. Bez markdown, bez wyjaśnień.\n\n⚠️ POPRZEDNIA PRÓBA ZAKOŃCZYŁA SIĘ BŁĘDEM:\nNie mogliśmy znaleźć słowa \"{failedWord}\" w tekście poniżej.\n\nZadanie: Znajdź JEDEN {chunkType} chunk w tym fragmencie.\nKontekst tematyczny: \"{theme}\"\nDocelowy rozmiar: ~{target} znaków (zakres: {min}-{max})\n\n{previousContextInfo}\n\nKRYTYCZNE - INSTRUKCJE DLA CIEBIE:\n1. ZIGNORUJ słowo \"{failedWord}\" - NIE używaj go ponownie\n2. Znajdź INNE naturalne miejsce podziału (koniec zdania: . ! ?)\n3. Zwróć OSTATNIE SŁOWO przed tym nowym podziałem\n4. TYLKO jedno słowo (bez kropki, bez spacji, bez cudzysłowów)\n5. ⚠️ WERYFIKUJ 3 RAZY czy to słowo NAPRAWDĘ ISTNIEJE w TEKŚCIE FRAGMENTU poniżej\n6. ⚠️ NIE wybieraj słowa z własnego summary - tylko z TEKSTU FRAGMENTU!\n7. Kopiuj słowo DOKŁADNIE z tekstu (z zachowaniem wielkości liter)\n\nFormat JSON:\n{{\n  \"summary\": \"{summaryDescription}\",\n  \"last_word_before_split\": \"INNE_SŁOWO_NIŻ_{failedWord}\"\n}}\n\nWAŻNE:\n- NIE zwracaj \"{failedWord}\"\n- Sprawdź czy słowo jest w TEKŚCIE FRAGMENTU poniżej (użyj Ctrl+F mentalnie)\n- Priorytet: POPRAWNOŚĆ > rozmiar\n\nTekst fragmentu ({fragmentLength} znaków) - JEDYNE ŹRÓDŁO dla last_word_before_split:\n{fragment}`\n    );\n\n    const chain = promptTemplate.pipe(llm);\n\n    const response = await retryChain(async () => {\n        return await chain.invoke({\n            failedWord: failedWord,\n            chunkType: chunkType,\n            theme: theme,\n            target: chunkSizes.target,\n            min: chunkSizes.min,\n            max: chunkSizes.max,\n            summaryDescription: summaryDescription,\n            previousContextInfo: previousContext ? contextDescription : firstChunkDescription,\n            fragmentLength: fragment.length,\n            fragment: fragment\n        });\n    }, `${chunkType} ${chunkId} RETRY (attempt ${attempt})`);\n\n    const responseText = extractTextFromChain(response);\n    console.log(`   📄 Retry LLM response preview (500 chars): ${responseText.substring(0, 500)}`);\n\n    let result;\n    try {\n        result = parseJSONFromResponse(responseText);\n    } catch (parseError) {\n        console.warn(`⚠️ JSON parse failed in retry, attempting repair...`);\n        const repairedText = repairJSON(responseText);\n        result = parseJSONFromResponse(repairedText);\n    }\n\n    // Validate that LLM didn't return the same word\n    if (result.last_word_before_split === failedWord) {\n        console.warn(`⚠️ LLM returned same word \"${failedWord}\" again - forcing different approach`);\n        throw new Error(`LLM returned same failed word: \"${failedWord}\"`);\n    }\n\n    return result;\n}\n\nasync function chunkOneGrandparent(fullText, currentPos, theme, previousContext, sectionIdx, gpIdx, sizes, llm) {\n    const fragmentSize = CONFIG.gpFragmentSize;\n    const fragment = fullText.substring(currentPos, currentPos + fragmentSize);\n\n    if (fragment.length === 0) {\n        throw new Error(`Empty fragment at position ${currentPos}`);\n    }\n\n    let attempt = 0;\n    const wordsToAvoid = []; // Track failed words for history\n\n    while (attempt <= CONFIG.maxRetries) {\n        const isRetry = attempt > 0;\n\n        // ✅ CHAIN APPROACH - PromptTemplate\n        const promptTemplate = PromptTemplate.fromTemplate(\n`Zwróć TYLKO poprawny JSON. Bez markdown, bez wyjaśnień.\n\nZadanie: Znajdź JEDEN grandparent chunk w tym fragmencie.\n\nKontekst tematyczny: \"{theme}\"\nDocelowy rozmiar: ~{target} znaków (zakres: {min}-{max})\n\n{previousContextInfo}\n\n✅ FIX 3: CRITICAL RULE - WYBÓR SŁOWA:\n⚠️ \"last_word_before_split\" MUSI być słowem które ISTNIEJE DOSŁOWNIE w TEKŚCIE FRAGMENTU poniżej.\n⚠️ NIE wybieraj słowa z własnego summary!\n⚠️ NIE wymyślaj słowa!\n⚠️ TYLKO słowa które widzisz w TEKŚCIE FRAGMENTU poniżej są dozwolone!\n\nKRYTYCZNE - UŻYWAJ OSTATNIEGO SŁOWA:\n- Znajdź naturalne miejsce podziału (koniec zdania: . ! ?)\n- Zwróć OSTATNIE SŁOWO przed tym podziałem\n- TYLKO jedno słowo (bez kropki, bez spacji, bez cudzysłowów)\n- Kopiuj DOKŁADNIE z TEKSTU FRAGMENTU poniżej (nie z summary!)\n- WERYFIKUJ 3 RAZY czy słowo NAPRAWDĘ istnieje w tekście poniżej\n\nFormat JSON:\n{{\n  \"summary\": \"Podsumowanie tego grandparenta (2-3 zdania po polsku)\",\n  \"last_word_before_split\": \"słowo\"\n}}\n\nPrzykład:\nJeśli chunk kończy się na \"...firma została założona w 2022.\"\nTo zwróć: \"2022\"\n\nWAŻNE:\n- last_word_before_split = DOKŁADNIE jedno słowo Z TEKSTU FRAGMENTU poniżej\n- Priorytet: semantyka > dokładny rozmiar (ELASTIC SIZING)\n\nTekst fragmentu ({fragmentLength} znaków) - JEDYNE ŹRÓDŁO dla last_word_before_split:\n{fragment}`\n        );\n\n        const chain = promptTemplate.pipe(llm);\n\n        try {\n            const response = await retryChain(async () => {\n                return await chain.invoke({\n                    theme: theme,\n                    target: sizes.grandparent.target,\n                    min: sizes.grandparent.min,\n                    max: sizes.grandparent.max,\n                    previousContextInfo: previousContext\n                        ? `POPRZEDNI GRANDPARENT KOŃCZYŁ SIĘ (ostatnie 150 znaków):\\n---\\n${previousContext}\\n---\\n\\nWAŻNE: Nowy chunk MUSI zaczynać się ZARAZ PO tym tekście (bez duplikatów, bez luk).`\n                        : 'To jest PIERWSZY grandparent w dokumencie.',\n                    fragmentLength: fragment.length,\n                    fragment: fragment\n                });\n            }, `Grandparent s${sectionIdx}_g${gpIdx}${isRetry ? ` (retry ${attempt})` : ''}`);\n\n            const responseText = extractTextFromChain(response);\n\n            // Parse JSON\n            let result;\n            try {\n                result = parseJSONFromResponse(responseText);\n            } catch (parseError) {\n                console.warn(`⚠️ JSON parse failed, attempting repair...`);\n                const repairedText = repairJSON(responseText);\n                result = parseJSONFromResponse(repairedText);\n            }\n\n            // Log chunk attempt\n            const breakWord = result.last_word_before_split;\n\n\n            // ✅ FIX 2: PRE-VALIDATE WORD EXISTS (before calling findWordIndex)\n            const wordExistsExact = fragment.includes(breakWord.trim());\n            const wordExistsCI = fragment.toLowerCase().includes(breakWord.trim().toLowerCase());\n\n            if (!wordExistsExact && !wordExistsCI) {\n                console.warn(`⚠️ Pre-validation FAILED: word \"${breakWord}\" NOT FOUND in fragment`);\n                console.warn(`   LLM likely chose word from summary, not from text!`);\n                // Trigger retry immediately without calling findWordIndex\n                throw new WordNotFoundError(breakWord, `grandparent s${sectionIdx}_g${gpIdx} (pre-validation)`);\n            }\n\n            // ✅ FIND WORD - last occurrence (only if pre-validation passed)\n            const wordIndex = findWordIndex(\n                fragment,\n                breakWord,\n                0,\n                true, // useLast = true\n                `grandparent s${sectionIdx}_g${gpIdx}${isRetry ? ` (retry ${attempt})` : ''}`\n            );\n\n            // Move to sentence end\n            const wordEndPos = wordIndex + breakWord.trim().length;\n            const breakPoint = moveToSentenceEnd(fragment, wordEndPos);\n\n            const chunkEnd = currentPos + breakPoint;\n            const chunkText = fullText.substring(currentPos, chunkEnd);\n\n            // VALIDATION\n            const validation = validateChunk(chunkText, sizes.grandparent.min, sizes.grandparent.max, `s${sectionIdx}_g${gpIdx}`);\n\n            if (!validation.isValid) {\n                if (attempt < CONFIG.maxRetries) {\n                    console.warn(`⚠️ Grandparent s${sectionIdx}_g${gpIdx} ${validation.reason}`);\n                    attempt++;\n                    await sleep(500);\n                    continue;\n                } else {\n                    console.warn(`⚠️ Max retries reached. Accepting chunk (${validation.reason}).`);\n                }\n            }\n\n            // SUCCESS\n            console.log(`   ✓ Grandparent s${sectionIdx}_g${gpIdx}: ${chunkText.length} chars (word: \"${breakWord}\")${isRetry ? ` [retry ${attempt}]` : ''}`);\n\n            return {\n                text: chunkText,\n                summary: result.summary,\n                char_start: currentPos,\n                char_end: chunkEnd,\n                theme: theme\n            };\n\n        } catch (error) {\n            // Handle WordNotFoundError specially - retry with new LLM call\n            if (error.name === 'WordNotFoundError') {\n                wordsToAvoid.push(error.word); // Track failed word\n\n                if (attempt < CONFIG.maxRetries) {\n                    console.warn(`⚠️ Word \"${error.word}\" not found. Calling LLM again with retry prompt (attempt ${attempt + 1}/${CONFIG.maxRetries + 1})...`);\n\n                    try {\n                        // Call LLM again with explicit \"avoid this word\" instruction\n                        const retryResult = await rechunkWithRetryPrompt(\n                            fragment,\n                            error.word,\n                            theme,\n                            previousContext,\n                            sizes.grandparent,\n                            'grandparent',\n                            `s${sectionIdx}_g${gpIdx}`,\n                            llm,\n                            attempt + 1\n                        );\n\n                        // Replace result with retry result\n                        const breakWord = retryResult.last_word_before_split;\n                        console.log(`   ✅ Got new word from LLM: \"${breakWord}\"`);\n\n                        // ✅ FIX 2: PRE-VALIDATE retry word too\n                        const wordExistsExact = fragment.includes(breakWord.trim());\n                        const wordExistsCI = fragment.toLowerCase().includes(breakWord.trim().toLowerCase());\n\n                        if (!wordExistsExact && !wordExistsCI) {\n                            console.warn(`⚠️ Retry pre-validation FAILED: word \"${breakWord}\" NOT FOUND`);\n                            throw new WordNotFoundError(breakWord, `grandparent s${sectionIdx}_g${gpIdx} (retry pre-validation)`);\n                        }\n\n                        const wordIndex = findWordIndex(\n                            fragment,\n                            breakWord,\n                            0,\n                            true,\n                            `grandparent s${sectionIdx}_g${gpIdx} (retry word ${attempt + 1})`\n                        );\n\n                        const wordEndPos = wordIndex + breakWord.trim().length;\n                        const breakPoint = moveToSentenceEnd(fragment, wordEndPos);\n\n                        const chunkEnd = currentPos + breakPoint;\n                        const chunkText = fullText.substring(currentPos, chunkEnd);\n\n                        // VALIDATION\n                        const validation = validateChunk(chunkText, sizes.grandparent.min, sizes.grandparent.max, `s${sectionIdx}_g${gpIdx}`);\n\n                        if (!validation.isValid) {\n                            console.warn(`⚠️ Grandparent s${sectionIdx}_g${gpIdx} ${validation.reason} after retry`);\n                            attempt++;\n                            await sleep(500);\n                            continue;\n                        }\n\n                        // SUCCESS with retry word\n                        console.log(`   ✓ Grandparent s${sectionIdx}_g${gpIdx}: ${chunkText.length} chars (word: \"${breakWord}\") [retry ${attempt + 1}]`);\n\n                        return {\n                            text: chunkText,\n                            summary: retryResult.summary,\n                            char_start: currentPos,\n                            char_end: chunkEnd,\n                            theme: theme\n                        };\n\n                    } catch (retryError) {\n                        console.warn(`⚠️ Retry also failed: ${retryError.message}`);\n                        attempt++;\n                        await sleep(500);\n                        continue;\n                    }\n                } else {\n                    // ✅ FIX 1: Max retries reached - use FALLBACK SENTENCE SPLIT\n                    console.error(`❌ Failed to chunk grandparent s${sectionIdx}_g${gpIdx} after ${CONFIG.maxRetries} retries`);\n                    console.warn(`🔧 Activating FALLBACK: sentence-based split`);\n\n                    const fallbackResult = fallbackSentenceSplit(\n                        fragment,\n                        sizes.grandparent.min,\n                        sizes.grandparent.max\n                    );\n\n                    const chunkEnd = currentPos + fallbackResult.text.length;\n\n                    console.log(`   ✓ Grandparent s${sectionIdx}_g${gpIdx}: ${fallbackResult.text.length} chars [FALLBACK]`);\n\n                    return {\n                        text: fallbackResult.text,\n                        summary: fallbackResult.summary,\n                        char_start: currentPos,\n                        char_end: chunkEnd,\n                        theme: theme\n                    };\n                }\n            }\n\n            // Other errors - normal retry logic\n            if (attempt < CONFIG.maxRetries) {\n                console.warn(`⚠️ Error in grandparent s${sectionIdx}_g${gpIdx} (attempt ${attempt + 1}): ${error.message}`);\n                attempt++;\n                await sleep(500);\n                continue;\n            } else {\n                // ✅ FIX 1: Even for other errors, use fallback instead of throwing\n                console.error(`❌ Failed to chunk grandparent s${sectionIdx}_g${gpIdx}: ${error.message}`);\n                console.warn(`🔧 Activating FALLBACK: sentence-based split`);\n\n                const fallbackResult = fallbackSentenceSplit(\n                    fragment,\n                    sizes.grandparent.min,\n                    sizes.grandparent.max\n                );\n\n                const chunkEnd = currentPos + fallbackResult.text.length;\n\n                console.log(`   ✓ Grandparent s${sectionIdx}_g${gpIdx}: ${fallbackResult.text.length} chars [FALLBACK]`);\n\n                return {\n                    text: fallbackResult.text,\n                    summary: fallbackResult.summary,\n                    char_start: currentPos,\n                    char_end: chunkEnd,\n                    theme: theme\n                };\n            }\n        }\n    }\n\n    throw new Error(`Unexpected exit from retry loop for grandparent s${sectionIdx}_g${gpIdx}`);\n}\n\nasync function chunkAllGrandparents(fullText, structure, sizes, llm) {\n    console.log(`🤖 FAZA 2: Incremental Grandparent Chunking (N Chain calls)...`);\n\n    const grandparents = [];\n\n    if (!sizes.useGrandparents) {\n        // TWO-LEVEL: Virtual grandparent\n        console.log(`   Strategy: TWO-LEVEL (skipping grandparent chunking)`);\n\n        const section = structure.thematic_sections[0] || {\n            title: structure.document_summary,\n            theme: structure.document_summary,\n            char_start_approx: 0,\n            char_end_approx: fullText.length\n        };\n\n        grandparents.push({\n            grandparent_id: 'g1',\n            text: fullText,\n            summary: structure.document_summary,\n            char_start: 0,\n            char_end: fullText.length,\n            theme: section.theme,\n            sectionIdx: 0\n        });\n\n        console.log(`   ✓ Virtual grandparent g1: ${fullText.length} chars`);\n        return grandparents;\n    }\n\n    // THREE-LEVEL: Incremental chunking\n    console.log(`   Strategy: THREE-LEVEL (incremental chunking)`);\n    console.log(`   Sections to process: ${structure.thematic_sections.length}`);\n\n    let globalGpIdx = 0;\n\n    for (let sectionIdx = 0; sectionIdx < structure.thematic_sections.length; sectionIdx++) {\n        const section = structure.thematic_sections[sectionIdx];\n        console.log(`\\n   Processing section ${sectionIdx + 1}/${structure.thematic_sections.length}: \"${section.title}\"`);\n\n        let currentPos = section.char_start_approx;\n        const sectionEnd = Math.min(section.char_end_approx, fullText.length);\n        let sectionGpIdx = 0;\n\n        while (currentPos < sectionEnd) {\n            const remainingChars = sectionEnd - currentPos;\n            if (remainingChars < sizes.grandparent.min) {\n                // ✅ FIX: Merge remaining content into last GP instead of skipping\n                const lastGpInSection = grandparents.filter(gp => gp.sectionIdx === sectionIdx).pop();\n\n                if (lastGpInSection) {\n                    const remainingText = fullText.substring(currentPos, sectionEnd);\n                    console.warn(`   ⚠️ Merging remaining ${remainingChars} chars into ${lastGpInSection.grandparent_id}`);\n\n                    // Extend last GP with remaining content\n                    lastGpInSection.text += remainingText;\n                    lastGpInSection.char_end = sectionEnd;\n\n                    console.log(`   ✓ ${lastGpInSection.grandparent_id} extended to ${lastGpInSection.text.length} chars`);\n                } else {\n                    // No GP in this section yet - create small fallback GP\n                    console.warn(`   ⚠️ No GP in section ${sectionIdx + 1}. Creating small fallback grandparent.`);\n\n                    globalGpIdx++;\n                    sectionGpIdx++;\n\n                    grandparents.push({\n                        grandparent_id: `g${globalGpIdx}`,\n                        text: fullText.substring(currentPos, sectionEnd),\n                        summary: section.theme,\n                        char_start: currentPos,\n                        char_end: sectionEnd,\n                        theme: section.theme,\n                        sectionIdx: sectionIdx\n                    });\n\n                    console.log(`   ✓ Fallback grandparent g${globalGpIdx}: ${remainingChars} chars`);\n                }\n                break;\n            }\n\n            const previousContext = grandparents.length > 0\n                ? grandparents[grandparents.length - 1].text.slice(-CONFIG.overlapContextSize)\n                : '';\n\n            try {\n                const gp = await chunkOneGrandparent(\n                    fullText,\n                    currentPos,\n                    section.theme,\n                    previousContext,\n                    sectionIdx + 1,\n                    sectionGpIdx + 1,\n                    sizes,\n                    llm\n                );\n\n                globalGpIdx++;\n                sectionGpIdx++;\n\n                grandparents.push({\n                    grandparent_id: `g${globalGpIdx}`,\n                    text: gp.text,\n                    summary: gp.summary,\n                    char_start: gp.char_start,\n                    char_end: gp.char_end,\n                    theme: gp.theme,\n                    sectionIdx: sectionIdx\n                });\n\n                currentPos = gp.char_end;\n\n                if (currentPos >= fullText.length) {\n                    break;\n                }\n\n            } catch (error) {\n                console.error(`❌ Failed to create grandparent: ${error.message}`);\n\n                const remainingText = fullText.substring(currentPos, sectionEnd);\n                if (remainingText.length >= sizes.grandparent.min) {\n                    console.warn(`⚠️ Using remaining ${remainingText.length} chars as final grandparent`);\n\n                    globalGpIdx++;\n                    sectionGpIdx++;\n\n                    grandparents.push({\n                        grandparent_id: `g${globalGpIdx}`,\n                        text: remainingText,\n                        summary: section.theme,\n                        char_start: currentPos,\n                        char_end: sectionEnd,\n                        theme: section.theme,\n                        sectionIdx: sectionIdx\n                    });\n\n                    break;\n                } else {\n                    throw error;\n                }\n            }\n        }\n\n        console.log(`   ✓ Section ${sectionIdx + 1} completed: ${sectionGpIdx} grandparents`);\n    }\n\n    console.log(`\\n✅ Faza 2 completed: ${grandparents.length} grandparents total`);\n    return grandparents;\n}\n\n// ============================================\n// FAZA 3: INCREMENTAL PARENT CHUNKING (CHAIN)\n// ============================================\n\nasync function chunkOneParent(gpText, gpStart, currentPosInGp, gpTheme, previousContext, gpId, parentIdx, sizes, llm) {\n    const fragmentSize = CONFIG.parentFragmentSize;\n    const fragment = gpText.substring(currentPosInGp, currentPosInGp + fragmentSize);\n\n    if (fragment.length === 0) {\n        throw new Error(`Empty parent fragment at position ${currentPosInGp} in ${gpId}`);\n    }\n\n    let attempt = 0;\n    const wordsToAvoid = []; // Track failed words\n\n    while (attempt <= CONFIG.maxRetries) {\n        const isRetry = attempt > 0;\n\n        // ✅ CHAIN APPROACH\n        const promptTemplate = PromptTemplate.fromTemplate(\n`Zwróć TYLKO poprawny JSON. Bez markdown, bez wyjaśnień.\n\nZadanie: Znajdź JEDEN parent chunk w tym fragmencie.\n\nKontekst tematyczny (grandparent): \"{gpTheme}\"\nDocelowy rozmiar: ~{target} znaków (zakres: {min}-{max})\n\n{previousContextInfo}\n\n✅ FIX 3: CRITICAL RULE - WYBÓR SŁOWA:\n⚠️ \"last_word_before_split\" MUSI być słowem które ISTNIEJE DOSŁOWNIE w TEKŚCIE FRAGMENTU poniżej.\n⚠️ NIE wybieraj słowa z własnego summary!\n⚠️ NIE wymyślaj słowa!\n⚠️ TYLKO słowa które widzisz w TEKŚCIE FRAGMENTU poniżej są dozwolone!\n\nKRYTYCZNE - UŻYWAJ OSTATNIEGO SŁOWA:\n- Znajdź naturalne miejsce podziału (koniec zdania: . ! ?)\n- Zwróć OSTATNIE SŁOWO przed tym podziałem\n- TYLKO jedno słowo (bez kropki, bez spacji, bez cudzysłowów)\n- Kopiuj DOKŁADNIE z TEKSTU FRAGMENTU poniżej (nie z summary!)\n- WERYFIKUJ 3 RAZY czy słowo NAPRAWDĘ istnieje w tekście poniżej\n\nFormat JSON:\n{{\n  \"summary\": \"Podsumowanie tego parenta (1-2 zdania po polsku)\",\n  \"last_word_before_split\": \"słowo\"\n}}\n\nPrzykład:\nJeśli parent kończy się na \"...zaimplementowano w systemie.\"\nTo zwróć: \"systemie\"\n\nWAŻNE:\n- last_word_before_split = DOKŁADNIE jedno słowo Z TEKSTU FRAGMENTU poniżej\n- Priorytet: semantyka > dokładny rozmiar\n\nTekst fragmentu ({fragmentLength} znaków) - JEDYNE ŹRÓDŁO dla last_word_before_split:\n{fragment}`\n        );\n\n        const chain = promptTemplate.pipe(llm);\n\n        try {\n            const response = await retryChain(async () => {\n                return await chain.invoke({\n                    gpTheme: gpTheme,\n                    target: sizes.parent.target,\n                    min: sizes.parent.min,\n                    max: sizes.parent.max,\n                    previousContextInfo: previousContext\n                        ? `POPRZEDNI PARENT KOŃCZYŁ SIĘ (ostatnie 150 znaków):\\n---\\n${previousContext}\\n---\\n\\nWAŻNE: Nowy parent MUSI zaczynać się ZARAZ PO tym tekście.`\n                        : 'To jest PIERWSZY parent w tym grandparent.',\n                    fragmentLength: fragment.length,\n                    fragment: fragment\n                });\n            }, `Parent ${gpId}_p${parentIdx}${isRetry ? ` (retry ${attempt})` : ''}`);\n\n            const responseText = extractTextFromChain(response);\n\n            let result;\n            try {\n                result = parseJSONFromResponse(responseText);\n            } catch (parseError) {\n                console.warn(`⚠️ JSON parse failed, attempting repair...`);\n                const repairedText = repairJSON(responseText);\n                result = parseJSONFromResponse(repairedText);\n            }\n\n            // Log chunk attempt\n            const breakWord = result.last_word_before_split;\n\n\n            // ✅ FIX 2: PRE-VALIDATE WORD EXISTS\n            const wordExistsExact = fragment.includes(breakWord.trim());\n            const wordExistsCI = fragment.toLowerCase().includes(breakWord.trim().toLowerCase());\n\n            if (!wordExistsExact && !wordExistsCI) {\n                console.warn(`⚠️ Pre-validation FAILED: word \"${breakWord}\" NOT FOUND in fragment`);\n                console.warn(`   LLM likely chose word from summary, not from text!`);\n                throw new WordNotFoundError(breakWord, `parent ${gpId}_p${parentIdx} (pre-validation)`);\n            }\n\n            // ✅ FIND WORD (only if pre-validation passed)\n            const wordIndex = findWordIndex(\n                fragment,\n                breakWord,\n                0,\n                true, // useLast = true\n                `parent ${gpId}_p${parentIdx}${isRetry ? ` (retry ${attempt})` : ''}`\n            );\n\n            const wordEndPos = wordIndex + breakWord.trim().length;\n            const breakPoint = moveToSentenceEnd(fragment, wordEndPos);\n\n            const parentEndInGp = currentPosInGp + breakPoint;\n            const parentText = gpText.substring(currentPosInGp, parentEndInGp);\n\n            // VALIDATION\n            const validation = validateChunk(parentText, sizes.parent.min, sizes.parent.max, `${gpId}_p${parentIdx}`);\n\n            if (!validation.isValid) {\n                if (attempt < CONFIG.maxRetries) {\n                    console.warn(`⚠️ Parent ${gpId}_p${parentIdx} ${validation.reason}`);\n                    attempt++;\n                    await sleep(500);\n                    continue;\n                } else {\n                    console.warn(`⚠️ Max retries reached. Accepting chunk (${validation.reason}).`);\n                }\n            }\n\n            // SUCCESS\n            const absoluteStart = gpStart + currentPosInGp;\n            const absoluteEnd = gpStart + parentEndInGp;\n\n            return {\n                text: parentText,\n                summary: result.summary,\n                char_start: absoluteStart,\n                char_end: absoluteEnd,\n                posInGp: parentEndInGp\n            };\n\n        } catch (error) {\n            // Handle WordNotFoundError specially - retry with new LLM call\n            if (error.name === 'WordNotFoundError') {\n                wordsToAvoid.push(error.word);\n\n                if (attempt < CONFIG.maxRetries) {\n                    console.warn(`⚠️ Word \"${error.word}\" not found. Calling LLM again with retry prompt (attempt ${attempt + 1}/${CONFIG.maxRetries + 1})...`);\n\n                    try {\n                        // Call LLM again with explicit \"avoid this word\" instruction\n                        const retryResult = await rechunkWithRetryPrompt(\n                            fragment,\n                            error.word,\n                            gpTheme,\n                            previousContext,\n                            sizes.parent,\n                            'parent',\n                            `${gpId}_p${parentIdx}`,\n                            llm,\n                            attempt + 1\n                        );\n\n                        // Replace result with retry result and continue main loop\n                        const breakWord = retryResult.last_word_before_split;\n                        console.log(`   ✅ Got new word from LLM: \"${breakWord}\"`);\n\n                        // ✅ FIX 2: PRE-VALIDATE retry word\n                        const wordExistsExact = fragment.includes(breakWord.trim());\n                        const wordExistsCI = fragment.toLowerCase().includes(breakWord.trim().toLowerCase());\n\n                        if (!wordExistsExact && !wordExistsCI) {\n                            console.warn(`⚠️ Retry pre-validation FAILED: word \"${breakWord}\" NOT FOUND`);\n                            throw new WordNotFoundError(breakWord, `parent ${gpId}_p${parentIdx} (retry pre-validation)`);\n                        }\n\n                        const wordIndex = findWordIndex(\n                            fragment,\n                            breakWord,\n                            0,\n                            true,\n                            `parent ${gpId}_p${parentIdx} (retry word ${attempt + 1})`\n                        );\n\n                        const wordEndPos = wordIndex + breakWord.trim().length;\n                        const breakPoint = moveToSentenceEnd(fragment, wordEndPos);\n\n                        const parentEndInGp = currentPosInGp + breakPoint;\n                        const parentText = gpText.substring(currentPosInGp, parentEndInGp);\n\n                        // VALIDATION\n                        const validation = validateChunk(parentText, sizes.parent.min, sizes.parent.max, `${gpId}_p${parentIdx}`);\n\n                        if (!validation.isValid) {\n                            console.warn(`⚠️ Parent ${gpId}_p${parentIdx} ${validation.reason} after retry`);\n                            attempt++;\n                            await sleep(500);\n                            continue;\n                        }\n\n                        // SUCCESS with retry word\n                        const absoluteStart = gpStart + currentPosInGp;\n                        const absoluteEnd = gpStart + parentEndInGp;\n\n                        return {\n                            text: parentText,\n                            summary: retryResult.summary,\n                            char_start: absoluteStart,\n                            char_end: absoluteEnd,\n                            posInGp: parentEndInGp\n                        };\n\n                    } catch (retryError) {\n                        console.warn(`⚠️ Retry also failed: ${retryError.message}`);\n                        attempt++;\n                        await sleep(500);\n                        continue;\n                    }\n                } else {\n                    // ✅ FIX 1: Max retries - FALLBACK SENTENCE SPLIT\n                    console.error(`❌ Failed to chunk parent ${gpId}_p${parentIdx} after ${CONFIG.maxRetries} retries`);\n                    console.warn(`🔧 Activating FALLBACK: sentence-based split`);\n\n                    const fallbackResult = fallbackSentenceSplit(\n                        fragment,\n                        sizes.parent.min,\n                        sizes.parent.max\n                    );\n\n                    const parentEndInGp = currentPosInGp + fallbackResult.text.length;\n                    const absoluteStart = gpStart + currentPosInGp;\n                    const absoluteEnd = gpStart + parentEndInGp;\n\n                    console.log(`   ✓ Parent ${gpId}_p${parentIdx}: ${fallbackResult.text.length} chars [FALLBACK]`);\n\n                    return {\n                        text: fallbackResult.text,\n                        summary: fallbackResult.summary,\n                        char_start: absoluteStart,\n                        char_end: absoluteEnd,\n                        posInGp: parentEndInGp\n                    };\n                }\n            }\n\n            // Other errors - normal retry logic\n            if (attempt < CONFIG.maxRetries) {\n                console.warn(`⚠️ Error in parent ${gpId}_p${parentIdx} (attempt ${attempt + 1}): ${error.message}`);\n                attempt++;\n                await sleep(500);\n                continue;\n            } else {\n                // ✅ FIX 1: Even for other errors, use fallback\n                console.error(`❌ Failed to chunk parent ${gpId}_p${parentIdx}: ${error.message}`);\n                console.warn(`🔧 Activating FALLBACK: sentence-based split`);\n\n                const fallbackResult = fallbackSentenceSplit(\n                    fragment,\n                    sizes.parent.min,\n                    sizes.parent.max\n                );\n\n                const parentEndInGp = currentPosInGp + fallbackResult.text.length;\n                const absoluteStart = gpStart + currentPosInGp;\n                const absoluteEnd = gpStart + parentEndInGp;\n\n                console.log(`   ✓ Parent ${gpId}_p${parentIdx}: ${fallbackResult.text.length} chars [FALLBACK]`);\n\n                return {\n                    text: fallbackResult.text,\n                    summary: fallbackResult.summary,\n                    char_start: absoluteStart,\n                    char_end: absoluteEnd,\n                    posInGp: parentEndInGp\n                };\n            }\n        }\n    }\n\n    throw new Error(`Unexpected exit from retry loop for parent ${gpId}_p${parentIdx}`);\n}\n\nasync function chunkAllParents(grandparents, fullText, sizes, llm) {\n    console.log(`🤖 FAZA 3: Incremental Parent Chunking (N Chain calls)...`);\n    console.log(`   Grandparents to process: ${grandparents.length}`);\n\n    let totalParents = 0;\n\n    for (let gpIdx = 0; gpIdx < grandparents.length; gpIdx++) {\n        const gp = grandparents[gpIdx];\n        console.log(`\\n   Processing ${gp.grandparent_id} (${gp.text.length} chars)...`);\n\n        const parents = [];\n        let currentPosInGp = 0;\n        let parentIdx = 0;\n\n        while (currentPosInGp < gp.text.length) {\n            const remainingInGp = gp.text.length - currentPosInGp;\n\n            // ✅ FIX: Merge small remaining content into last parent\n            if (remainingInGp < sizes.parent.min && parents.length > 0) {\n                const lastParent = parents[parents.length - 1];\n                const remainingText = gp.text.substring(currentPosInGp);\n\n                console.warn(`      ⚠️ Merging remaining ${remainingInGp} chars into ${lastParent.parent_id}`);\n\n                lastParent.text += remainingText;\n                lastParent.char_end = gp.char_end;\n\n                console.log(`      ✓ ${lastParent.parent_id} extended to ${lastParent.text.length} chars`);\n                break;\n            }\n\n            parentIdx++;\n\n            const previousContext = parents.length > 0\n                ? parents[parents.length - 1].text.slice(-CONFIG.overlapContextSize)\n                : '';\n\n            try {\n                const parent = await chunkOneParent(\n                    gp.text,\n                    gp.char_start,\n                    currentPosInGp,\n                    gp.theme,\n                    previousContext,\n                    gp.grandparent_id,\n                    parentIdx,\n                    sizes,\n                    llm\n                );\n\n                parents.push({\n                    parent_id: `${gp.grandparent_id}_p${parentIdx}`,\n                    text: parent.text,\n                    summary: parent.summary,\n                    char_start: parent.char_start,\n                    char_end: parent.char_end\n                });\n\n                console.log(`      ✓ Parent ${gp.grandparent_id}_p${parentIdx}: ${parent.text.length} chars`);\n\n                currentPosInGp = parent.posInGp;\n\n                if (currentPosInGp >= gp.text.length) {\n                    break;\n                }\n\n            } catch (error) {\n                console.error(`❌ Failed to create parent: ${error.message}`);\n                throw error;\n            }\n        }\n\n        gp.parents = parents;\n        totalParents += parents.length;\n\n        console.log(`   ✓ ${gp.grandparent_id} completed: ${parents.length} parents`);\n    }\n\n    console.log(`\\n✅ Faza 3 completed: ${totalParents} parents total`);\n    return grandparents;\n}\n\n// ============================================\n// FAZA 4: CHILDREN CHUNKING (PARALLEL CHAIN)\n// ============================================\n\n/**\n * Retry chunking children with explicit instruction to avoid failed word\n *\n * @param {string} parentText - Parent text to chunk\n * @param {string} parentSummary - Parent summary\n * @param {string} parentId - Parent ID (e.g., \"g1_p1\")\n * @param {string} failedWord - Word that couldn't be found\n * @param {object} sizes - Size configuration\n * @param {object} llm - LLM instance\n * @param {number} attempt - Retry attempt number\n * @returns {Array} - Array of children objects\n */\nasync function rechunkChildrenWithRetryPrompt(parentText, parentSummary, parentId, failedWord, sizes, llm, attempt) {\n    console.warn(`   🔄 RETRY LLM CALL (children): Requesting NEW words (avoiding \"${failedWord}\")...`);\n\n    const promptTemplate = PromptTemplate.fromTemplate(\n`Zwróć TYLKO poprawny JSON. Bez markdown, bez wyjaśnień.\n\n⚠️ POPRZEDNIA PRÓBA ZAKOŃCZYŁA SIĘ BŁĘDEM:\nNie mogliśmy znaleźć słowa \"{failedWord}\" w tekście poniżej.\n\nZadanie: Podziel ten tekst ({parentLength} znaków) na children chunki.\n\nCel: ~{target} znaków (zakres: {min}-{max})\nKontekst parent: \"{parentSummary}\"\n\nZasady:\n- Każdy chunk musi kończyć się na . ! lub ?\n- Każdy chunk = kompletna myśl\n- NIE dodawaj reasoning\n\n✅ FIX 3: CRITICAL RULE - WYBÓR SŁOWA:\n⚠️ \"last_word_before_split\" MUSI być słowem które ISTNIEJE DOSŁOWNIE w TEKŚCIE poniżej.\n⚠️ NIE wybieraj słowa z własnego reasoning/summary!\n⚠️ TYLKO słowa które widzisz w TEKŚCIE poniżej są dozwolone!\n\nKRYTYCZNE - UŻYWAJ OSTATNIEGO SŁOWA:\n- Dla każdego chunka (OPRÓCZ OSTATNIEGO) zwróć OSTATNIE SŁOWO przed podziałem\n- TYLKO jedno słowo (bez kropki, bez spacji, bez cudzysłowów)\n- Kopiuj DOKŁADNIE z TEKSTU poniżej (nie z reasoning!)\n- ⚠️ NIE UŻYWAJ słowa \"{failedWord}\" - znajdź INNE słowo w tym miejscu!\n- Sprawdź UWAŻNIE czy słowo ISTNIEJE w TEKŚCIE poniżej\n- WERYFIKUJ 3 RAZY przed odpowiedzią\n- OSTATNI chunk NIE ma \"last_word_before_split\" (bierzemy całą resztę tekstu)\n\nFormat JSON:\n{{\n  \"children\": [\n    {{ \"last_word_before_split\": \"słowo1\" }},\n    {{ \"last_word_before_split\": \"słowo2\" }},\n    {{}}\n  ]\n}}\n\nPrzykład:\nJeśli poprzednio było \"{failedWord}\" i nie zadziałało,\nznajdź INNE słowo w tym samym miejscu (np. inne słowo z tego samego zdania).\n\nWAŻNE:\n- Kopiuj słowa DOKŁADNIE z TEKSTU poniżej (nie z reasoning!)\n- BEZ indeksów znakowych\n- Każdy chunk kończy się na . ! lub ?\n- Ostatni element w tablicy = pusty obiekt {{}}\n\nTekst ({parentLength} znaków) - JEDYNE ŹRÓDŁO dla last_word_before_split:\n{parentText}`\n    );\n\n    const chain = promptTemplate.pipe(llm);\n\n    let responseText = '';\n\n    try {\n        const response = await retryChain(async () => {\n            return await chain.invoke({\n                parentLength: parentText.length,\n                target: sizes.child.target,\n                min: sizes.child.min,\n                max: sizes.child.max,\n                parentSummary: parentSummary,\n                failedWord: failedWord,\n                parentText: parentText\n            });\n        }, `Children retry ${attempt} for ${parentId}`);\n\n        responseText = extractTextFromChain(response);\n\n        console.log(`   📄 LLM retry response preview (500 chars): ${responseText.substring(0, 500)}`);\n\n        let structure;\n        try {\n            structure = parseJSONFromResponse(responseText);\n        } catch (parseError) {\n            console.warn(`⚠️ JSON parse failed for ${parentId} retry, attempting repair...`);\n\n            try {\n                const repairedText = repairJSON(responseText);\n                structure = parseJSONFromResponse(repairedText);\n                console.log(`✓ JSON repaired for ${parentId} retry`);\n            } catch (repairError) {\n                // ✅ AGGRESSIVE FALLBACK: If repair also fails in retry, return empty array\n                console.error(`❌ JSON repair also failed for ${parentId} retry: ${repairError.message}`);\n                console.error(`Response preview: ${responseText?.substring(0, 500)}`);\n                console.warn(`🔧 Returning empty children array - fallback will create single child chunk`);\n                return []; // Empty array triggers fallback: single child = entire parent\n            }\n        }\n\n        return structure.children || [];\n\n    } catch (error) {\n        if (error instanceof SyntaxError) {\n            console.error(`❌ JSON Parse Error for ${parentId} retry:`, error.message);\n            console.error('Response preview:', responseText?.substring(0, 500));\n            throw new Error(`Children retry chunking for ${parentId} returned invalid JSON: ${error.message}`);\n        }\n        throw error;\n    }\n}\n\nasync function chunkOneParentChildren(parentText, parentSummary, parentId, sizes, llm) {\n    // ✅ CHAIN APPROACH\n    const promptTemplate = PromptTemplate.fromTemplate(\n`Zwróć TYLKO poprawny JSON. Bez markdown, bez wyjaśnień.\n\nZadanie: Podziel ten tekst ({parentLength} znaków) na children chunki.\n\nCel: ~{target} znaków (zakres: {min}-{max})\nKontekst parent: \"{parentSummary}\"\n\nZasady:\n- Każdy chunk musi kończyć się na . ! lub ?\n- Każdy chunk = kompletna myśl\n- NIE dodawaj reasoning\n\n✅ FIX 3: CRITICAL RULE - WYBÓR SŁOWA:\n⚠️ \"last_word_before_split\" MUSI być słowem które ISTNIEJE DOSŁOWNIE w TEKŚCIE poniżej.\n⚠️ NIE wybieraj słowa z własnego reasoning/summary!\n⚠️ TYLKO słowa które widzisz w TEKŚCIE poniżej są dozwolone!\n\nKRYTYCZNE - UŻYWAJ OSTATNIEGO SŁOWA:\n- Dla każdego chunka (OPRÓCZ OSTATNIEGO) zwróć OSTATNIE SŁOWO przed podziałem\n- TYLKO jedno słowo (bez kropki, bez spacji, bez cudzysłowów)\n- Kopiuj DOKŁADNIE z TEKSTU poniżej (nie z reasoning!)\n- WERYFIKUJ 3 RAZY czy słowo NAPRAWDĘ istnieje w tekście poniżej\n- OSTATNI chunk NIE ma \"last_word_before_split\" (bierzemy całą resztę tekstu)\n\nFormat JSON:\n{{\n  \"children\": [\n    {{ \"last_word_before_split\": \"słowo1\" }},\n    {{ \"last_word_before_split\": \"słowo2\" }},\n    {{}}\n  ]\n}}\n\nPrzykład:\nJeśli pierwszy chunk kończy się na \"...dane zostały zapisane.\"\nTo zwróć: \"zapisane\"\nJeśli to OSTATNI chunk, zwróć pusty obiekt: {{}}\n\nWAŻNE:\n- Kopiuj słowa DOKŁADNIE z TEKSTU poniżej (nie z reasoning!)\n- BEZ indeksów znakowych\n- Każdy chunk kończy się na . ! lub ?\n- Ostatni element w tablicy = pusty obiekt {{}}\n\nTekst ({parentLength} znaków) - JEDYNE ŹRÓDŁO dla last_word_before_split:\n{parentText}`\n    );\n\n    const chain = promptTemplate.pipe(llm);\n\n    let responseText = '';\n\n    try {\n        const response = await retryChain(async () => {\n            return await chain.invoke({\n                parentLength: parentText.length,\n                target: sizes.child.target,\n                min: sizes.child.min,\n                max: sizes.child.max,\n                parentSummary: parentSummary,\n                parentText: parentText\n            });\n        }, `Children for ${parentId}`);\n\n        responseText = extractTextFromChain(response);\n\n        let structure;\n        try {\n            structure = parseJSONFromResponse(responseText);\n        } catch (parseError) {\n            console.warn(`⚠️ JSON parse failed for ${parentId}, attempting repair...`);\n\n            try {\n                const repairedText = repairJSON(responseText);\n                structure = parseJSONFromResponse(repairedText);\n                console.log(`✓ JSON repaired for ${parentId}`);\n            } catch (repairError) {\n                // ✅ AGGRESSIVE FALLBACK: If repair also fails, return empty array\n                // This will trigger fallback in convertChildrenToInternalFormat (single child = entire parent)\n                console.error(`❌ JSON repair also failed for ${parentId}: ${repairError.message}`);\n                console.error(`Response preview: ${responseText?.substring(0, 500)}`);\n                console.warn(`🔧 Returning empty children array - fallback will create single child chunk`);\n                return []; // Empty array triggers fallback: single child = entire parent\n            }\n        }\n\n        return structure.children || [];\n\n    } catch (error) {\n        if (error instanceof SyntaxError) {\n            console.error(`❌ JSON Parse Error for ${parentId}:`, error.message);\n            console.error('Response preview:', responseText?.substring(0, 500));\n            throw new Error(`Children chunking for ${parentId} returned invalid JSON: ${error.message}`);\n        }\n        throw error;\n    }\n}\n\nasync function chunkAllChildren(grandparents, sizes, llm) {\n    console.log(`🤖 FAZA 4: Children Chunking (parallel Chain calls)...`);\n\n    const allParents = [];\n\n    grandparents.forEach((gp) => {\n        gp.parents.forEach((p) => {\n            allParents.push({\n                grandparent: gp,\n                parent: p\n            });\n        });\n    });\n\n    console.log(`   Total parents to process: ${allParents.length}`);\n\n    const results = [];\n    let mechanicalFallbackCount = 0; // Track mechanical fallbacks\n\n    if (CONFIG.enableParallelChildren) {\n        const batchSize = CONFIG.maxParallelChildren;\n\n        for (let i = 0; i < allParents.length; i += batchSize) {\n            const batch = allParents.slice(i, i + batchSize);\n            console.log(`   Processing batch ${Math.floor(i / batchSize) + 1}/${Math.ceil(allParents.length / batchSize)} (${batch.length} parents)...`);\n\n            const batchPromises = batch.map(async (item) => {\n                try {\n                    const children = await chunkOneParentChildren(\n                        item.parent.text,\n                        item.parent.summary,\n                        item.parent.parent_id,\n                        sizes,\n                        llm\n                    );\n\n                    return {\n                        parent: item.parent,\n                        grandparent: item.grandparent,\n                        children\n                    };\n                } catch (error) {\n                    // ✅ NEVER-CRASH FALLBACK: Use mechanical split on ANY error\n                    console.error(`❌ Failed to chunk ${item.parent.parent_id} with LLM: ${error.message}`);\n                    console.warn(`🔧 Using MECHANICAL FALLBACK for ${item.parent.parent_id}`);\n\n                    mechanicalFallbackCount++; // Track fallback usage\n\n                    const mechanicalChildren = mechanicalChildrenSplit(\n                        item.parent.text,\n                        item.parent.parent_id,\n                        sizes\n                    );\n\n                    return {\n                        parent: item.parent,\n                        grandparent: item.grandparent,\n                        children: mechanicalChildren\n                    };\n                }\n            });\n\n            const batchResults = await Promise.all(batchPromises);\n            results.push(...batchResults);\n\n            if (i + batchSize < allParents.length) {\n                await sleep(500);\n            }\n        }\n    } else {\n        for (const item of allParents) {\n            try {\n                const children = await chunkOneParentChildren(\n                    item.parent.text,\n                    item.parent.summary,\n                    item.parent.parent_id,\n                    sizes,\n                    llm\n                );\n\n                results.push({\n                    parent: item.parent,\n                    grandparent: item.grandparent,\n                    children\n                });\n            } catch (error) {\n                // ✅ NEVER-CRASH FALLBACK: Use mechanical split on ANY error\n                console.error(`❌ Failed to chunk ${item.parent.parent_id} with LLM: ${error.message}`);\n                console.warn(`🔧 Using MECHANICAL FALLBACK for ${item.parent.parent_id}`);\n\n                mechanicalFallbackCount++; // Track fallback usage\n\n                const mechanicalChildren = mechanicalChildrenSplit(\n                    item.parent.text,\n                    item.parent.parent_id,\n                    sizes\n                );\n\n                results.push({\n                    parent: item.parent,\n                    grandparent: item.grandparent,\n                    children: mechanicalChildren\n                });\n            }\n        }\n    }\n\n    const totalChildren = results.reduce((sum, r) => sum + r.children.length, 0);\n    console.log(`✅ Faza 4 completed: ${totalChildren} children chunks`);\n\n    if (mechanicalFallbackCount > 0) {\n        const fallbackPercentage = ((mechanicalFallbackCount / allParents.length) * 100).toFixed(1);\n        console.log(`   ⚙️ Mechanical fallback used: ${mechanicalFallbackCount}/${allParents.length} parents (${fallbackPercentage}%)`);\n    } else {\n        console.log(`   ✅ All parents chunked successfully with LLM (zero mechanical fallbacks)`);\n    }\n\n    return results;\n}\n\n// ============================================\n// CONVERT CHILDREN TO INTERNAL FORMAT\n// ============================================\n\nasync function convertChildrenToInternalFormat(childrenResults, grandparents, fullText, sizes, llm) {\n    console.log('🔄 Converting children to internal format...');\n\n    for (const result of childrenResults) {\n        const parent = result.parent;\n        let childrenData = result.children;\n\n        parent.children = [];\n\n        if (!childrenData || childrenData.length === 0) {\n            console.warn(`⚠️ No children for ${parent.parent_id} - creating FALLBACK single child chunk`);\n\n            // ✅ FALLBACK: Create single child = entire parent text\n            parent.children = [{\n                child_id: `${parent.parent_id}_c1`,\n                child_content: parent.text,\n                contextual_content: '',\n                position: 0,\n                char_start: parent.char_start,\n                char_end: parent.char_end\n            }];\n\n            console.log(`   ✓ Child ${parent.parent_id}_c1: ${parent.text.length} chars [FALLBACK - single chunk from empty children array]`);\n            continue;\n        }\n\n        const parentText = parent.text;\n        let attempt = 0;\n        let success = false;\n\n        // Retry loop for children conversion\n        while (!success && attempt < CONFIG.maxRetries) {\n            let currentSearchPos = 0;\n            parent.children = []; // Reset children for retry\n\n            try {\n                // Process all children for this parent\n                for (let cIdx = 0; cIdx < childrenData.length; cIdx++) {\n                    const c = childrenData[cIdx];\n\n                    try {\n                        // Handle last child - check if it has last_word_before_split\n                        const isLastChild = cIdx === childrenData.length - 1;\n                        const hasBreakWord = c.last_word_before_split && c.last_word_before_split.trim().length > 0;\n\n                        if (isLastChild && !hasBreakWord) {\n                            // Last child without break word = rest of parent\n                            const child = {\n                                child_id: `${parent.parent_id}_c${cIdx + 1}`,\n                                child_content: parentText.substring(currentSearchPos),\n                                contextual_content: '',\n                                position: cIdx,\n                                char_start: parent.char_start + currentSearchPos,\n                                char_end: parent.char_end\n                            };\n\n                            parent.children.push(child);\n                            console.log(`      ✓ Child ${child.child_id}: ${child.child_content.length} chars (last child)`);\n                            continue;\n                        }\n\n                        // ✅ SEQUENTIAL SEARCH - indexOf with currentSearchPos\n                        const breakWord = c.last_word_before_split;\n\n                        if (!breakWord || breakWord.trim().length === 0) {\n                            throw new Error(`Missing last_word_before_split for child ${cIdx + 1} (not last child)`);\n                        }\n\n                        // Log what we're looking for\n                        console.log(`      🎯 Looking for word: \"${breakWord}\" in child ${cIdx + 1}`);\n\n                        // ✅ FIX 2: PRE-VALIDATE WORD in children too\n                        const searchText = parentText.substring(currentSearchPos);\n                        const wordExistsExact = searchText.includes(breakWord.trim());\n                        const wordExistsCI = searchText.toLowerCase().includes(breakWord.trim().toLowerCase());\n\n                        if (!wordExistsExact && !wordExistsCI) {\n                            console.warn(`⚠️ Pre-validation FAILED for child ${cIdx + 1}: word \"${breakWord}\" NOT FOUND`);\n                            console.warn(`   LLM likely chose word from summary, not from text!`);\n                            throw new WordNotFoundError(breakWord, `child ${parent.parent_id}_c${cIdx + 1} (pre-validation)`);\n                        }\n\n                        const wordIndex = findWordIndex(\n                            parentText,\n                            breakWord,\n                            currentSearchPos,\n                            false, // useLast = false (sequential)\n                            `child ${parent.parent_id}_c${cIdx + 1}`\n                        );\n\n                        const wordEndPos = wordIndex + breakWord.trim().length;\n                        const breakPoint = moveToSentenceEnd(parentText, wordEndPos);\n\n                        const child = {\n                            child_id: `${parent.parent_id}_c${cIdx + 1}`,\n                            child_content: parentText.substring(currentSearchPos, breakPoint),\n                            contextual_content: '',\n                            position: cIdx,\n                            char_start: parent.char_start + currentSearchPos,\n                            char_end: parent.char_start + breakPoint\n                        };\n\n                        parent.children.push(child);\n                        console.log(`      ✓ Child ${child.child_id}: ${child.child_content.length} chars`);\n                        currentSearchPos = breakPoint;\n\n                    } catch (error) {\n                        // Handle WordNotFoundError - now we RETRY with LLM!\n                        if (error.name === 'WordNotFoundError') {\n                            console.error(`❌ WordNotFoundError for child ${parent.parent_id}_c${cIdx + 1}: Cannot find \"${error.word}\"`);\n\n                            // FALLBACK: Use remaining text for last child\n                            if (cIdx === childrenData.length - 1) {\n                                console.warn(`⚠️ Using remaining text as fallback for last child`);\n                                const child = {\n                                    child_id: `${parent.parent_id}_c${cIdx + 1}`,\n                                    child_content: parentText.substring(currentSearchPos),\n                                    contextual_content: '',\n                                    position: cIdx,\n                                    char_start: parent.char_start + currentSearchPos,\n                                    char_end: parent.char_end\n                                };\n                                parent.children.push(child);\n                                console.log(`      ✓ Child ${child.child_id}: ${child.child_content.length} chars (fallback)`);\n                            } else {\n                                // Not last child - THROW to trigger retry at outer level\n                                console.error(`❌ Word not found in middle of parent - need retry`);\n                                console.error(`   Parent ID: ${parent.parent_id}`);\n                                console.error(`   Child index: ${cIdx + 1}/${childrenData.length}`);\n                                console.error(`   Failed word: \"${error.word}\"`);\n                                throw error; // Re-throw to outer catch for retry\n                            }\n                        } else {\n                            // Other errors\n                            console.error(`❌ Failed to convert child ${parent.parent_id}_c${cIdx + 1}: ${error.message}`);\n                            throw error;\n                        }\n                    }\n                }\n\n                // If we get here, all children processed successfully\n                success = true;\n\n            } catch (error) {\n                // Outer catch - handles retry logic\n                if (error.name === 'WordNotFoundError' && attempt < CONFIG.maxRetries) {\n                    attempt++; // Increment attempt BEFORE retry\n                    console.warn(`⚠️ Retry attempt ${attempt}/${CONFIG.maxRetries} for ${parent.parent_id} (failed word: \"${error.word}\")`);\n\n                    // Call LLM retry function\n                    const parentSummary = parent.parent_summary || parent.summary || '';\n                    childrenData = await rechunkChildrenWithRetryPrompt(\n                        parentText,\n                        parentSummary,\n                        parent.parent_id,\n                        error.word,\n                        sizes,\n                        llm,\n                        attempt\n                    );\n\n                    console.log(`   ✓ Got ${childrenData.length} children from retry LLM call`);\n                    // Loop will continue with new childrenData\n\n                } else if (attempt >= CONFIG.maxRetries) {\n                    // ✅ FIX 1: Max retries - FALLBACK for children\n                    console.error(`❌ Failed to chunk children for ${parent.parent_id} after ${CONFIG.maxRetries} retries`);\n                    console.warn(`🔧 Activating FALLBACK: creating single child chunk from parent text`);\n\n                    // Create single child = entire parent (fallback)\n                    parent.children = [{\n                        child_id: `${parent.parent_id}_c1`,\n                        child_content: parentText,\n                        contextual_content: '',\n                        position: 0,\n                        char_start: parent.char_start,\n                        char_end: parent.char_end\n                    }];\n\n                    console.log(`   ✓ Child ${parent.parent_id}_c1: ${parentText.length} chars [FALLBACK - single chunk]`);\n                    success = true; // Exit retry loop\n\n                } else {\n                    // Other errors\n                    throw error;\n                }\n            }\n        }\n    }\n\n    const totalChildren = grandparents.reduce((sum, gp) =>\n        sum + gp.parents.reduce((s, p) => s + (p.children?.length || 0), 0), 0\n    );\n\n    console.log(`✓ Converted ${totalChildren} children to internal format`);\n}\n\n// ============================================\n// MERGE SMALL CHUNKS\n// ============================================\n\nfunction mergeSmallChunks(children, minSize) {\n    if (children.length === 0) return children;\n\n    const merged = [];\n    let i = 0;\n\n    while (i < children.length) {\n        const currentChunk = children[i];\n        const currentSize = currentChunk.child_content.length;\n\n        if (currentSize >= minSize) {\n            merged.push(currentChunk);\n            i++;\n            continue;\n        }\n\n        if (i < children.length - 1) {\n            const nextChunk = children[i + 1];\n            const mergedContent = currentChunk.child_content + nextChunk.child_content;\n            const mergedChunk = {\n                ...currentChunk,\n                child_content: mergedContent,\n                char_end: nextChunk.char_end\n            };\n\n            merged.push(mergedChunk);\n            i += 2;\n            continue;\n        }\n\n        if (merged.length > 0) {\n            const prevChunk = merged[merged.length - 1];\n            prevChunk.child_content += currentChunk.child_content;\n            prevChunk.char_end = currentChunk.char_end;\n        } else {\n            merged.push(currentChunk);\n        }\n\n        i++;\n    }\n\n    merged.forEach((chunk, idx) => {\n        chunk.position = idx;\n    });\n\n    return merged;\n}\n\n// ============================================\n// CONTEXTUAL RETRIEVAL\n// ============================================\n\nfunction addContextualInformation(grandparents, documentSummary, documentTitle, sizes) {\n    if (!CONFIG.enableContextualRetrieval) {\n        return;\n    }\n\n    for (const grandparent of grandparents) {\n        for (const parent of grandparent.parents) {\n            for (const child of parent.children) {\n                const contextPrefix = `[${documentTitle} | ${parent.summary}]\\n\\n`;\n                child.contextual_content = contextPrefix + child.child_content;\n            }\n        }\n    }\n}\n\n// ============================================\n// CONVERT TO OUTPUT FORMAT\n// ============================================\n\nfunction convertToOutputFormat(grandparents, documentId, documentTitle, documentSummary, sizes) {\n    console.log('🔄 Converting to output format...');\n\n    const outputGrandparents = grandparents.map((gp) => {\n        const outputParents = gp.parents.map((p) => {\n            const outputChildren = (p.children || []).map((c) => ({\n                child_id: c.child_id,\n                child_content: c.child_content,\n                contextual_content: c.contextual_content,\n                position: c.position,\n                char_start: c.char_start,\n                char_end: c.char_end\n            }));\n\n            return {\n                parent_id: p.parent_id,\n                parent_content: p.text,\n                parent_summary: p.summary,\n                char_start: p.char_start,\n                char_end: p.char_end,\n                children: outputChildren\n            };\n        });\n\n        return {\n            grandparent_id: gp.grandparent_id,\n            grandparent_content: gp.text,\n            grandparent_summary: gp.summary,\n            char_start: gp.char_start,\n            char_end: gp.char_end,\n            parents: outputParents\n        };\n    });\n\n    return outputGrandparents;\n}\n\n// ============================================\n// MAIN WORKFLOW\n// ============================================\n\nasync function main() {\n    const startTime = Date.now();\n\n    try {\n        console.log('🔍 Validating input...');\n        const { documentContent, documentTitle, documentId } = validateInput();\n        const llm = await validateLLM();\n\n        const cleanedContent = cleanText(documentContent);\n        console.log(`📄 Processing: ${documentTitle} (${cleanedContent.length} chars)`);\n\n        const sizes = calculateSizes(cleanedContent.length);\n        console.log(`✓ Chunk sizing: ${sizes.useGrandparents ? '3-level' : '2-level'} hierarchy (ELASTIC)`);\n        console.log(`🚀 INCREMENTAL HIERARCHICAL CHUNKING - CHAIN + LAST WORD (STABLE)`);\n        console.log(`   ✅ Using LangChain Chains (PromptTemplate + pipe)`);\n        console.log(`   ✅ Using \"last word\" approach (high reliability)`);\n        console.log(`   ✅ STABILITY FIXES: Fallback + Pre-validation + Stronger prompts`);\n\n        // FAZA 1\n        const faza1Start = Date.now();\n        const structure = await analyzeDocumentStructure(cleanedContent, sizes, llm);\n        const faza1Duration = ((Date.now() - faza1Start) / 1000).toFixed(1);\n        console.log(`✅ Faza 1 completed in ${faza1Duration}s\\n`);\n\n        // FAZA 2\n        const faza2Start = Date.now();\n        const grandparents = await chunkAllGrandparents(cleanedContent, structure, sizes, llm);\n        const faza2Duration = ((Date.now() - faza2Start) / 1000).toFixed(1);\n\n        // FAZA 3\n        const faza3Start = Date.now();\n        await chunkAllParents(grandparents, cleanedContent, sizes, llm);\n        const faza3Duration = ((Date.now() - faza3Start) / 1000).toFixed(1);\n\n        const totalParents = grandparents.reduce((sum, gp) => sum + (gp.parents?.length || 0), 0);\n\n        // FAZA 4\n        const faza4Start = Date.now();\n        const childrenResults = await chunkAllChildren(grandparents, sizes, llm);\n        const faza4Duration = ((Date.now() - faza4Start) / 1000).toFixed(1);\n\n        await convertChildrenToInternalFormat(childrenResults, grandparents, cleanedContent, sizes, llm);\n\n        let totalChildren = grandparents.reduce((sum, gp) =>\n            sum + gp.parents.reduce((s, p) => s + (p.children?.length || 0), 0), 0\n        );\n\n        // Merge small chunks\n        console.log('🔗 Merging small chunks...');\n        let totalMerged = 0;\n        for (const grandparent of grandparents) {\n            for (const parent of grandparent.parents) {\n                if (parent.children) {\n                    const beforeMerge = parent.children.length;\n                    parent.children = mergeSmallChunks(parent.children, sizes.child.min);\n                    const afterMerge = parent.children.length;\n                    totalMerged += (beforeMerge - afterMerge);\n                }\n            }\n        }\n\n        const totalChildrenAfterMerge = grandparents.reduce((sum, gp) =>\n            sum + gp.parents.reduce((s, p) => s + (p.children?.length || 0), 0), 0\n        );\n\n        if (totalMerged > 0) {\n            console.log(`✓ Merged ${totalMerged} small chunks: ${totalChildren} → ${totalChildrenAfterMerge}`);\n        } else {\n            console.log(`✓ No small chunks to merge`);\n        }\n\n        // Add contextual information\n        console.log('🔗 Adding contextual information...');\n        addContextualInformation(grandparents, structure.document_summary, documentTitle, sizes);\n\n        // Convert to output format\n        const outputGrandparents = convertToOutputFormat(\n            grandparents,\n            documentId,\n            documentTitle,\n            structure.document_summary,\n            sizes\n        );\n\n        const processingTime = ((Date.now() - startTime) / 1000).toFixed(2);\n        const totalLLMCalls = 1 + grandparents.length + totalParents + totalParents;\n\n        console.log(`\\n✅ Done in ${processingTime}s`);\n        console.log(`📊 STATISTICS:`);\n        console.log(`   Method: Chain + Last Word (STABLE - 100% reliability)`);\n        console.log(`   Total LLM calls: ${totalLLMCalls}`);\n        console.log(`   Faza 1 time: ${faza1Duration}s (structure - 5k preview)`);\n        console.log(`   Faza 2 time: ${faza2Duration}s (grandparents)`);\n        console.log(`   Faza 3 time: ${faza3Duration}s (parents)`);\n        console.log(`   Faza 4 time: ${faza4Duration}s (children - ${CONFIG.enableParallelChildren ? 'parallel' : 'sequential'})`);\n        console.log(`   Grandparents: ${grandparents.length}`);\n        console.log(`   Parents: ${totalParents}`);\n        console.log(`   Children: ${totalChildrenAfterMerge}`);\n\n        // RETURN DATA\n        const returnData = {\n            json: {\n                document_id: documentId,\n                document_title: documentTitle,\n                document_summary: structure.document_summary,\n                document_length: cleanedContent.length,\n\n                metadata: {\n                    hierarchy_level: sizes.useGrandparents ? 'three-level' : 'two-level',\n                    total_grandparents: grandparents.length,\n                    total_parents: totalParents,\n                    total_children: totalChildrenAfterMerge,\n                    chunks_merged: totalMerged,\n\n                    chunking_method: 'incremental-chain-lastword-stable',\n                    faza1_duration_seconds: parseFloat(faza1Duration),\n                    faza2_duration_seconds: parseFloat(faza2Duration),\n                    faza3_duration_seconds: parseFloat(faza3Duration),\n                    faza4_duration_seconds: parseFloat(faza4Duration),\n                    total_llm_calls: totalLLMCalls,\n                    parallel_processing_enabled: CONFIG.enableParallelChildren,\n\n                    structure_analysis_preview_size: CONFIG.structureAnalysisPreviewSize,\n                    gp_fragment_size: CONFIG.gpFragmentSize,\n                    parent_fragment_size: CONFIG.parentFragmentSize,\n                    overlap_context_size: CONFIG.overlapContextSize,\n\n                    avg_grandparent_size: sizes.useGrandparents ? Math.round(\n                        grandparents.reduce((sum, gp) => sum + gp.text.length, 0) / grandparents.length\n                    ) : null,\n                    avg_parent_size: Math.round(\n                        grandparents.reduce((sum, gp) =>\n                            sum + gp.parents.reduce((s, p) => s + p.text.length, 0), 0\n                        ) / totalParents\n                    ),\n                    avg_child_size: Math.round(\n                        grandparents.reduce((sum, gp) =>\n                            sum + gp.parents.reduce((s, p) =>\n                                s + (p.children || []).reduce((c, ch) => c + ch.child_content.length, 0), 0\n                            ), 0\n                        ) / totalChildrenAfterMerge\n                    ),\n\n                    processing_time_seconds: parseFloat(processingTime),\n                    processing_timestamp: new Date().toISOString()\n                },\n\n                grandparents: outputGrandparents\n            }\n        };\n\n        return [returnData];\n\n    } catch (error) {\n        console.error('❌ Fatal error:', error.message);\n        console.error('Stack:', error.stack);\n        throw error;\n    }\n}\n\n// Execute\nreturn await main();\n"
+          }
+        },
+        "inputs": {
+          "input": [
+            {
+              "type": "ai_languageModel",
+              "maxConnections": 1,
+              "required": true
+            },
+            {
+              "type": "main",
+              "required": true
+            }
+          ]
+        },
+        "outputs": {
+          "output": [
+            {
+              "type": "main"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.code",
+      "typeVersion": 1,
+      "position": [
+        496,
+        672
+      ],
+      "id": "a199ea02-729b-4153-9d1f-f19039c85d48",
+      "name": "4B.1 LangChain - Incremental Chunking"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "file_id": "={{ $json.document_id }}",
+            "title": "={{ $json.document_title }}",
+            "created_at": "={{ $now }}",
+            "description": "={{ $json.document_summary }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "file_id",
+              "displayName": "file_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "column_schema",
+              "displayName": "column_schema",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "object",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        864,
+        672
+      ],
+      "id": "66535f6f-0a2e-45b2-976d-354e04e5da64",
+      "name": "4B.2 Postgres - Insert do documents",
+      "credentials": {
+        "postgres": {
+          "id": "okOLXwmjB9JRpS1r",
+          "name": "Postgres Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================\n// HASH STRING → INTEGER (deterministyczny!)\n// ============================================\nfunction hashStringToInt(str) {\n  let hash = 0;\n  for (let i = 0; i < str.length; i++) {\n    const char = str.charCodeAt(i);\n    hash = ((hash << 5) - hash) + char;\n    hash = hash & hash; // Convert to 32bit integer\n  }\n  // Zwróć dodatnią liczbę (Qdrant wymaga unsigned int)\n  return Math.abs(hash);\n}\n\n// ============================================\n// FLATTEN HIERARCHY - Przekształć hierarchię do listy dokumentów\n// ============================================\nconst items = $('4B.1 LangChain - Incremental Chunking').all();\nconst documents = [];\n\nfor (const item of items) {\n  const data = item.json;\n  \n  // POPRAWKA: Twoje dane używają klucza \"grandparents\", nie \"chunks\"!\n  // Struktura jest: data.grandparents[] → parents[] → children[]\n  \n  // Sprawdź czy data.grandparents istnieje\n  if (!data.grandparents || !Array.isArray(data.grandparents)) {\n    console.error('Brak data.grandparents lub to nie tablica:', data);\n    continue;\n  }\n  \n  // Iteruj przez całą hierarchię: grandparents → parents → children\n  for (const grandparent of data.grandparents) {\n    // Sprawdź czy grandparent ma parents\n    if (!grandparent.parents || !Array.isArray(grandparent.parents)) {\n      console.error('Brak grandparent.parents:', grandparent);\n      continue;\n    }\n    \n    for (const parent of grandparent.parents) {\n      // Sprawdź czy parent ma children\n      if (!parent.children || !Array.isArray(parent.children)) {\n        console.error('Brak parent.children:', parent);\n        continue;\n      }\n      \n      for (const child of parent.children) {\n        // ✅ Generuj deterministyczne ID STRING (do identyfikacji)\n        const originalId = `${data.document_id}_${grandparent.grandparent_id}_${parent.parent_id}_${child.child_id}`;\n        \n        // ✅ Hash → integer (akceptowany przez Qdrant, ale deterministyczny!)\n        const pointId = hashStringToInt(originalId);\n        \n        documents.push({\n          // ✅ Integer ID (hashed z originalId) - DETERMINISTYCZNY!\n          point_id: pointId,\n          \n          // Tekst do wygenerowania embeddingu\n          text: child.contextual_content,\n          \n          // Wszystkie metadata\n          metadata: {\n            // ✅ Zachowaj oryginalne ID (do debugowania/identyfikacji)\n            original_id: originalId,\n            \n            // === DOKUMENT ===\n            document_id: data.document_id,\n            document_title: data.document_title,\n            document_summary: data.document_summary,\n            document_length: data.document_length,\n            \n            // === GRANDPARENT ===\n            grandparent_id: grandparent.grandparent_id,\n            grandparent_summary: grandparent.grandparent_summary,\n            grandparent_char_start: grandparent.char_start,\n            grandparent_char_end: grandparent.char_end,\n            \n            // === PARENT ===\n            parent_id: parent.parent_id,\n            parent_summary: parent.parent_summary,\n            parent_char_start: parent.char_start,\n            parent_char_end: parent.char_end,\n            \n            // === CHILD ===\n            child_id: child.child_id,\n            child_content: child.child_content,\n            child_position: child.position,\n            child_char_start: child.char_start,\n            child_char_end: child.char_end,\n            \n            // === METADANE ===\n            hierarchy_level: data.metadata.hierarchy_level,\n            processing_timestamp: data.metadata.processing_timestamp,\n            contextual_retrieval_enabled: data.metadata.contextual_retrieval_enabled,\n            total_grandparents: data.metadata.total_grandparents,\n            total_parents: data.metadata.total_parents,\n            total_children: data.metadata.total_children,\n            \n            // === FEATURE FLAGS ===\n            adaptive_chunking_enabled: data.metadata.adaptive_chunking_enabled,\n            child_overlap_enabled: data.metadata.child_overlap_enabled,\n            deduplication_enabled: data.metadata.deduplication_enabled,\n            compact_context_format: data.metadata.compact_context_format\n          }\n        });\n      }\n    }\n  }\n}\n\n// Zwróć jako osobne itemy (n8n wymaga tego formatu)\nreturn documents.map(doc => ({ json: doc }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1152,
+        672
+      ],
+      "id": "d62fff37-6609-450a-80e5-c5ea79120a04",
+      "name": "4B.3 Code - Flatten Hierarchy"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/embeddings",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "text-embedding-3-small"
+            },
+            {
+              "name": "input",
+              "value": "={{ $json.text }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1152,
+        896
+      ],
+      "id": "f6abec03-e85c-424d-b358-6bf85e6218d5",
+      "name": "4B.5 OpenAI - Generate Embeddings",
+      "retryOnFail": true,
+      "credentials": {
+        "openAiApi": {
+          "id": "tvnYhmheOb5UhuB3",
+          "name": "OpenAI AA"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pobierz WSZYSTKIE embeddingi z OpenAI (17 elementów)\nconst embeddingsData = $input.all();\n\n// Pobierz WSZYSTKIE itemy z węzła 4B.3 (17 elementów)\nconst flattenedItems = $('4B.3 Code - Flatten Hierarchy').all();\n\n// Weryfikacja - czy ilość się zgadza\nif (embeddingsData.length !== flattenedItems.length) {\n  console.log(`⚠️ OSTRZEŻENIE: Niezgodna ilość!`);\n  console.log(`Embeddings: ${embeddingsData.length}, Items: ${flattenedItems.length}`);\n}\n\n// Przetwórz WSZYSTKIE elementy parami\nconst results = [];\nfor (let i = 0; i < embeddingsData.length; i++) {\n  // Pobierz embedding dla i-tego elementu\n  const embeddingVector = embeddingsData[i].json.data[0].embedding;\n  \n  // Pobierz odpowiadający mu item z 4B.3\n  const loopItem = flattenedItems[i].json;\n  \n  // Usuń pole 'text' i przebuduj strukturę\n  const { point_id, text, metadata, ...rest } = loopItem;\n  \n  results.push({\n    json: {\n      id: point_id,\n      payload: metadata,\n      vectors: embeddingVector\n    }\n  });\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1152,
+        1120
+      ],
+      "id": "c8ae27e9-40a0-473e-a1ad-15c1bddf6826",
+      "name": "B.6 Code - Format dla Qdrant"
+    },
+    {
+      "parameters": {
+        "resource": "point",
+        "operation": "upsertPoints",
+        "collectionName": {
+          "__rl": true,
+          "value": "rag",
+          "mode": "list",
+          "cachedResultName": "rag"
+        },
+        "points": "={{ $json.data.toJsonString() }}",
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-qdrant.qdrant",
+      "typeVersion": 1,
+      "position": [
+        1152,
+        1664
+      ],
+      "id": "29edd739-36cf-41ec-bfef-1dfd94b1cdf2",
+      "name": "7.2 Qdrant - Upsert Points",
+      "retryOnFail": true,
+      "credentials": {
+        "qdrantRestApi": {
+          "id": "yz4XQI5IGmjCWeNg",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -1920,
+        1520
+      ],
+      "id": "4a3968a4-0d2d-4da7-868d-520b92d5cf27",
+      "name": "5C.1 Extract - Czytaj CSV"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -1664,
+        1520
+      ],
+      "id": "5f0d5e32-b270-49bb-94c4-6e172a36f782",
+      "name": "5C.2 Aggregate - Złącz wiersze CSV"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "claude-haiku-4-5-20251001",
+          "mode": "list",
+          "cachedResultName": "claude-haiku-4-5-20251001"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Przeanalizuj załączony plik CSV/XLSX.\n\nPlik ma {{ $json.data.length }} wierszy.\nDO analizy dostajesz tylko: 20 pierwszych\n\n**Nazwa dokumentu (DOC_NAME):** {{ $('1.1 Trigger - Nowy plik (Google Drive)').item.json.name.split(\".\")[0] }}\n\n**Zwróć TYLKO obiekt JSON** (bez dodatkowego tekstu przed/po).\n\n---\n\n**WYMAGANIA DDL:**\n1. Nazwa tabeli: `DOC_NAME`\n2. Pierwsza kolumna ZAWSZE: `_row_id SERIAL PRIMARY KEY`\n3. Kolumny danych: `sql_type NOT NULL` (NIE PRIMARY KEY, NIE UNIQUE)\n\n**Przykład poprawnego DDL (dla DOC_NAME=\"dane_firmowe_skool\", sheet=\"Sprzedaz\"):**\n```sql\nCREATE TABLE dane_firmowe_skool_sprzedaz (\n  _row_id SERIAL PRIMARY KEY,\n  id_sprzedaz INTEGER NOT NULL,\n  rok INTEGER NOT NULL,\n  przychod NUMERIC(15,2) NOT NULL\n);\n\nFormat output:\n{\n  \"sheet_name\": string,\n  \"description\": string (1-2 zdania po polsku),\n  \"business_domain\": string (sales/finance/inventory/hr/other),\n  \"table_name\": string (snake_case),\n  \"columns\": [\n    {\n      \"name\": string,\n      \"sql_type\": string,\n      \"sample_values\": array (5 wartości),\n      \"description\": string (co oznacza kolumna)\n    }\n  ],\n  \"ddl_statement\": string (CREATE TABLE z _row_id SERIAL PRIMARY KEY)\n}\n\nMapowanie typów pandas → SQL:\n- int64 → INTEGER\n  - WYJĄTEK: jeśli kolumna nazywa się data/date/timestamp/created_at/updated_at\n    i wartości > 1000000000 → BIGINT (Unix timestamp)\n- float64 → NUMERIC (precyzja na podstawie danych)\n- object → TEXT\n- datetime64 → TIMESTAMP\n\nPrzykład:\ndata BIGINT NOT NULL  -- Unix timestamp\n\nUżyj pandas + json.dumps(result, ensure_ascii=False).\nBez tekstu poza JSON.\n\nDane:\n{{ $json.data.slice(0, 20).toJsonString() }}\n\n  "
+            },
+            {}
+          ]
+        },
+        "simplify": false,
+        "options": {
+          "codeExecution": true,
+          "maxTokens": 30000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [
+        -1456,
+        1520
+      ],
+      "id": "d559d9a1-08c8-40d2-b980-feb69917f645",
+      "name": "5C.3 AI - Analiza schema (20 rows)",
+      "retryOnFail": true,
+      "credentials": {
+        "anthropicApi": {
+          "id": "b0Cpi9PoDuHiuXK9",
+          "name": "Anthropic Aibiz"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0cf9af44-ce7f-48bb-aaa4-c06b9a946400",
+              "name": "table_name",
+              "value": "={{ $('1.1 Trigger - Nowy plik (Google Drive)').item.json.name.split(\".\")[0].toLowerCase().normalize(\"NFD\").replace(/[\\u0300-\\u036f]/g, \"\").replace(/ł/g, 'l').replace(/ /g, \"_\") }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1104,
+        1520
+      ],
+      "id": "95e50beb-bf67-4c93-94e4-d73685744421",
+      "name": "5C.4 Edit - Generuj table_name"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=JSON do poprawy:\n{{ $('5C.3 AI - Analiza schema (20 rows)').item.json.content.filter(item => item.type === 'text').map(item => item.text) }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=Zwróć podany JSON w czystej formie (usuń ewentualny tekst przed/po obiekcie JSON).\n\n**KRYTYCZNE: Popraw DDL statement jeśli zawiera błędy:**\n\n1. Nazwa tabeli MUSI = {{ $json.table_name }}\n3. Pierwsza kolumna ZAWSZE: `_row_id SERIAL PRIMARY KEY`\n4. Kolumny biznesowe (jak id_sprzedaz): tylko `INTEGER NOT NULL` (NIE PRIMARY KEY, NIE UNIQUE)\n\n**Przykład POPRAWNEGO DDL (skopiuj dokładnie ten format):**\n```sql\nCREATE TABLE raport_kwatal (\n  _row_id SERIAL PRIMARY KEY,\n  id_sprzedaz INTEGER NOT NULL,\n  rok INTEGER NOT NULL,\n  przychod NUMERIC(15,2) NOT NULL\n);\n\n\nFormat: { \"type\": \"object\", \"properties\": { \"sheet_name\": {\"type\": \"string\"}, \"description\": {\"type\": \"string\"}, \"business_domain\": {\"type\": \"string\", \"enum\": [\"sales\",\"finance\",\"inventory\",\"hr\",\"other\"]}, \"table_name\": {\"type\": \"string\"}, \"columns\": { \"type\": \"array\", \"items\": { \"type\": \"object\", \"properties\": { \"name\": {\"type\": \"string\"}, \"sql_type\": {\"type\": \"string\"}, \"sample_values\": {\"type\": \"array\"}, \"description\": {\"type\": \"string\"} }, \"required\": [\"name\", \"sql_type\", \"sample_values\", \"description\"] } }, \"ddl_statement\": {\"type\": \"string\"} }, \"required\": [\"sheet_name\", \"description\", \"business_domain\", \"table_name\", \"columns\", \"ddl_statement\"] }"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        -896,
+        1520
+      ],
+      "id": "380cf907-b21d-4813-b041-cdcc81dfb11f",
+      "name": "5C.5 LLM Chain - Popraw DDL statement",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "table_records",
+          "mode": "list",
+          "cachedResultName": "table_records"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "file_id": "={{ $('1.1 Trigger - Nowy plik (Google Drive)').item.json.id }}",
+            "table_name": "={{ $('5C.4 Edit - Generuj table_name').item.json.table_name }}",
+            "created_at": "={{ $now.format('yyyy-MM-dd') }}",
+            "description": "={{ $json.output.description }}",
+            "column_schema": "={{ Object.fromEntries($json.output.columns.map(col => [col.name, col])) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "file_id",
+              "displayName": "file_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "table_name",
+              "displayName": "table_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "column_schema",
+              "displayName": "column_schema",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "object",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "replaceEmptyStrings": true
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -528,
+        1520
+      ],
+      "id": "1c61df7a-ce28-4c1a-994d-0c04c2542682",
+      "name": "5C.6 Postgres - Insert metadata (table_records)",
+      "credentials": {
+        "postgres": {
+          "id": "okOLXwmjB9JRpS1r",
+          "name": "Postgres Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const XLSX = require('xlsx');\n\n// Pobierz plik binarny\nconst data = items[0].binary.data;\n\n// Pobierz dane z węzła \"Iteruj przez pliki\"\nconst fileName = $('1.3 Loop - Iteruj przez pliki').first().json.name;\nconst fileId = $('1.3 Loop - Iteruj przez pliki').first().json.id;\n\n// Odczytaj workbook\nconst workbook = XLSX.read(data.data);\n\n// Utwórz tablicę na wyniki\nconst result = [];\n\n// Dla każdego arkusza stwórz osobny plik binarny\nworkbook.SheetNames.forEach((sheetName) => {\n  // Stwórz nowy workbook z tylko tym arkuszem\n  const newWorkbook = XLSX.utils.book_new();\n  \n  // Skopiuj arkusz do nowego workbooka\n  const sheet = workbook.Sheets[sheetName];\n  XLSX.utils.book_append_sheet(newWorkbook, sheet, sheetName);\n  \n  // Konwertuj do bufora\n  const buffer = XLSX.write(newWorkbook, { \n    type: 'buffer', \n    bookType: 'xlsx' \n  });\n  \n  // Dodaj jako plik binarny\n  result.push({\n    binary: {\n      data: {\n        data: buffer,\n        mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',\n        fileName: `${sheetName}.xlsx`\n      }\n    },\n    json: {\n      sheetName: sheetName,\n      file_name: fileName,\n      file_id: fileId\n    }\n  });\n});\n\nreturn result;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1920,
+        2112
+      ],
+      "id": "fbd77dd4-528c-44ab-b2d2-8ce6f3996f64",
+      "name": "6D.1 Code - Rozdziel arkusze XLSX"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -1712,
+        2112
+      ],
+      "id": "1c03fedb-1052-479d-aff7-fb806a116d67",
+      "name": "6D.2 Loop - Iteruj przez arkusze"
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "options": {}
+      },
+      "id": "a2b5d068-51a3-4207-8c8b-a80c65eb1d04",
+      "name": "6D.3 Extract - Czytaj arkusz Excel",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -1456,
+        2128
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -1232,
+        2128
+      ],
+      "id": "588a2774-07dc-4eab-b39c-5ecda68d6241",
+      "name": "6D.4 Aggregate - Złącz wiersze arkusza"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "claude-haiku-4-5-20251001",
+          "mode": "list",
+          "cachedResultName": "claude-haiku-4-5-20251001"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Przeanalizuj załączony plik CSV/XLSX (arkusz: {{ $('6D.2 Loop - Iteruj przez arkusze').item.json.sheetName }}).\n\nPlik ma {{ $json.data.length }} wierszy.\nDO analizy dostajesz tylko: 20 pierwszych\n\n**Nazwa dokumentu (DOC_NAME):** {{ $('6D.2 Loop - Iteruj przez arkusze').item.json.file_name }}\n\n**Zwróć TYLKO obiekt JSON** (bez dodatkowego tekstu przed/po).\n\n---\n\n**WYMAGANIA DDL:**\n1. Nazwa tabeli: `DOC_NAME` + `_` + snake_case(sheet_name)\n2. Pierwsza kolumna ZAWSZE: `_row_id SERIAL PRIMARY KEY`\n3. Kolumny danych: `sql_type NOT NULL` (NIE PRIMARY KEY, NIE UNIQUE)\n\n**Przykład poprawnego DDL (dla DOC_NAME=\"dane_firmowe_skool\", sheet=\"Sprzedaz\"):**\n```sql\nCREATE TABLE dane_firmowe_skool_sprzedaz (\n  _row_id SERIAL PRIMARY KEY,\n  id_sprzedaz INTEGER NOT NULL,\n  rok INTEGER NOT NULL,\n  przychod NUMERIC(15,2) NOT NULL\n);\n\nFormat output:\n{\n  \"sheet_name\": string,\n  \"description\": string (1-2 zdania po polsku),\n  \"business_domain\": string (sales/finance/inventory/hr/other),\n  \"table_name\": string (snake_case),\n  \"columns\": [\n    {\n      \"name\": string,\n      \"sql_type\": string,\n      \"sample_values\": array (5 wartości),\n      \"description\": string (co oznacza kolumna)\n    }\n  ],\n  \"ddl_statement\": string (CREATE TABLE z _row_id SERIAL PRIMARY KEY)\n}\n\nMapowanie typów pandas → SQL:\n- int64 → INTEGER\n  - WYJĄTEK: jeśli kolumna nazywa się data/date/timestamp/created_at/updated_at\n    i wartości > 1000000000 → BIGINT (Unix timestamp)\n- float64 → NUMERIC (precyzja na podstawie danych)\n- object → TEXT\n- datetime64 → TIMESTAMP\n\nPrzykład:\ndata BIGINT NOT NULL  -- Unix timestamp\n\nUżyj pandas + json.dumps(result, ensure_ascii=False).\nBez tekstu poza JSON.\n\nDane:\n{{ $json.data.slice(0, 20).toJsonString() }}\n\n  "
+            },
+            {}
+          ]
+        },
+        "simplify": false,
+        "options": {
+          "codeExecution": true,
+          "maxTokens": 30000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [
+        -1024,
+        2128
+      ],
+      "id": "8ce71b59-4cad-49a4-80e4-0702ecddf064",
+      "name": "6D.5 AI - Analiza schema (20 rows)",
+      "retryOnFail": true,
+      "credentials": {
+        "anthropicApi": {
+          "id": "b0Cpi9PoDuHiuXK9",
+          "name": "Anthropic Aibiz"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0cf9af44-ce7f-48bb-aaa4-c06b9a946400",
+              "name": "table_name",
+              "value": "={{ $('1.1 Trigger - Nowy plik (Google Drive)').item.json.name.split(\".\")[0].toLowerCase().normalize(\"NFD\").replace(/[\\u0300-\\u036f]/g, \"\").replace(/ł/g, 'l').replace(/ /g, \"_\") }}_{{ $('6D.2 Loop - Iteruj przez arkusze').item.json.sheetName.toLowerCase().normalize(\"NFD\").replace(/[\\u0300-\\u036f]/g, \"\").replace(/ł/g, 'l').replace(/ /g, \"_\") }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -672,
+        2128
+      ],
+      "id": "036532d1-ed16-4209-aa2a-f7c68ac4818e",
+      "name": "6D.6 Edit - Generuj table_name (file + sheet)"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=JSON do poprawy:\n{{ $('6D.5 AI - Analiza schema (20 rows)').item.json.content.filter(item => item.type === 'text').map(item => item.text) }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=Zwróć podany JSON w czystej formie (usuń ewentualny tekst przed/po obiekcie JSON).\n\n**KRYTYCZNE: Popraw DDL statement jeśli zawiera błędy:**\n\n1. Nazwa tabeli MUSI = {{ $json.table_name }}\n3. Pierwsza kolumna ZAWSZE: `_row_id SERIAL PRIMARY KEY`\n4. Kolumny biznesowe (jak id_sprzedaz): tylko `INTEGER NOT NULL` (NIE PRIMARY KEY, NIE UNIQUE)\n\n**Przykład POPRAWNEGO DDL (skopiuj dokładnie ten format):**\n```sql\nCREATE TABLE raport_kwatal (\n  _row_id SERIAL PRIMARY KEY,\n  id_sprzedaz INTEGER NOT NULL,\n  rok INTEGER NOT NULL,\n  przychod NUMERIC(15,2) NOT NULL\n);\n\n\nFormat: { \"type\": \"object\", \"properties\": { \"sheet_name\": {\"type\": \"string\"}, \"description\": {\"type\": \"string\"}, \"business_domain\": {\"type\": \"string\", \"enum\": [\"sales\",\"finance\",\"inventory\",\"hr\",\"other\"]}, \"table_name\": {\"type\": \"string\"}, \"columns\": { \"type\": \"array\", \"items\": { \"type\": \"object\", \"properties\": { \"name\": {\"type\": \"string\"}, \"sql_type\": {\"type\": \"string\"}, \"sample_values\": {\"type\": \"array\"}, \"description\": {\"type\": \"string\"} }, \"required\": [\"name\", \"sql_type\", \"sample_values\", \"description\"] } }, \"ddl_statement\": {\"type\": \"string\"} }, \"required\": [\"sheet_name\", \"description\", \"business_domain\", \"table_name\", \"columns\", \"ddl_statement\"] }"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        -416,
+        2128
+      ],
+      "id": "9f90c42d-3286-4c32-8c0f-7dad110867ff",
+      "name": "6D.7 LLM Chain - Popraw DDL statement",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "table_records",
+          "mode": "list",
+          "cachedResultName": "table_records"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "file_id": "={{ $('6D.2 Loop - Iteruj przez arkusze').item.json.file_id }}_{{ $('6D.2 Loop - Iteruj przez arkusze').item.json.sheetName.toLowerCase() }}",
+            "table_name": "={{ $('6D.6 Edit - Generuj table_name (file + sheet)').item.json.table_name }}",
+            "created_at": "={{ $now.format('yyyy-MM-dd') }}",
+            "description": "={{ $json.output.description }}",
+            "column_schema": "={{ Object.fromEntries($json.output.columns.map(col => [col.name, col])) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "file_id",
+              "displayName": "file_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "table_name",
+              "displayName": "table_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "column_schema",
+              "displayName": "column_schema",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "object",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -48,
+        2128
+      ],
+      "id": "b8959917-41a8-495f-a2c8-577368c2e38d",
+      "name": "6D.8 Postgres - Insert metadata (table_records)",
+      "credentials": {
+        "postgres": {
+          "id": "okOLXwmjB9JRpS1r",
+          "name": "Postgres Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "{{ $('6D.7 LLM Chain - Popraw DDL statement').item.json.output.ddl_statement }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        160,
+        2128
+      ],
+      "id": "b1dc12e4-43c8-4a4f-82b7-3dc0d20c80d3",
+      "name": "6D.9 Postgres - Create Table dynamicznie",
+      "credentials": {
+        "postgres": {
+          "id": "okOLXwmjB9JRpS1r",
+          "name": "Postgres Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pobierz zagregowane dane\nconst aggregatedData = $('6D.4 Aggregate - Złącz wiersze arkusza').first().json.data;\n\n// Rozpakuj tablicę na osobne items z _row_id\nreturn aggregatedData.map((item, index) => ({\n  json: {\n    _row_id: index + 1,\n    ...item\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        384,
+        2128
+      ],
+      "id": "c4322b2a-710a-4d06-b676-eef3ebc69ddc",
+      "name": "6D.10 Code - Dodaj _row_id"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "={{ $('6D.6 Edit - Generuj table_name (file + sheet)').item.json.table_name }}",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {
+            "_row_id": 0,
+            "id_sprzedaz": 0,
+            "rok": 0,
+            "miesiac": 0,
+            "id_produktu": 0,
+            "sztuki": 0,
+            "przychod": 0,
+            "marza": 0
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "_row_id",
+              "displayName": "_row_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "id_sprzedaz",
+              "displayName": "id_sprzedaz",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "rok",
+              "displayName": "rok",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "miesiac",
+              "displayName": "miesiac",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "id_produktu",
+              "displayName": "id_produktu",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sztuki",
+              "displayName": "sztuki",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "przychod",
+              "displayName": "przychod",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "marza",
+              "displayName": "marza",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        624,
+        2128
+      ],
+      "id": "5229640b-6d76-48e5-8fee-460c6e0b7acd",
+      "name": "6D.11 Postgres - Bulk Insert danych",
+      "credentials": {
+        "postgres": {
+          "id": "okOLXwmjB9JRpS1r",
+          "name": "Postgres Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "qdrantRestApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"field_name\": \"{{ $json.field_name }}\",\n  \"field_schema\": {{ $json.field_schema.toJsonString() }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2400,
+        656
+      ],
+      "id": "3608a067-61e6-41f0-a5df-b73e4438be90",
+      "name": "0.4 Qdrant - Create Indexes1",
+      "credentials": {
+        "qdrantRestApi": {
+          "id": "yz4XQI5IGmjCWeNg",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================\n// GENERATE QDRANT PAYLOAD INDEXES\n// ============================================\n// Ten skrypt generuje żądania HTTP do utworzenia indeksów\n// na polach payload w kolekcji Qdrant dla RAG systemu\n// ============================================\n\nconst collectionName = \"rag\";\nconst qdrantUrl = \"https://55c922cf-2225-4cf9-9b1f-f44c3b85e537.europe-west3-0.gcp.cloud.qdrant.io\";\n\n// ============================================\n// LISTA INDEKSÓW - WERSJA STANDARD (5 INDEKSÓW)\n// ============================================\n// Indeksy w Qdrant służą TYLKO do filtrowania podczas query.\n// Wszystkie pola są dostępne w payload (zwracane w wynikach),\n// ale tylko zindeksowane pola można szybko filtrować.\n//\n// Zoptymalizowano z 22 → 5 indeksów (72% redukcja RAM)\n// ============================================\n\nconst indexes = [\n  // === 1. DOCUMENT_ID (keyword) ===\n  // Filtrowanie scope do pojedynczego dokumentu\n  // Użycie: \"znajdź chunki tylko z tego pliku\"\n  // Query: filter: { must: [{ key: \"document_id\", match: { value: \"xyz\" }}]}\n  \"document_id\",\n\n  // === 2. HIERARCHY_LEVEL (keyword) ===\n  // Różne strategie retrieval dla 2-level vs 3-level dokumentów\n  // Użycie: małe dokumenty (<20k) używają innej chunking strategii\n  // Query: filter: { must: [{ key: \"hierarchy_level\", match: { value: \"two-level\" }}]}\n  \"hierarchy_level\",\n\n  // === 3. PARENT_ID (keyword) ===\n  // Reranking: po znalezieniu chunka, pobierz wszystkie siblings z tego parent\n  // Użycie: \"daj mi wszystkie chunki z tego samego parent dla kontekstu\"\n  // Query: filter: { must: [{ key: \"parent_id\", match: { value: \"g1_p1\" }}]}\n  \"parent_id\",\n\n  // === 4. CHUNK_SIZE (integer) ===\n  // Adaptive retrieval: małe chunki (detail) vs duże chunki (context)\n  // Użycie: \"znajdź krótkie, precyzyjne odpowiedzi\" vs \"daj szerokie info\"\n  // Query: filter: { must: [{ key: \"chunk_size\", range: { lte: 800 }}]}\n  // UWAGA: To pole musi być obliczone przed upload (chunk_size = child_char_end - child_char_start)\n  \"chunk_size\",\n\n  // === 5. PARENT_SIZE (integer) ===\n  // Filtrowanie po rozmiarze parent dla strategii wielopoziomowej\n  // Użycie: \"znajdź chunki z średnich parentów (2000-4000 chars)\"\n  // Query: filter: { must: [{ key: \"parent_size\", range: { gte: 2000, lte: 4000 }}]}\n  // UWAGA: To pole musi być obliczone przed upload (parent_size = parent_char_end - parent_char_start)\n  \"parent_size\",\n];\n\n// ============================================\n// POLA USUNIĘTE (dostępne w payload, ale bez indeksu)\n// ============================================\n// Te pola są zwracane w wynikach, ale nie można po nich szybko filtrować:\n//\n// IDENTYFIKATORY (nie filtrujesz po unique ID):\n//   - child_id, grandparent_id\n//\n// METADATA (statystyki, nie filtry):\n//   - document_title, total_grandparents, total_parents, total_children, processing_timestamp\n//\n// POZYCJE ZNAKÓW (używane po retrieval do highlight, nie do filtrowania):\n//   - child_char_start, child_char_end, parent_char_start, parent_char_end,\n//     grandparent_char_start, grandparent_char_end\n//\n// INNE ROZMIARY:\n//   - grandparent_size (używaj document_length zamiast)\n//\n// POZYCJE:\n//   - child_position (niche use case)\n// ============================================\n\n// ============================================\n// AUTOMATYCZNA DETEKCJA TYPU POLA\n// ============================================\n\nfunction detectFieldType(fieldName) {\n  // INTEGER: pola pozycji, rozmiarów, liczników\n  if (\n    fieldName.includes(\"_size\") ||\n    fieldName.includes(\"_position\") ||\n    fieldName.includes(\"total_\") ||\n    fieldName.includes(\"char_start\") ||\n    fieldName.includes(\"char_end\") ||\n    fieldName === \"document_length\"\n  ) {\n    return \"integer\";\n  }\n\n  // BOOLEAN: pola flag (obecnie brak, ale gotowe na przyszłość)\n  if (\n    fieldName.includes(\"_enabled\") ||\n    fieldName.includes(\"_flag\") ||\n    fieldName === \"contextual_retrieval\"  // gdybyś dodał w przyszłości\n  ) {\n    return \"bool\";\n  }\n\n  // KEYWORD: wszystko inne (stringi, ID, tytuły)\n  return \"keyword\";\n}\n\n// ============================================\n// GENEROWANIE ŻĄDAŃ HTTP\n// ============================================\n\nconst indexRequests = indexes.map(fieldName => {\n  const fieldType = detectFieldType(fieldName);\n\n  // ============================================\n  // ZAAWANSOWANA KONFIGURACJA INDEKSÓW\n  // ============================================\n  let fieldSchema;\n\n  if (fieldName === \"document_id\") {\n    // TENANT OPTIMIZATION: document_id jest używany w KAŻDYM query\n    fieldSchema = {\n      type: fieldType,\n      is_tenant: true  // Buduje osobne indeksy per-document → 3x szybsze queries\n    };\n  } else if (fieldName === \"chunk_size\" || fieldName === \"parent_size\") {\n    // RANGE OPTIMIZATION: te pola używane TYLKO do range queries (>=, <=)\n    fieldSchema = {\n      type: fieldType,\n      lookup: false,  // Wyłącz exact match (oszczędność ~30% RAM)\n      range: true     // Włącz range queries\n    };\n  } else {\n    // STANDARD: prosty typ bez optymalizacji\n    fieldSchema = fieldType;\n  }\n\n  return {\n    url: `${qdrantUrl}/collections/${collectionName}/index`,\n    field_name: fieldName,\n    field_schema: fieldSchema\n  };\n});\n\n// ============================================\n// RETURN - gotowe do użycia w HTTP Request node\n// ============================================\n// n8n wymaga formatu: [{ json: { ... } }, { json: { ... } }]\n\nreturn indexRequests.map(request => ({\n  json: request\n}));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2592,
+        656
+      ],
+      "id": "1453caa4-c9c8-4413-94b1-cac755f191c1",
+      "name": "0.3 Code - Generuj listę indeksów"
+    },
+    {
+      "parameters": {
+        "operation": "createCollection",
+        "collectionName": "rag",
+        "vectors": "{\n  \"size\": 1536,\n  \"distance\": \"Cosine\"\n}",
+        "shardNumber": {},
+        "replicationFactor": 1,
+        "writeConsistencyFactor": 1,
+        "hnswConfig": "{\n  \"m\": 16,\n  \"ef_construct\": 200,\n  \"full_scan_threshold\": 20000,\n  \"on_disk\": false\n}",
+        "quantizationConfig": "{\n  \"scalar\": {\n    \"type\": \"int8\",\n    \"quantile\": 0.99,\n    \"always_ram\": true\n  }\n}",
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-qdrant.qdrant",
+      "typeVersion": 1,
+      "position": [
+        -2848,
+        656
+      ],
+      "id": "ef1a4b8a-f654-4bee-be38-8ec576775918",
+      "name": "0.2 Qdrant - Create Collection",
+      "credentials": {
+        "qdrantRestApi": {
+          "id": "yz4XQI5IGmjCWeNg",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "Split PDF",
+        "url": "={{ $('1.1 Trigger - Nowy plik (Google Drive)').item.json.exportLinks?.['application/pdf'] ?? $('1.1 Trigger - Nowy plik (Google Drive)').item.json.webContentLink }}",
+        "pages": "*",
+        "advancedOptionsPageNumber": {}
+      },
+      "type": "n8n-nodes-pdfco.PDFco Api",
+      "typeVersion": 1,
+      "position": [
+        -1904,
+        640
+      ],
+      "id": "301368bb-20c5-44e8-a8ad-afc2abbf2e64",
+      "name": "3A.1 Rozdziel PDF na strony1",
+      "credentials": {
+        "pdfcoApi": {
+          "id": "I9tuQeMJ8M4X0Y3w",
+          "name": "PDF.co account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -1504,
+        640
+      ],
+      "id": "bbfb9170-2af5-430c-b28f-d26cc70d053e",
+      "name": "3A.3 Loop - Iteruj strony PDF1"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "{{ $('5C.5 LLM Chain - Popraw DDL statement').item.json.output.ddl_statement }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -272,
+        1520
+      ],
+      "id": "ae911011-0e9d-41d8-ae88-79dd036334a2",
+      "name": "5C.8 Postgres - Create Table dynamicznie",
+      "credentials": {
+        "postgres": {
+          "id": "okOLXwmjB9JRpS1r",
+          "name": "Postgres Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pobierz zagregowane dane\nconst aggregatedData = $('5C.2 Aggregate - Złącz wiersze CSV').first().json.data;\n\n// Rozpakuj tablicę na osobne items z _row_id\nreturn aggregatedData.map((item, index) => ({\n  json: {\n    _row_id: index + 1,\n    ...item\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -48,
+        1520
+      ],
+      "id": "7da716a3-33e9-4e24-ae64-b61db06138d7",
+      "name": "5C.9 Code - Dodaj _row_id"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "={{ $('5C.4 Edit - Generuj table_name').item.json.table_name }}",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {
+            "_row_id": 0,
+            "id_sprzedaz": 0,
+            "rok": 0,
+            "miesiac": 0,
+            "id_produktu": 0,
+            "sztuki": 0,
+            "przychod": 0,
+            "marza": 0
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "_row_id",
+              "displayName": "_row_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "id_sprzedaz",
+              "displayName": "id_sprzedaz",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "rok",
+              "displayName": "rok",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "miesiac",
+              "displayName": "miesiac",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "id_produktu",
+              "displayName": "id_produktu",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sztuki",
+              "displayName": "sztuki",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "przychod",
+              "displayName": "przychod",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "marza",
+              "displayName": "marza",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        192,
+        1520
+      ],
+      "id": "b8ce1221-99e5-44d5-9a8e-d51bbadfa3ca",
+      "name": "5C.10 Postgres - Bulk Insert danych",
+      "credentials": {
+        "postgres": {
+          "id": "okOLXwmjB9JRpS1r",
+          "name": "Postgres Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 336,
+        "width": 1200,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -3376,
+        544
+      ],
+      "typeVersion": 1,
+      "id": "da7a325d-f593-40ac-959a-8056ed41b02a",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-docx-converter.docxToText",
+      "typeVersion": 1,
+      "position": [
+        -1936,
+        1104
+      ],
+      "id": "db644fbe-3c31-458d-bc2c-d5a81edcb441",
+      "name": "DOCX to Text"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse the response from Google Drive API\nconst response = $input.first().json;\nconst trashedFiles = response.files || [];\n\nif (trashedFiles.length === 0) {\n  return [{ message: 'No trashed files found', count: 0 }];\n}\n\n// Return each file as a separate item for processing\nreturn trashedFiles.map(file => ({\n  file_id: file.id,\n  file_name: file.name,\n  file_type: file.mimeType,\n  file_url: file.webViewLink,\n  trashed_time: file.trashedTime\n}));"
+      },
+      "id": "a4c78882-b245-48a5-835b-bec1b8b89622",
+      "name": "Parse Trashed Files",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2848,
+        2800
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "DELETE FROM documents WHERE file_id = $1",
+        "options": {
+          "queryReplacement": "={{ $('Parse Trashed Files').item.json.file_id }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -2064,
+        2720
+      ],
+      "id": "3ff53058-0498-4246-91ce-aea3ff910e89",
+      "name": "Delete Old Data Rows",
+      "credentials": {
+        "postgres": {
+          "id": "okOLXwmjB9JRpS1r",
+          "name": "Postgres Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1152,
+        1456
+      ],
+      "id": "ccbc5559-ffbc-4c2c-bb26-e2420770f9a2",
+      "name": "7.1 Aggregate Points"
+    },
+    {
+      "parameters": {
+        "content": "## Uruchom raz, by utworzyć tabele w bazie danych postgres",
+        "height": 556,
+        "width": 1800,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -3376,
+        2672
+      ],
+      "typeVersion": 1,
+      "id": "4215946d-bf6d-4f07-b604-4420a98ea1c4",
+      "name": "Sticky Note10"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "ef187d7d-6cf5-4a2f-8162-f94be9ce11c0",
+      "name": "8.1 Sprawdzaj Co 15 Minut",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -3248,
+        2800
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://www.googleapis.com/drive/v3/files",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "'1Ank2-lZ5NahRpd2tx9pjPlKx8yTFB_5o' in parents and trashed = true"
+            },
+            {
+              "name": "fields",
+              "value": "files(id,name,mimeType,webViewLink,trashed,trashedTime)"
+            },
+            {
+              "name": "pageSize",
+              "value": "1000"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b5c71f53-188a-4726-b6af-f27bb180d7b4",
+      "name": "8.3 Parsuj Usunięte Pliki",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        -3040,
+        2800
+      ],
+      "retryOnFail": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "syFg3u59wF2VfnS7",
+          "name": "Google Drive Account - aibiz.kontakt@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.file_type }}",
+                    "rightValue": "application/pdf",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "a937a58b-ba3b-4705-96e1-919d9c06f549"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "PDF"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "e3c753cc-86e0-4332-bf83-3036032340b3",
+                    "leftValue": "={{ $json.file_type }}",
+                    "rightValue": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "MS Docs"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "fc193b06-363b-4699-a97d-e5a850138b0e",
+                    "leftValue": "={{ $json.file_type }}",
+                    "rightValue": "=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "XLSX"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "6b22f8f6-d4ba-46b2-949e-7b95937c06d4",
+                    "leftValue": "={{ $json.file_type }}",
+                    "rightValue": "text/csv",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "CSV"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "e50e4301-0ae3-4745-9746-0ba72726befc",
+      "name": "8.4 Rozdziel Po Typie Pliku",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        -2640,
+        2752
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT file_id FROM documents WHERE file_id = '{{ $json.file_id }}'",
+        "options": {}
+      },
+      "id": "0886b363-9f8c-467c-a2ff-b293c2f16100",
+      "name": "8.5A Sprawdź Czy Istnieje - Dokumenty",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -2320,
+        2720
+      ],
+      "alwaysOutputData": false,
+      "credentials": {
+        "postgres": {
+          "id": "okOLXwmjB9JRpS1r",
+          "name": "Postgres Supabase"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "resource": "point",
+        "operation": "deletePoints",
+        "collectionName": {
+          "__rl": true,
+          "value": "rag",
+          "mode": "list",
+          "cachedResultName": "rag"
+        },
+        "points": "null",
+        "filter": "={\n  \"must\": [\n    {\n      \"key\": \"document_id\",\n      \"match\": {\n        \"value\": \"{{ $('8.5A Sprawdź Czy Istnieje - Dokumenty').item.json.file_id }}\"\n      }\n    }\n  ]\n}",
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-qdrant.qdrant",
+      "typeVersion": 1,
+      "position": [
+        -1824,
+        2720
+      ],
+      "id": "014ca729-ebe5-46ca-abea-8c7cb2c42ed5",
+      "name": "8.5A.2 Usuń Punkty w Qdrant",
+      "executeOnce": false,
+      "retryOnFail": true,
+      "credentials": {
+        "qdrantRestApi": {
+          "id": "yz4XQI5IGmjCWeNg",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT file_id FROM table_records WHERE file_id LIKE '%{{ $json.file_id }}%'",
+        "options": {}
+      },
+      "id": "ca0c437b-6beb-47b4-8f9a-408006fe5d3d",
+      "name": "8.5B Sprawdź Czy Istnieje - Tabele",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -2320,
+        2912
+      ],
+      "alwaysOutputData": false,
+      "credentials": {
+        "postgres": {
+          "id": "okOLXwmjB9JRpS1r",
+          "name": "Postgres Supabase"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "DELETE FROM table_records WHERE file_id LIKE $1",
+        "options": {
+          "queryReplacement": "={{ $json.file_id }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -2064,
+        2912
+      ],
+      "id": "031e67bb-bbde-4cfd-aa19-fa4837140cac",
+      "name": "8.5B.1 Usuń Metadane Tabeli",
+      "credentials": {
+        "postgres": {
+          "id": "okOLXwmjB9JRpS1r",
+          "name": "Postgres Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "DO $$\nDECLARE\n    table_name_var TEXT;\nBEGIN\n    FOR table_name_var IN \n        SELECT tablename \n        FROM pg_tables \n        WHERE schemaname = 'public' \n        AND tablename LIKE $1 || '%'\n    LOOP\n        EXECUTE 'DROP TABLE IF EXISTS ' || quote_ident(table_name_var);\n    END LOOP;\nEND $$;",
+        "options": {
+          "queryReplacement": "={{ $('8.4 Rozdziel Po Typie Pliku').item.json.file_name.split(\".\")[0].toLowerCase() }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -2064,
+        3088
+      ],
+      "id": "d0e7c451-f098-44d7-87e9-02da9f21cc53",
+      "name": "8.5B.2 Usuń Tabele SQL",
+      "credentials": {
+        "postgres": {
+          "id": "okOLXwmjB9JRpS1r",
+          "name": "Postgres Supabase"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "4B.1 LangChain - Incremental Chunking",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "6D.7 LLM Chain - Popraw DDL statement",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "6D.7 LLM Chain - Popraw DDL statement",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Structured Output Parser1",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "5C.5 LLM Chain - Popraw DDL statement",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "5C.5 LLM Chain - Popraw DDL statement",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "0.1 Utwórz tabele Postgres": {
+      "main": [
+        []
+      ]
+    },
+    "1.1 Trigger - Nowy plik (Google Drive)": {
+      "main": [
+        [
+          {
+            "node": "1.3 Loop - Iteruj przez pliki",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1.3 Loop - Iteruj przez pliki": {
+      "main": [
+        [],
+        [
+          {
+            "node": "2.1 Udostępnij plik (Google Drive)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2.1 Udostępnij plik (Google Drive)": {
+      "main": [
+        [
+          {
+            "node": "2.2 Pobierz Plik (Google Drive)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2.2 Pobierz Plik (Google Drive)": {
+      "main": [
+        [
+          {
+            "node": "3A.1 Rozdziel PDF na strony",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3A.1 Rozdziel PDF na strony": {
+      "main": [
+        [
+          {
+            "node": "3A.1 Rozdziel PDF na strony1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "DOCX to Text",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "6D.1 Code - Rozdziel arkusze XLSX",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "5C.1 Extract - Czytaj CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3A.3 Loop - Iteruj strony PDF": {
+      "main": [
+        [
+          {
+            "node": "3A.3 Loop - Iteruj strony PDF1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3A.4 Pobierz stronę PDF (HTTP)": {
+      "main": [
+        [
+          {
+            "node": "3A.5 Extract - OCR tekstu z PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3A.5 Extract - OCR tekstu z PDF": {
+      "main": [
+        [
+          {
+            "node": "3A.6 AI - Analiza grafik na stronie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3A.6 AI - Analiza grafik na stronie": {
+      "main": [
+        [
+          {
+            "node": "3A.7 Scal tekst + opisy grafik",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3A.7 Scal tekst + opisy grafik": {
+      "main": [
+        [
+          {
+            "node": "3A.8 Uśpij proces - Limity API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3A.9 Konkatenacja - Złącz strony dokumentu": {
+      "main": [
+        [
+          {
+            "node": "4B.1 LangChain - Incremental Chunking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3A.8 Uśpij proces - Limity API": {
+      "main": [
+        [
+          {
+            "node": "3A.3 Loop - Iteruj strony PDF1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4B.1 LangChain - Incremental Chunking": {
+      "main": [
+        [
+          {
+            "node": "4B.2 Postgres - Insert do documents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4B.2 Postgres - Insert do documents": {
+      "main": [
+        [
+          {
+            "node": "4B.3 Code - Flatten Hierarchy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4B.3 Code - Flatten Hierarchy": {
+      "main": [
+        [
+          {
+            "node": "4B.5 OpenAI - Generate Embeddings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4B.5 OpenAI - Generate Embeddings": {
+      "main": [
+        [
+          {
+            "node": "B.6 Code - Format dla Qdrant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "B.6 Code - Format dla Qdrant": {
+      "main": [
+        [
+          {
+            "node": "7.1 Aggregate Points",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "7.2 Qdrant - Upsert Points": {
+      "main": [
+        [
+          {
+            "node": "1.3 Loop - Iteruj przez pliki",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5C.1 Extract - Czytaj CSV": {
+      "main": [
+        [
+          {
+            "node": "5C.2 Aggregate - Złącz wiersze CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5C.2 Aggregate - Złącz wiersze CSV": {
+      "main": [
+        [
+          {
+            "node": "5C.3 AI - Analiza schema (20 rows)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5C.3 AI - Analiza schema (20 rows)": {
+      "main": [
+        [
+          {
+            "node": "5C.4 Edit - Generuj table_name",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5C.4 Edit - Generuj table_name": {
+      "main": [
+        [
+          {
+            "node": "5C.5 LLM Chain - Popraw DDL statement",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5C.5 LLM Chain - Popraw DDL statement": {
+      "main": [
+        [
+          {
+            "node": "5C.6 Postgres - Insert metadata (table_records)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5C.6 Postgres - Insert metadata (table_records)": {
+      "main": [
+        [
+          {
+            "node": "5C.8 Postgres - Create Table dynamicznie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6D.1 Code - Rozdziel arkusze XLSX": {
+      "main": [
+        [
+          {
+            "node": "6D.2 Loop - Iteruj przez arkusze",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6D.2 Loop - Iteruj przez arkusze": {
+      "main": [
+        [
+          {
+            "node": "1.3 Loop - Iteruj przez pliki",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "6D.3 Extract - Czytaj arkusz Excel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6D.3 Extract - Czytaj arkusz Excel": {
+      "main": [
+        [
+          {
+            "node": "6D.4 Aggregate - Złącz wiersze arkusza",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6D.4 Aggregate - Złącz wiersze arkusza": {
+      "main": [
+        [
+          {
+            "node": "6D.5 AI - Analiza schema (20 rows)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6D.5 AI - Analiza schema (20 rows)": {
+      "main": [
+        [
+          {
+            "node": "6D.6 Edit - Generuj table_name (file + sheet)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6D.6 Edit - Generuj table_name (file + sheet)": {
+      "main": [
+        [
+          {
+            "node": "6D.7 LLM Chain - Popraw DDL statement",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6D.7 LLM Chain - Popraw DDL statement": {
+      "main": [
+        [
+          {
+            "node": "6D.8 Postgres - Insert metadata (table_records)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6D.8 Postgres - Insert metadata (table_records)": {
+      "main": [
+        [
+          {
+            "node": "6D.9 Postgres - Create Table dynamicznie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6D.9 Postgres - Create Table dynamicznie": {
+      "main": [
+        [
+          {
+            "node": "6D.10 Code - Dodaj _row_id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6D.10 Code - Dodaj _row_id": {
+      "main": [
+        [
+          {
+            "node": "6D.11 Postgres - Bulk Insert danych",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6D.11 Postgres - Bulk Insert danych": {
+      "main": [
+        [
+          {
+            "node": "6D.2 Loop - Iteruj przez arkusze",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "0.4 Qdrant - Create Indexes1": {
+      "main": [
+        []
+      ]
+    },
+    "0.3 Code - Generuj listę indeksów": {
+      "main": [
+        [
+          {
+            "node": "0.4 Qdrant - Create Indexes1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3A.1 Rozdziel PDF na strony1": {
+      "main": [
+        [
+          {
+            "node": "3A.3 Loop - Iteruj strony PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3A.3 Loop - Iteruj strony PDF1": {
+      "main": [
+        [
+          {
+            "node": "3A.9 Konkatenacja - Złącz strony dokumentu",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "3A.4 Pobierz stronę PDF (HTTP)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5C.8 Postgres - Create Table dynamicznie": {
+      "main": [
+        [
+          {
+            "node": "5C.9 Code - Dodaj _row_id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5C.9 Code - Dodaj _row_id": {
+      "main": [
+        [
+          {
+            "node": "5C.10 Postgres - Bulk Insert danych",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5C.10 Postgres - Bulk Insert danych": {
+      "main": [
+        [
+          {
+            "node": "1.3 Loop - Iteruj przez pliki",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DOCX to Text": {
+      "main": [
+        [
+          {
+            "node": "4B.1 LangChain - Incremental Chunking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Trashed Files": {
+      "main": [
+        [
+          {
+            "node": "8.4 Rozdziel Po Typie Pliku",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete Old Data Rows": {
+      "main": [
+        [
+          {
+            "node": "8.5A.2 Usuń Punkty w Qdrant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "7.1 Aggregate Points": {
+      "main": [
+        [
+          {
+            "node": "7.2 Qdrant - Upsert Points",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "8.1 Sprawdzaj Co 15 Minut": {
+      "main": [
+        [
+          {
+            "node": "8.3 Parsuj Usunięte Pliki",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "8.3 Parsuj Usunięte Pliki": {
+      "main": [
+        [
+          {
+            "node": "Parse Trashed Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "8.4 Rozdziel Po Typie Pliku": {
+      "main": [
+        [
+          {
+            "node": "8.5A Sprawdź Czy Istnieje - Dokumenty",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "8.5A Sprawdź Czy Istnieje - Dokumenty",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "8.5B Sprawdź Czy Istnieje - Tabele",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "8.5B Sprawdź Czy Istnieje - Tabele",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "8.5A Sprawdź Czy Istnieje - Dokumenty": {
+      "main": [
+        [
+          {
+            "node": "Delete Old Data Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "8.5B Sprawdź Czy Istnieje - Tabele": {
+      "main": [
+        [
+          {
+            "node": "8.5B.1 Usuń Metadane Tabeli",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "8.5B.2 Usuń Tabele SQL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "8c2418f0-b68a-4d39-abbb-66f1297e4714",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "01562574798e66fae3afac8187176ab7578c4e17109c0f86f293761bab8f163b"
+  },
+  "id": "Ju13qbhJ4nDtrG3Z",
+  "tags": []
+}

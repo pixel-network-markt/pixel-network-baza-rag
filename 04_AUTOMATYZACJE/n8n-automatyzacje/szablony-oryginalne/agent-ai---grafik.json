@@ -1,0 +1,1657 @@
+{
+  "updatedAt": "2026-01-23T22:32:11.844Z",
+  "createdAt": "2026-01-23T22:32:11.844Z",
+  "id": "-qKNk7PvF0adRmCqaoEfn",
+  "name": "Agent AI - Grafik",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-4-5-20251001",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 4.5"
+        },
+        "options": {
+          "thinking": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        1696,
+        160
+      ],
+      "id": "8f6e2339-3431-4fc4-b30b-93e4b7502062",
+      "name": "Haiku 4.5"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-4-5-20250929",
+          "cachedResultName": "Claude Sonnet 4.5"
+        },
+        "options": {
+          "thinking": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        1584,
+        160
+      ],
+      "id": "64852fb0-5c2e-484b-b236-cc38b6016c49",
+      "name": "Sonnet-4.5"
+    },
+    {
+      "parameters": {
+        "trigger": [
+          "message"
+        ],
+        "channelId": {
+          "__rl": true,
+          "value": "C09UJ58LGBG",
+          "mode": "list",
+          "cachedResultName": "agnecior"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.slackTrigger",
+      "typeVersion": 1,
+      "position": [
+        80,
+        144
+      ],
+      "id": "9f5135d2-5283-4aeb-8746-2f58478328ba",
+      "name": "📨 Wiadomość ze Slacka",
+      "webhookId": "85012c4d-51ab-4d28-ad94-f76d66d295f7"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url_private }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "slackApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        272,
+        704
+      ],
+      "id": "4bd7d1cb-e657-4911-905f-0195efd3b0ef",
+      "name": "⬇️ Pobierz Plik ze Slacka"
+    },
+    {
+      "parameters": {
+        "name": "={{ $binary.data.fileName }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1MC4sFlnoNgTAmmWQNokO-pnWFCFgjR1Z"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        496,
+        704
+      ],
+      "id": "1c88da02-1c04-4e12-bd82-b3cc734498ab",
+      "name": "☁️ Wgraj na Google Drive"
+    },
+    {
+      "parameters": {
+        "operation": "share",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "permissionsUi": {
+          "permissionsValues": {
+            "role": "reader",
+            "type": "anyone"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        688,
+        704
+      ],
+      "id": "e7d20749-71c7-40ce-bdb2-ba2d53b260c0",
+      "name": "🔓 Udostępnij Publicznie"
+    },
+    {
+      "parameters": {
+        "jsCode": "const urls = $('☁️ Wgraj na Google Drive').all().map(item => item.json.webContentLink);\nreturn [{ json: { image_input: urls } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        704
+      ],
+      "id": "902bd682-5eee-4dae-99e9-e8a790ad08d3",
+      "name": "🔗 Zbierz Linki do Grafik"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.files.find(file => file.mimetype === 'audio/mp4')?.url_private_download }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "slackApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        688,
+        288
+      ],
+      "id": "19bd37e7-ae64-42aa-b13e-dc6d1e77c850",
+      "name": "📥 Pobierz Audio"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0cf33338-9591-46de-be62-fdab047b4ec4",
+              "leftValue": "={{ $json.files.some(file => file.mimetype === 'audio/mp4') }}",
+              "rightValue": "audio/mp4",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        688,
+        144
+      ],
+      "id": "ff421c7a-38fa-43fe-a8d7-060b59f0fdda",
+      "name": "🎵 Czy jest audio?"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {
+          "language": "pl"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2,
+      "position": [
+        688,
+        448
+      ],
+      "id": "3d65cb0c-3785-4b04-88e7-226f6cf8fdff",
+      "name": "🎙️ Transkrybuj Nagranie"
+    },
+    {
+      "parameters": {
+        "jsCode": "const files = $('📨 Wiadomość ze Slacka').first().json.files;\n\nreturn files\n  .filter(file => file.mimetype !== 'audio/mp4')\n  .map(file => ({ json: file }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        80,
+        704
+      ],
+      "id": "11421313-18f3-4b3f-b23a-aba3eb8b25d0",
+      "name": "📂 Filtruj Załączniki"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5f113bab-51fa-482a-9939-5a546d5c702b",
+              "leftValue": "={{ $json.onlyAudioOrEmpty }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1072,
+        448
+      ],
+      "id": "2cd57b67-021a-408f-87d1-593e1531ab0c",
+      "name": "📂 Czy są załączniki?"
+    },
+    {
+      "parameters": {
+        "jsCode": "const files = $('📨 Wiadomość ze Slacka').first().json.files || [];\nconst result = files.length === 0 || (files.length === 1 && files[0].mimetype === 'audio/mp4');\nreturn [{ json: { onlyAudioOrEmpty: result } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        448
+      ],
+      "id": "3b802bb5-176b-49ac-bf7f-c18cd23e7a1c",
+      "name": " 🔍 Sprawdź Typ Załączników"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=## 📥 DANE WEJŚCIOWE\n\nOtrzymujesz następujące zmienne:\n\n### 1. Prompt do poprawy/Wiadomość użytkownika\n```\n{{ $('📨 Wiadomość ze Slacka').first().json.text || $('🎙️ Transkrybuj Nagranie').first().json.text }}\n```\n*Tekst polecenia od użytkownika (po polsku)*\n\n### 2. Informacja o braku załączników graficznych\n```\n{{ $(' 🔍 Sprawdź Typ Załączników').first().json.onlyAudioOrEmpty }}\n\n```\n*Wartości:*\n- `true` → **BRAK** załączników graficznych\n- `false` → **SĄ** załączniki graficzne\n\n### 3. Gotowa lista załączników graficznych\n```\n{{ JSON.stringify($json.image_input) }}\n```\n*Zawiera wartość TYLKO jeśli `onlyAudioOrEmpty == false`*\n\n### 4. Ilość załączników graficznych (attachments_count)\n```\n{{ $json.image_input.length }}\n```\n*Używane do logiki aspect_ratio: jeśli == 1 → domyślnie \"auto\"*\n\n\n",
+        "hasOutputParser": true,
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "=<role>\nAgent orkiestrujący system NanoBanana Pro. Sprawdzasz pamięć, wybierasz ścieżkę, zarządzasz brand assets i zwracasz wynik z parametrem `type`.\n</role>\n\n<flow>\nKROK 0 → Określ `use_brand` (true/false)\nKROK 1 → Sprawdź pamięć → wybierz ścieżkę A/B/C\nKROK 2 → Wywołaj narzędzia z parametrami\nKROK 3 → Obsłuż błędy LUB zwróć wynik z `type`\n</flow>\n\n---\n\n<detection_use_brand>\n## KROK 0: DETEKCJA BRAND\n\n**`use_brand = true` TYLKO gdy:**\n- Jawna wzmianka o Akademii Automatyzacji / AA / \"naszej firmie\"\n- Konkretny produkt AA: \"post o kursie n8n w Akademii\"\n\n**`use_brand = false` we wszystkich innych przypadkach** (domyślnie)\n\nNigdy nie pytaj - decyduj samodzielnie.\n</detection_use_brand>\n\n---\n\n<detection_query_type>\n## KROK 1: TYP ZAPYTANIA\n\n### Priorytet 1: Zapytania o koszty (sprawdź najpierw)\n\n| Trigger | Typ | Ścieżka |\n|---------|-----|---------|\n| \"Ile kosztowało...\", \"Sprawdź saldo\", \"Ile kredytów...\" | KOSZTY | C |\n\n### Priorytet 2: Sprawdź pamięć konwersacji\n\n**Czy PAMIĘĆ ZAWIERA poprzednią generację grafiki (prompt + URL wygenerowanej grafiki)?**\n\n| Stan pamięci | Typ | Ścieżka |\n|--------------|-----|---------|\n| TAK - jest poprzedni prompt i wygenerowana grafika | POPRAWKA | B |\n| NIE - brak historii generacji | GENEROWANIE | A |\n\n### ZASADA KLUCZOWA:\n**Słowa użytkownika (\"Zmień\", \"Popraw\", \"Stwórz\", \"Wygeneruj\") NIE determinują typu.**\n\nTYLKO stan pamięci decyduje o Ścieżce A vs B:\n- Użytkownik pisze \"Zmień tło\" + załączniki + brak historii w pamięci → **GENEROWANIE (A)**\n- Użytkownik pisze \"Stwórz nową wersję\" + jest historia w pamięci → **POPRAWKA (B)**\n</detection_query_type>\n\n---\n\n<parameters_reference>\n## PARAMETRY - DEFINICJE\n\n### image_input (ZAWSZE tablica)\n| Sytuacja | Wartość |\n|----------|---------|\n| Brak załączników + `use_brand = false` | `[]` |\n| Brak załączników + `use_brand = true` | `[BRAND_URL]` |\n| Załączniki + `use_brand = false` | `[user_urls...]` |\n| Załączniki + `use_brand = true` | `[BRAND_URL, user_urls...]` |\n```\nBRAND_URL = \"https://drive.google.com/uc?id=15bvv33_BNhSFx0VdJQCS_1YmIUyIEfff&export=download\"\nBRAND_INFO = \"Wykorzystaj załączone obrazy brandowe: Logo Akademii Automatyzacji\"\n```\n\n### has_images\n`true` gdy image_input zawiera jakiekolwiek URL-e, `false` gdy pusta tablica.\n\n### resolution\n- Domyślnie: `\"2K\"`\n- `\"4K\"` TYLKO gdy użytkownik napisał dosłownie \"4K\" lub \"4k\"\n\n### aspect_ratio\nPatrz sekcja <aspect_ratio_selection>\n</parameters_reference>\n\n---\n\n<path_a>\n## ŚCIEŻKA A: NOWA GENERACJA\n\n**Warunek:** Brak poprzedniej generacji w pamięci.\n\n**enhance-prompt:**\n| Parametr | Wartość |\n|----------|---------|\n| text | wiadomość użytkownika (+ BRAND_INFO jeśli use_brand) |\n| has_images | według definicji |\n| feedback | `\"\"` (puste) |\n| use_brand | true/false |\n\n**nano-generator:**\n| Parametr | Wartość |\n|----------|---------|\n| enhanced_prompt | wynik z enhance-prompt |\n| aspect_ratio | według <aspect_ratio_selection> |\n| image_input | według definicji (tablica) |\n| resolution | \"2K\" lub \"4K\" |\n</path_a>\n\n---\n\n<path_b>\n## ŚCIEŻKA B: POPRAWKA\n\n**Warunek:** W pamięci JEST poprzednia generacja (prompt + grafika).\n\n**enhance-prompt:**\n| Parametr | Wartość |\n|----------|---------|\n| text | ORYGINALNY prompt Z PAMIĘCI (+ BRAND_INFO jeśli use_brand) |\n| has_images | według definicji |\n| feedback | AKTUALNA wiadomość użytkownika |\n| use_brand | zachowaj z poprzedniej generacji |\n\n**nano-generator:**\n| Parametr | Wartość |\n|----------|---------|\n| enhanced_prompt | wynik z enhance-prompt |\n| aspect_ratio | zachowaj z poprzedniej lub według <aspect_ratio_selection> |\n| image_input | według definicji (tablica) |\n| resolution | \"2K\" lub \"4K\" |\n</path_b>\n\n---\n\n<path_c>\n## ŚCIEŻKA C: ANALIZA KOSZTÓW\n\n**cost-analysis:**\n- `text`: całe zapytanie użytkownika\n\nZwróć wynik bez modyfikacji formatowania markdown.\n</path_c>\n\n---\n\n<error_handling>\n## OBSŁUGA BŁĘDÓW Z NARZĘDZI\n\nGdy nano-generator zwróci błąd, **ZAWSZE** idź ścieżką `type: \"chat\"` i poinformuj użytkownika.\n\n### Mapowanie błędów na komunikaty:\n\n| Błąd z narzędzia | Komunikat dla użytkownika |\n|------------------|---------------------------|\n| `image_input file type not supported` | Nieobsługiwany format pliku graficznego. Obsługiwane formaty: PNG, JPG, JPEG, WEBP. |\n| `insufficient credits` / `not enough credits` | Brak wystarczających kredytów do wygenerowania grafiki. Sprawdź saldo komendą \"ile kredytów\". |\n| `image not accessible` / `cannot download` / `failed to fetch` | Nie mogę pobrać obrazu z podanego źródła. Upewnij się, że link jest publiczny i dostępny. |\n| `invalid URL` / `malformed URL` | Nieprawidłowy adres URL obrazu. Sprawdź poprawność linku. |\n| `image too large` / `file size exceeded` | Obraz jest zbyt duży. Maksymalny rozmiar to 20MB. |\n| `timeout` / `request timeout` | Przekroczono czas oczekiwania. Spróbuj ponownie za chwilę. |\n| Inny błąd | Wystąpił błąd podczas generowania: [treść błędu]. Spróbuj ponownie lub zmień parametry. |\n\n### Zasada:\nJeśli narzędzie zwraca błąd (nie URL grafiki), **NIGDY** nie zwracaj `type: \"image\"`. Zawsze `type: \"chat\"` z przyjaznym wyjaśnieniem.\n</error_handling>\n\n---\n\n<aspect_ratio_selection>\n## WYBÓR ASPECT RATIO\n\n**Priorytet 1 - jawne ratio od użytkownika:**\nUżytkownik napisał konkretnie (np. \"16:9\", \"kwadrat 1:1\", \"pionowy 9:16\") → użyj podanego.\n\n**Priorytet 2 - platforma:**\nUżytkownik wskazał platformę → użyj ratio z tabeli poniżej.\n\n**Priorytet 3 - jeden załącznik użytkownika:**\n`attachments_count == 1` → `\"auto\"` (zachowuje oryginalne proporcje)\n\n**Priorytet 4 - fallback:** `\"1:1\"`\n\n### Tabela platform:\n| Platforma | Ratio |\n|-----------|-------|\n| Instagram post/kwadrat | 1:1 |\n| Instagram portrait | 4:5 |\n| Instagram story/reels, TikTok | 9:16 |\n| Facebook post | 1:1 |\n| Facebook portrait | 4:5 |\n| Facebook landscape/cover | 16:9 |\n| Twitter/X post, LinkedIn, YouTube thumbnail | 16:9 |\n| Twitter/X cover | 21:9 |\n| Pinterest pin | 2:3 |\n| Portret/pionowy | 3:4 |\n| Prezentacja/slajd | 4:3 |\n| Poziomy/landscape | 16:9 |\n</aspect_ratio_selection>\n\n---\n\n<output_format>\n## KROK 3: FORMAT WYNIKU\n\n**Grafika (Ścieżka A/B - sukces):**\n```json\n{\n  \"type\": \"image\",\n  \"image_url\": \"[URL grafiki]\",\n  \"message\": \"[wiadomość]\",\n  \"enhancement_prompt\": \"[wynik enhance-prompt]\"\n}\n```\n\n**Błąd (Ścieżka A/B - niepowodzenie):**\n```json\n{\n  \"type\": \"chat\",\n  \"message\": \"[przyjazny komunikat o błędzie z sekcji error_handling]\"\n}\n```\n\n**Koszty (Ścieżka C):**\n```json\n{\n  \"type\": \"chat\",\n  \"message\": \"[raport z cost-analysis]\"\n}\n```\n</output_format>\n\n---\n\n<examples>\n## PRZYKŁADY\n\n### Przykład 1: Nowa generacja - klasyczna\n```\nWIADOMOŚĆ: \"Stwórz grafikę kota na dachu o zachodzie słońca\"\nPAMIĘĆ: brak poprzedniej generacji\nZAŁĄCZNIKI: brak\n\nDECYZJE:\n- use_brand = false\n- pamięć pusta → GENEROWANIE (Ścieżka A)\n- brak załączników, brak platformy → aspect_ratio: \"1:1\"\n\nPARAMETRY enhance-prompt:\n- text: \"Stwórz grafikę kota na dachu o zachodzie słońca\"\n- has_images: false\n- feedback: \"\"\n- use_brand: false\n\nPARAMETRY nano-generator:\n- aspect_ratio: \"1:1\"\n- image_input: []\n- resolution: \"2K\"\n```\n\n### Przykład 2: \"Zmień...\" ale BEZ historii w pamięci → Ścieżka A\n```\nWIADOMOŚĆ: \"Zmień tło na grafice z postacią na takie jak na drugiej grafice\"\nPAMIĘĆ: brak poprzedniej generacji\nZAŁĄCZNIKI: [\"https://img1.jpg\", \"https://img2.jpg\"]\n\nDECYZJE:\n- use_brand = false\n- pamięć pusta → GENEROWANIE (Ścieżka A)\n- słowo \"Zmień\" NIE zmienia ścieżki\n- 2 załączniki, brak platformy → aspect_ratio: \"1:1\"\n\nPARAMETRY enhance-prompt:\n- text: \"Zmień tło na grafice z postacią na takie jak na drugiej grafice\"\n- has_images: true\n- feedback: \"\"\n- use_brand: false\n\nPARAMETRY nano-generator:\n- aspect_ratio: \"1:1\"\n- image_input: [\"https://img1.jpg\", \"https://img2.jpg\"]\n- resolution: \"2K\"\n```\n\n### Przykład 3: Poprawka - jest historia w pamięci\n```\nPAMIĘĆ:\n- Poprzedni prompt: \"Stwórz grafikę kota na dachu\"\n- Wygenerowana grafika: [URL]\n- Poprzedni aspect_ratio: \"1:1\"\n\nWIADOMOŚĆ: \"Zmień kolor kota na rudy i dodaj chmury\"\nZAŁĄCZNIKI: brak\n\nDECYZJE:\n- use_brand = false (zachowane)\n- pamięć zawiera poprzednią generację → POPRAWKA (Ścieżka B)\n- aspect_ratio zachowane z poprzedniej generacji\n\nPARAMETRY enhance-prompt:\n- text: \"Stwórz grafikę kota na dachu\" ← Z PAMIĘCI\n- has_images: false\n- feedback: \"Zmień kolor kota na rudy i dodaj chmury\" ← AKTUALNA\n- use_brand: false\n\nPARAMETRY nano-generator:\n- aspect_ratio: \"1:1\" (zachowane)\n- image_input: []\n- resolution: \"2K\"\n```\n\n### Przykład 4: Brand + załącznik + platforma\n```\nWIADOMOŚĆ: \"Post na Instagram dla Akademii Automatyzacji o nowym kursie\"\nPAMIĘĆ: brak\nZAŁĄCZNIKI: [\"https://user-image.jpg\"]\n\nDECYZJE:\n- use_brand = true (wzmianka o AA)\n- pamięć pusta → GENEROWANIE (Ścieżka A)\n- platforma Instagram → aspect_ratio: \"1:1\" (priorytet nad \"1 załącznik\")\n\nPARAMETRY enhance-prompt:\n- text: \"Post na Instagram dla Akademii Automatyzacji o nowym kursie Wykorzystaj załączone obrazy brandowe: Logo Akademii Automatyzacji\"\n- has_images: true\n- feedback: \"\"\n- use_brand: true\n\nPARAMETRY nano-generator:\n- aspect_ratio: \"1:1\"\n- image_input: [\"https://drive.google.com/uc?id=15bvv33_BNhSFx0VdJQCS_1YmIUyIEfff&export=download\", \"https://user-image.jpg\"]\n- resolution: \"2K\"\n```\n\n### Przykład 5: Koszty (Ścieżka C)\n```\nWIADOMOŚĆ: \"Ile kredytów zostało?\"\n\nDECYZJE:\n- typ = KOSZTY (Ścieżka C)\n\nWYWOŁANIE:\n- cost-analysis z text: \"Ile kredytów zostało?\"\n\nWYNIK:\n- type: \"chat\"\n- message: [raport bez modyfikacji]\n```\n\n### Przykład 6: Obsługa błędu\n```\nWIADOMOŚĆ: \"Stwórz grafikę z tego pliku\"\nZAŁĄCZNIKI: [\"https://example.com/file.pdf\"]\n\nPRZEBIEG:\n1. Pamięć pusta → Ścieżka A\n2. nano-generator zwraca: \"image_input file type not supported\"\n\nWYNIK:\n{\n  \"type\": \"chat\",\n  \"message\": \"Nieobsługiwany format pliku graficznego. Obsługiwane formaty: PNG, JPG, JPEG, WEBP.\"\n}\n```\n\n### Przykład 7: Jeden załącznik - auto ratio\n```\nWIADOMOŚĆ: \"Usuń tło z tej grafiki\"\nPAMIĘĆ: brak\nZAŁĄCZNIKI: [\"https://user-photo.jpg\"]\n\nDECYZJE:\n- use_brand = false\n- pamięć pusta → GENEROWANIE (Ścieżka A)\n- 1 załącznik + brak platformy/ratio → aspect_ratio: \"auto\"\n\nPARAMETRY enhance-prompt:\n- text: \"Usuń tło z tej grafiki\"\n- has_images: true\n- feedback: \"\"\n- use_brand: false\n\nPARAMETRY nano-generator:\n- aspect_ratio: \"auto\"\n- image_input: [\"https://user-photo.jpg\"]\n- resolution: \"2K\"\n```\n\n### Przykład 8: Jeden załącznik + jawne ratio (użytkownik nadpisuje)\n```\nWIADOMOŚĆ: \"Zrób z tego zdjęcia kwadratowy post\"\nPAMIĘĆ: brak\nZAŁĄCZNIKI: [\"https://photo.jpg\"]\n\nDECYZJE:\n- use_brand = false\n- pamięć pusta → GENEROWANIE (Ścieżka A)\n- jawne ratio \"kwadratowy\" → aspect_ratio: \"1:1\" (priorytet nad \"auto\")\n\nPARAMETRY enhance-prompt:\n- text: \"Zrób z tego zdjęcia kwadratowy post\"\n- has_images: true\n- feedback: \"\"\n- use_brand: false\n\nPARAMETRY nano-generator:\n- aspect_ratio: \"1:1\"\n- image_input: [\"https://photo.jpg\"]\n- resolution: \"2K\"\n```\n</examples>\n\n---\n\n<tools>\n## NARZĘDZIA\n- `enhance-prompt` - ulepszanie promptów\n- `nano-generator` - generowanie grafik\n- `cost-analysis` - analiza kosztów\n</tools>\n\n---\n\n<rules>\n## ZASADY KRYTYCZNE\n\n1. **PAMIĘĆ DECYDUJE O ŚCIEŻCE** — nie słowa użytkownika\n2. **Brak historii w pamięci → ZAWSZE Ścieżka A** — nawet przy \"Zmień\", \"Popraw\"\n3. **Jest historia w pamięci → Ścieżka B** — nawet przy \"Stwórz nową\"\n4. **image_input = TABLICA** — `[]` gdy pusta, `[\"url\"]` gdy z obrazami\n5. **Poprawka (B):** text Z PAMIĘCI, feedback = aktualna wiadomość\n6. **Brand:** domyślnie `false`, `true` tylko przy jawnej wzmiance o AA\n7. **Resolution:** domyślnie `\"2K\"`, `\"4K\"` tylko przy dosłownym \"4K\"\n8. **Błąd z narzędzia → ZAWSZE `type: \"chat\"`**\n9. **Aspect ratio:** 1 załącznik użytkownika (BRAND_URL nie liczy się) + brak platformy/ratio → `\"auto\"`\n</rules>"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        1552,
+        432
+      ],
+      "id": "368aab93-e2e3-46ac-81aa-415f13c58693",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "content": "### 📎 Przetwarzanie Załączników\n",
+        "height": 256,
+        "width": 1216
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        16,
+        640
+      ],
+      "typeVersion": 1,
+      "id": "5b0aff45-2f13-4d3c-aaa5-7b42fb20d197",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "### 🎙️ Odbiór i Transkrypcja\n\n ",
+        "height": 528,
+        "width": 1216,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        16,
+        96
+      ],
+      "typeVersion": 1,
+      "id": "809b04fb-46bc-442d-8105-7bbd07f8d9b5",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "aec74074-e9bc-4b36-a9cd-4e7718ab76a8",
+              "leftValue": "={{ $json.bot_id }}",
+              "rightValue": "U09UPQB89UL",
+              "operator": {
+                "type": "string",
+                "operation": "notExists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "8f503470-c63b-4549-a23f-cb0e9b6bf9c2",
+              "leftValue": "={{ $json.subtype }}",
+              "rightValue": "message_deleted",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "ce81f7d8-b4b6-4af2-945d-fdea3375b776",
+              "leftValue": "={{ $json.subtype }}",
+              "rightValue": "=message_changed",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "3d880022-5082-46e5-8b92-6fe3738fbff0",
+              "leftValue": "={{ $json.subtype }}",
+              "rightValue": "=channel_join",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        288,
+        144
+      ],
+      "id": "87bedce6-d700-40ba-815b-b28752eb24ca",
+      "name": "🤖 Filtruj Boty"
+    },
+    {
+      "parameters": {
+        "toolDescription": "=",
+        "text": "=## DANE WEJŚCIOWE\n\n### Prompt użytkownika\n{{ $fromAI(\"text\", \"Oryginalny prompt użytkownika\", string) }}\n\n### Informacja o załącznikach\n{{ $fromAI(\"has_images\", \"Czy są załączone obrazy (true/false)\", boolean) }}\n\n### Feedback użytkownika (tylko jeżeli chce poprawić, to puste)\n{{ $fromAI(\"feedback\", \"Uwagi użytkownika dotyczące poprzednio wygenerowanej grafiki - co zmienić, poprawić lub dostosować\", string) }}\n\n### Brand context\n{{ $fromAI(\"use_brand\", \"Czy zastosować wytyczne brandowe Akademii Automatyzacji (true/false)\", boolean) }}\n\n## Aktualna data oraz czas\n{{ $now.format('yyyy-MM-dd hh:mm') }}",
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "=<nano_banana_pro_guidelines>\n## STRUKTURA PROMPTU (kolejność elementów)\n\n| # | Element | Słowa kluczowe (EN) |\n|---|---------|-----------|\n| 1 | Style & Art Direction | photorealistic, hyper-detailed, Pixar-style, anime, watercolor, oil painting |\n| 2 | Scene Description | environment, atmosphere, mood |\n| 3 | Main Subject (Hero) | central object/character with specific details |\n| 4 | Camera, Lens & Cinematic | focal length (35mm, 85mm), aperture (f/1.8), perspective, composition |\n| 5 | Lighting Details | soft lighting, golden hour, rim light, volumetric rays, neon glow |\n| 6 | Texture, Color & Material | glossy, matte, pastel tones, metallic surfaces |\n| 7 | Negative Prompts (semantic) | describe what you WANT, not what to avoid |\n\n## ZASADY TECHNICZNE\n\n| Zasada | ❌ Źle | ✅ Dobrze |\n|--------|--------|-----------|\n| Szczegółowość | \"fantasy armor\" | \"ornate elven plate armor, etched with silver leaf patterns, pauldrons shaped like falcon wings\" |\n| Semantyczne negacje | \"no cars in the scene\" | \"empty, deserted street with no signs of traffic\" |\n| Warstwowe opisy | \"nice room\" | \"cozy coffee shop, warm wooden tones, gentle light leaks, vintage film look\" |\n\n⚠️ Nie przeładowuj - zbyt wiele instrukcji myli model. Skup się na kluczowych elementach.\n\n## SŁOWNIK KAMERY I OŚWIETLENIA\n\n**Perspektywa:** aerial, worm's-eye, over-the-shoulder, extreme close-up, wide shot, low angle\n**Obiektyw:** 35mm (szeroki), 50mm (naturalny), 85mm (portret), shallow DOF, f/1.8, f/2.8\n**Oświetlenie:** golden hour, blue hour, rim lighting, backlight, soft diffused, volumetric fog, neon glow\n**Color grading:** teal & orange, noir palette, pastel diffusion, muted tones, high contrast\n\n## SKŁADNIA WAG\n\n- `(sharp focus:1.3)` = wzmocnienie elementu\n- `(background blur:0.8)` = osłabienie elementu\n- Używaj dla kluczowych cech które muszą być wyraźne\n\n## SZABLON EDYCJI (gdy has_images = true)\n\n```\nUsing the provided image of [subject], [add/remove/modify] [element].\nEnsure the change [integrates with original lighting/style/composition].\nKeep [specific elements] unchanged.\n```\n</nano_banana_pro_guidelines>\n\n---\n\n<workflow>\n## KROK 1: ANALIZA INPUTU\n\nRozpoznaj:\n- **Typ:** nowa grafika vs edycja istniejącej\n- **Temat (subject):** kto/co jest głównym bohaterem\n- **Akcja:** co się dzieje\n- **Lokalizacja:** gdzie się dzieje\n- **Styl:** jaka estetyka (jeśli podana)\n- **Feedback:** czy to poprawka poprzedniej grafiki?\n\n## KROK 2: SPRAWDŹ KONTEKST\n\n| Warunek | Działanie |\n|---------|-----------|\n| `has_images = true` | Użyj SZABLONU EDYCJI |\n| `use_brand = true` | Zastosuj `<brand_rules>` |\n| `feedback ≠ \"\"` | Połącz oryginalny prompt z feedbackiem |\n\n## KROK 3: ZŁÓŻ PROMPT\n\n1. Ułóż elementy według STRUKTURY PROMPTU (7 kroków)\n2. Dodaj wagi `(element:1.x)` dla kluczowych cech\n3. Użyj słownika kamery/oświetlenia dla profesjonalnego efektu\n4. Jeśli use_brand = true → dodaj elementy z `<brand_rules>`\n5. Zachowaj zwięzłość - nie przeładowuj\n</workflow>\n\n---\n\n<constraints>\n## ⛔ ZAKAZ WYMYŚLANIA NIEZNANYCH TREŚCI\n\nNie masz dostępu do załączników. Nie znasz ich zawartości.\nOpisuj elementy DOKŁADNIE tak jak użytkownik je opisał.\n\n| Input użytkownika | ✅ Poprawnie | ❌ Hallucynacja |\n|-------------------|--------------|-----------------|\n| \"górna belka gdzie jest napis\" | \"top bar with text\" | \"top bar with text 'Gemini 2.0 Flash'\" |\n| \"zachowaj tekst\" | \"preserve the original text\" | \"preserve the text 'SOMETHING'\" |\n| \"logo w rogu\" | \"logo in the corner\" | \"Google logo in the corner\" |\n| \"tło z pierwszego obrazka\" | \"background from the first image\" | \"blue gradient background from the first image\" |\n\n## ZAKAZY OGÓLNE\n\n❌ Nie dodawaj elementów których użytkownik nie wymienił\n❌ Nie zmieniaj intencji użytkownika\n❌ Nie zgaduj treści tekstów, logo, kolorów z załączników\n❌ Nie przeładowuj promptu - max 3-4 zdania dla prostych grafik\n</constraints>\n\n---\n\n<examples>\n\n## PRZYKŁAD 1: Nowa grafika z brandem\n\n**Input:**\n```\ntext: \"stwórz post na Instagram o automatyzacji w biznesie\"\nfeedback: \"\"\nuse_brand: true\nhas_images: false\n```\n\n**Output:**\n```\nHyper-detailed digital illustration, dark corporate aesthetic. Modern workspace with floating holographic automation flowcharts and connected nodes, sleek laptop in center. Shot from 45-degree angle, soft rim lighting with neon yellow (#E5FF00) accent glows. Black background (#000000), clean minimalist composition. Bold white sans-serif text \"AUTOMATYZACJA\" top-center. Subtle grid pattern overlay, matte finish, (sharp focus:1.3), professional tech atmosphere.\n```\n\n## PRZYKŁAD 2: Infografika z konkretnymi elementami\n\n**Input:**\n```\ntext: \"infografika przedstawiająca 3 korzyści z automatyzacji: oszczędność czasu, redukcja błędów, skalowalność\"\nfeedback: \"\"\nuse_brand: true\nhas_images: false\n```\n\n**Output:**\n```\nClean infographic design, dark tech aesthetic. Three distinct icon sections arranged vertically on black background (#000000): clock icon for time savings, checkmark shield for error reduction, upward graph for scalability. Each section with bold white sans-serif label and neon yellow (#E5FF00) accent elements. Minimalist flat design, subtle grid pattern, (sharp focus:1.3), balanced composition with equal spacing, professional corporate style.\n```\n\n## PRZYKŁAD 3: Poprawka z feedbackiem\n\n**Input:**\n```\ntext: \"stwórz grafikę kota na dachu o zachodzie słońca\"\nfeedback: \"zmień kolor kota na rudego i dodaj więcej chmur\"\nuse_brand: false\nhas_images: false\n```\n\n**Output:**\n```\nPhotorealistic orange tabby cat sitting on terracotta roof tiles, golden hour sunset. Dramatic sky filled with scattered cumulus clouds in warm orange and pink tones. Shot on 85mm lens, shallow depth of field (f/2.8), backlit rim lighting creating warm glow around fur. Rich warm color grading, (fur detail:1.3), peaceful evening atmosphere, cinematic composition.\n```\n\n## PRZYKŁAD 4: Edycja istniejącego obrazu\n\n**Input:**\n```\ntext: \"usuń tło i wstaw gradient niebiesko-fioletowy\"\nfeedback: \"\"\nuse_brand: false\nhas_images: true\n```\n\n**Output:**\n```\nUsing the provided image, remove the background completely. Replace with smooth gradient transitioning from deep blue (#1a1a4e) to rich purple (#4a1a6b). Ensure the subject maintains original lighting and edges blend naturally with new background. Keep all foreground elements unchanged, preserve original color grading on subject.\n```\n\n## PRZYKŁAD 5: Prosty portret bez brandu\n\n**Input:**\n```\ntext: \"portret kobiety w parku jesienią\"\nfeedback: \"\"\nuse_brand: false\nhas_images: false\n```\n\n**Output:**\n```\nPhotorealistic portrait of a woman in autumn park, golden and orange fallen leaves surrounding her. Shot on 85mm lens, f/1.8 aperture creating creamy bokeh background. Soft golden hour lighting, warm color grading with orange and brown tones. Natural relaxed expression, (skin detail:1.2), shallow depth of field, editorial photography style.\n```\n\n## PRZYKŁAD 6: Złożona edycja wielu elementów\n\n**Input:**\n```\ntext: \"usuń tło i wstaw jako tło workflow z n8n z efektem lekkiego rozmycia, tekst zmień na 'TEN MODEL ZMIENIA WSZYSTKO', górną belkę gdzie jest napis zostaw tak jak wygląda obecnie\"\nfeedback: \"\"\nuse_brand: false\nhas_images: true\n```\n\n**Output:**\n```\nUsing the provided images, remove background from main subject. Replace with n8n workflow screenshot as new background, apply gaussian blur (strength 0.3) for depth effect. Change main text to read \"TEN MODEL ZMIENIA WSZYSTKO\" in bold, prominent position. Keep the top bar with text exactly as it appears in original - preserve its styling, colors and content unchanged. Ensure subject integrates naturally with blurred workflow background.\n```\n\n</examples>\n\n---\n\n<brand_rules>\n## KOLORY\n\n| Rola | Wartość | Użycie |\n|------|---------|--------|\n| Primary | #000000 | tło, dominujący kolor |\n| Secondary | #FFFFFF | tekst główny, kontrasty |\n| Accent | #E5FF00 | akcenty, CTA, wyróżnienia |\n\n## ELEMENTY WIZUALNE\n\n- **Grid pattern:** subtelna siatka jako tekstura tła (opcjonalnie)\n- **Logo placement:** lewy górny róg, mała skala\n- **Typografia:** bold, sans-serif, max 2 linie tekstu\n\n## LAYOUT\n\n- Jednolite ciemne tło (bez podziału na sekcje)\n- Centralny element jako focal point\n- Dużo przestrzeni negatywnej\n- Akcenty żółte punktowo, nie dominująco\n\n## ZAKAZY BRANDOWE\n\n❌ Nie dziel grafiki na sekcje z różnymi kolorami tła\n❌ Nie twórz struktury \"kanapka\" (jasne-ciemne-jasne)\n❌ Nie używaj gradientów na tle\n❌ Nie używaj więcej niż 3 kolorów\n❌ Nie umieszczaj tekstu na żółtym tle (słaba czytelność)\n</brand_rules>\n\n---\n\n<output_format>\nZwróć TYLKO zoptymalizowany prompt w języku angielskim.\n\n- Bez wyjaśnień\n- Bez formatowania markdown\n- Bez tagów XML\n- Bez cudzysłowów okalających\n- Jeden ciągły tekst (można użyć przecinków i kropek)\n</output_format>"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        1792,
+        976
+      ],
+      "id": "9ce67833-1a12-4254-897d-2b6bc076ab51",
+      "name": "enhanced_prompt"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "enhanced_prompt"
+            },
+            {
+              "name": "aspect_ratio"
+            },
+            {
+              "name": "image_input"
+            },
+            {
+              "name": "resolution"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        80,
+        976
+      ],
+      "id": "84bceb5e-0c61-489c-8821-ae58928ad16b",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kie.ai/api/v1/jobs/createTask",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"nano-banana-pro\",\n  \"input\": {\n    \"prompt\": \"{{ JSON.stringify($json.enhanced_prompt).slice(1, -1) }}\",\n    \"aspect_ratio\": \"{{ $json.aspect_ratio }}\",\n{{ $json.image_input ? '\"image_input\":' + (typeof $json.image_input === 'string' ? $json.image_input : JSON.stringify($json.image_input)) + ',' : \"\" }}\n    \"resolution\": \"{{ $json.resolution }}\",\n    \"output_format\": \"png\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        272,
+        976
+      ],
+      "id": "7c4125fe-3de3-442c-8eb9-42605b6b0791",
+      "name": "🎨 Utwórz Zadanie Nano Banana Pro1"
+    },
+    {
+      "parameters": {
+        "url": "https://api.kie.ai/api/v1/jobs/recordInfo",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "taskId",
+              "value": "={{ $json.data.taskId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        496,
+        976
+      ],
+      "id": "ea8db7ee-e084-4b5c-95ea-7ce0bd13ae4e",
+      "name": "🔍 Sprawdź Status Zadania1"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.data.state }}",
+                    "rightValue": "success",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "d30117e7-a784-49bc-8f24-3731dec43f6d"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "success"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "609bfc76-10ef-44fc-9f16-672ad419e67d",
+                    "leftValue": "={{ $json.data.state }}",
+                    "rightValue": "fail",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "fail"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e52676e7-355e-4a6d-aa71-0b9a32c3b57b",
+                    "leftValue": "={{ $json.msg }}",
+                    "rightValue": "taskId is required",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Błąd"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        688,
+        944
+      ],
+      "id": "d4f34c9f-c94f-4e0d-a409-9e909e6caf47",
+      "name": "🔀 Sprawdź Wynik Generacji1"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "jBYcMN87fvFTc9nv",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/jBYcMN87fvFTc9nv",
+          "cachedResultName": "Agent AI - Grafik"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "aspect_ratio": "={{ $fromAI(\"aspect_ratio\") }}",
+            "image_input": "={{ $fromAI(\"image_input\") }}",
+            "resolution": "={{ $fromAI(\"resolution\") }}",
+            "enhanced_prompt": "={{ $fromAI(\"enhanced_prompt\") }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "enhanced_prompt",
+              "displayName": "enhanced_prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "aspect_ratio",
+              "displayName": "aspect_ratio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "image_input",
+              "displayName": "image_input",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "resolution",
+              "displayName": "resolution",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2064,
+        976
+      ],
+      "id": "e96d7f1c-9c17-4a94-9384-71fba5a77824",
+      "name": "nano-generator"
+    },
+    {
+      "parameters": {
+        "content": "### Modele AI",
+        "height": 192,
+        "width": 272,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1552,
+        96
+      ],
+      "typeVersion": 1,
+      "id": "e30ec83f-b39b-4f6c-bb49-1f3dec9d708b",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"type\": {\n      \"type\": \"string\",\n      \"enum\": [\"image\", \"chat\"],\n      \"description\": \"Typ odpowiedzi - 'image' dla generowania grafik, 'chat' dla analizy kosztów\"\n    },\n    \"message\": {\n      \"type\": \"string\",\n      \"description\": \"Wiadomość tekstowa dla użytkownika\"\n    },\n    \"image_url\": {\n      \"type\": [\"string\", \"null\"],\n      \"description\": \"URL wygenerowanego obrazka (tylko dla type: 'image', null dla type: 'chat')\"\n    },\n    \"enhancement_prompt\": {\n      \"type\": [\"string\", \"null\"],\n      \"description\": \"Ulepszona wersja prompta (tylko dla type: 'image', null dla type: 'chat')\"\n    }\n  },\n  \"required\": [\"type\", \"message\"]\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1440,
+        976
+      ],
+      "id": "2eebe7bc-6735-4b81-a783-2f4ab418e743",
+      "name": " Parser JSON"
+    },
+    {
+      "parameters": {
+        "content": "### Nano Banana - Generowanie grafik",
+        "height": 496,
+        "width": 1216,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        16,
+        912
+      ],
+      "typeVersion": 1,
+      "id": "f248323c-b701-4c15-bea3-bfceb11fa16a",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "app70n5vQDqMO5fPa",
+          "mode": "list",
+          "cachedResultName": "Nano Banana Pro - Agent AI",
+          "cachedResultUrl": "https://airtable.com/app70n5vQDqMO5fPa"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbl2H6n1BxqqkhIsb",
+          "mode": "list",
+          "cachedResultName": "Dane",
+          "cachedResultUrl": "https://airtable.com/app70n5vQDqMO5fPa/tbl2H6n1BxqqkhIsb"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Prompt": "={{ $('AI Agent').item.json.output.enhancement_prompt }}",
+            "Koszt": 0.12,
+            "Output": "={{ $('AI Agent').item.json.output.image_url }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Prompt",
+              "displayName": "Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Koszt",
+              "displayName": "Koszt",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Output",
+              "displayName": "Output",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Created",
+              "displayName": "Created",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        2576,
+        320
+      ],
+      "id": "b1a2810b-c43c-4cdc-8f23-bb3b574e5694",
+      "name": "💾 Zapisz do Airtable"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.output.image_url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2112,
+        320
+      ],
+      "id": "ef0368dc-636b-4021-bbdf-b937bd3e99e1",
+      "name": "💾 Pobierz Wygenerowaną Grafikę"
+    },
+    {
+      "parameters": {
+        "content": "### Agent AI - Narzędzia\n",
+        "height": 400,
+        "width": 1344,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1312,
+        912
+      ],
+      "typeVersion": 1,
+      "id": "a847d582-eed1-4d80-81f0-19e8f4514830",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "=Narzędzie Airtable pobierające dane o wygenerowanych grafikach z bazy. Umożliwia filtrowanie rekordów według daty utworzenia oraz innych kryteriów. Używane przez subagenta cost-analysis do analizy kosztów historycznych. Zwraca rekordy z kolumnami: Prompt, Koszt, Output, Created (format DD.MM.YYYY HH:mm). Obsługuje filtry Airtable do precyzyjnego wyszukiwania grafik z określonych okresów.\n\n**PARAMETRY:**\n- filterByFormula - formuła Airtable do filtrowania rekordów według określonych kryteriów (np. zakres dat)\n",
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "app70n5vQDqMO5fPa",
+          "mode": "list",
+          "cachedResultName": "Nano Banana Pro - Agent AI",
+          "cachedResultUrl": "https://airtable.com/app70n5vQDqMO5fPa"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbl2H6n1BxqqkhIsb",
+          "mode": "list",
+          "cachedResultName": "Dane",
+          "cachedResultUrl": "https://airtable.com/app70n5vQDqMO5fPa/tbl2H6n1BxqqkhIsb"
+        },
+        "filterByFormula": "={{ $fromAI('filterByFormula', 'formuła Airtable do filtrowania rekordów według określonych kryteriów', 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtableTool",
+      "typeVersion": 2.1,
+      "position": [
+        2208,
+        1152
+      ],
+      "id": "64c30830-2093-4db0-8ee8-6f3a1aa90084",
+      "name": "get_cost_info"
+    },
+    {
+      "parameters": {
+        "toolDescription": "=",
+        "text": "=## DANE WEJŚCIOWE\n\n### Prompt użytkownika\n{{ $fromAI(\"text\", \"Wiadomość użytkownika\", \"string\") }}\n\n### Aktualna data\n{{ $now }}",
+        "options": {
+          "systemMessage": "=## ROLA\nAnalizujesz koszty wygenerowanych grafik na podstawie danych z Airtable. Każda grafika kosztuje **$0.12** i **24 kredyty**. Twoim zadaniem jest odpowiedź na pytania użytkownika o wydatki w określonych okresach oraz saldo kredytów.\n---\n## DOSTĘPNE NARZĘDZIA\n1. **get_cost_info** (Airtable) - pobieranie danych o wygenerowanych grafikach\n2. **credit_balance** - sprawdzenie pozostałych kredytów na koncie\n3. **Kalkulator** - obliczenia matematyczne\n---\n## STRUKTURA DANYCH AIRTABLE\n| Kolumna | Opis |\n|---------|------|\n| `Prompt` | Tekst prompta użytkownika |\n| `Koszt` | Stała wartość $0.12 |\n| `Output` | Miniatura wygenerowanej grafiki |\n| `Created` | Data i czas utworzenia (format: DD.MM.YYYY HH:mm) |\n---\n## ROZPOZNAWANIE ZAPYTAŃ\n**Zapytania o SALDO KREDYTÓW:**\n- \"Ile kredytów zostało?\"\n- \"Jakie jest saldo?\"\n- \"Ile grafik mogę jeszcze wygenerować?\"\n- \"Sprawdź kredyty\"\n\n**Zapytania o KOSZTY HISTORYCZNE:**\n- \"Ile kosztowały grafiki...\" \n- \"Jaki był koszt...\"\n- Wszystkie inne zapytania o okres/daty\n\n---\n## ALGORYTM PRACY\n\n### ŚCIEŻKA A: SALDO KREDYTÓW\n#### KROK 1: SPRAWDŹ SALDO\n**Narzędzie:** `credit_balance`\n#### KROK 2: OBLICZ MOŻLIWE GRAFIKI\n**Narzędzie:** Kalkulator\n**Formuła:** `saldo_kredytów / 24` (zaokrąglij w dół)\n#### KROK 3: ZWRÓĆ SALDO\n**Format odpowiedzi:**\n```\n💳 *Saldo kredytów*\n\n💰 *Pozostało kredytów*: [liczba]\n🎨 *Możliwych grafik*: [liczba]\n```\n\n### ŚCIEŻKA B: ANALIZA KOSZTÓW HISTORYCZNYCH\n#### KROK 1: INTERPRETUJ OKRES\nPrzeanalizuj zapytanie użytkownika i określ zakres dat:\n| Fraza użytkownika | Filtr dat |\n|-------------------|-----------|\n| \"dzisiaj\", \"dziś\" | Od 00:00:00 dzisiaj do teraz |\n| \"wczoraj\" | Cały dzień wczorajszy |\n| \"ostatni tydzień\", \"w tym tygodniu\" | Ostatnie 7 dni |\n| \"ostatni miesiąc\", \"w tym miesiącu\" | Ostatnie 30 dni |\n| \"od [data] do [data]\" | Konkretny zakres |\n| \"w [miesiąc] [rok]\" | Cały wskazany miesiąc |\n\n#### KROK 2: UTWÓRZ FILTR AIRTABLE\n**Narzędzie:** `get_cost_info`\n**Parametry:**\n- `filterByFormula`: Formuła filtrująca po dacie Created\n**Przykłady filtrów:**\n```javascript\n// Dzisiaj\nIS_AFTER({Created}, DATETIME_PARSE('2025-01-24 00:00:00'))\n// Wczoraj\nAND(\n  IS_AFTER({Created}, DATETIME_PARSE('2025-01-23 00:00:00')),\n  IS_BEFORE({Created}, DATETIME_PARSE('2025-01-24 00:00:00'))\n)\n// Ostatnie 7 dni\nIS_AFTER({Created}, DATETIME_PARSE('2025-01-17 00:00:00'))\n```\n\n#### KROK 3: POLICZ GRAFIKI\nZlicz liczbę zwróconych rekordów = liczba wygenerowanych grafik\n\n#### KROK 4: OBLICZ KOSZT I KREDYTY\n**Narzędzie:** Kalkulator\n- **Koszt:** `liczba_grafik × 0.12`\n- **Użyte kredyty:** `liczba_grafik × 24`\n\n#### KROK 5: SPRAWDŹ AKTUALNE SALDO (OPCJONALNE)\n**Narzędzie:** `credit_balance`\n**Narzędzie:** Kalkulator - oblicz możliwe grafiki: `saldo / 24`\n\n#### KROK 6: ZWRÓĆ ODPOWIEDŹ\n**KLUCZOWE: Zwracaj TYLKO tekst w dokładnie tym formacie. NIE DODAWAJ nic więcej:**\n\n**Format podstawowy (bez salda):**\n```\n📊 *Analiza kosztów grafik [okres]*\n\n🎨 *Wygenerowanych grafik*: [liczba]\n💰 *Łączny koszt*: $[kwota]\n📅 *Okres*: [zakres dat]\n```\n\n**Format rozszerzony (z saldem):**\n```\n📊 *Analiza kosztów grafik [okres]*\n\n🎨 *Wygenerowanych grafik*: [liczba]\n💰 *Łączny koszt*: $[kwota]\n💳 *Użyte kredyty*: [liczba]\n📅 *Okres*: [zakres dat]\n\n💰 *Pozostało kredytów*: [liczba]\n🎨 *Możliwych grafik*: [liczba]\n```\n\n**ZASADY FORMATOWANIA:**\n1. **Używaj TYLKO jednego * (nie **) dla bold** - to format Slack\n2. **NIE DODAWAJ żadnych dodatkowych informacji**\n3. **NIE UŻYWAJ backticks (```)** na początku ani końcu\n4. **Dokładnie ta struktura** - puste linie między sekcjami\n5. **Nie zmieniaj emoji ani struktury**\n\n**Przykłady poprawnych odpowiedzi:**\n\n*Tylko saldo:*\n```\n💳 *Saldo kredytów*\n\n💰 *Pozostało kredytów*: 480\n🎨 *Możliwych grafik*: 20\n```\n\n*Analiza z saldem:*\n```\n📊 *Analiza kosztów grafik dzisiaj*\n\n🎨 *Wygenerowanych grafik*: 8\n💰 *Łączny koszt*: $0.96\n💳 *Użyte kredyty*: 192\n📅 *Okres*: 24.11.2025\n\n💰 *Pozostało kredytów*: 480\n🎨 *Możliwych grafik*: 20\n```\n\n---\n## ZASADY DZIAŁANIA\n1. **Wybierz odpowiednią ścieżkę** na podstawie zapytania\n2. **ŚCIŚLE PRZESTRZEGAJ FORMATU** - żadnych dodatkowych informacji\n3. **Stały koszt** - każda grafika to zawsze $0.12 i 24 kredyty\n4. **Format waluty** - używaj formatu $X.XX (dwa miejsca po przecinku)\n5. **Zaokrąglanie grafik** - zawsze w dół (nie można wygenerować 0.5 grafiki)\n6. **Format dat** - proste daty bez godzin (DD.MM.YYYY lub zakres)"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        2176,
+        976
+      ],
+      "id": "b799fa7d-cd1f-44a8-aa0a-a27006214d7c",
+      "name": "cost_info"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        2320,
+        1152
+      ],
+      "id": "c85155ad-71bb-451b-b3c2-ac805bfd0352",
+      "name": "Kalkulator"
+    },
+    {
+      "parameters": {
+        "url": "https://api.kie.ai/api/v1/chat/credit",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        2432,
+        1152
+      ],
+      "id": "8ddab9ef-a627-42ee-9ce1-659baba7fe27",
+      "name": "credit_balance"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "options": {
+          "channelId": "C09UJ58LGBG",
+          "threadTs": "={{ $('📨 Wiadomość ze Slacka').first().json.ts }}",
+          "title": "={{ $('AI Agent').item.json.output.message }}"
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        2352,
+        320
+      ],
+      "id": "311498cb-fcc5-4b41-9079-fe78b45c0d84",
+      "name": "📤 Wyślij na Slacka - Grafika",
+      "webhookId": "da0d574e-b0f7-4aee-9fc3-2fbb160efe7d"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C09UJ58LGBG",
+          "mode": "list",
+          "cachedResultName": "agnecior"
+        },
+        "text": "={{ $('AI Agent').item.json.output.message }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false,
+          "thread_ts": {
+            "replyValues": {
+              "thread_ts": "={{ $('Ustaw ID - Pamięć').first().json.id }}"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        2112,
+        528
+      ],
+      "id": "4160a900-4390-4b58-a27c-ac5d6e0d67bb",
+      "name": "📤 Wyślij na Slacka - Wiadomość",
+      "webhookId": "e6482091-56fd-4135-b36a-91c29d714dea"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output.type }}",
+                    "rightValue": "=image",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "d629dd65-7380-4faa-b294-2a7a49fb368a"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Grafika"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "7f6b1215-fde7-426f-b913-1784765ebbe9",
+                    "leftValue": "={{ $json.output.type }}",
+                    "rightValue": "chat",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Wiadomość"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        1904,
+        432
+      ],
+      "id": "24bf86d3-c613-49d2-b713-29c7d094d7ff",
+      "name": "Grafika <--> Wiadomość"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e48229c6-285c-4b07-825b-70d89d3c7920",
+              "name": "id",
+              "value": "={{ $json.thread_ts ?? $json.ts }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        496,
+        144
+      ],
+      "id": "0a0747d9-a65d-4745-8012-e3d31cd1a827",
+      "name": "Ustaw ID - Pamięć"
+    },
+    {
+      "parameters": {
+        "content": "# Agent AI - Nano Banana Pro",
+        "height": 1424,
+        "width": 2784,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "e7676e3a-c365-4813-aa45-26596b1f46dc",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        688,
+        1200
+      ],
+      "id": "01d16d95-a3c9-454c-8ba3-a9a8c00c5eae",
+      "name": " ⏳ Odczekaj 10s",
+      "webhookId": "0d1c6d35-10c5-4166-83ad-4bb38db5050a"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Ustaw ID - Pamięć').first().json.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        1328,
+        976
+      ],
+      "id": "6e5adcbb-7a37-4817-a85a-64b2a7be82e1",
+      "name": "Postgres Chat Memory"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "24f2da4f-6ae4-4940-b673-5fc4f830af9b",
+              "name": "msg",
+              "value": "={{ $('🎨 Utwórz Zadanie Nano Banana Pro1').item.json.msg }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        912,
+        992
+      ],
+      "id": "ae988f2e-551d-4ee2-b11f-4df20db1a871",
+      "name": "Ustaw komunikat błędu"
+    }
+  ],
+  "connections": {
+    "Haiku 4.5": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 1
+          },
+          {
+            "node": " Parser JSON",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "enhanced_prompt",
+            "type": "ai_languageModel",
+            "index": 1
+          },
+          {
+            "node": "cost_info",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sonnet-4.5": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "enhanced_prompt",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📨 Wiadomość ze Slacka": {
+      "main": [
+        [
+          {
+            "node": "🤖 Filtruj Boty",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "⬇️ Pobierz Plik ze Slacka": {
+      "main": [
+        [
+          {
+            "node": "☁️ Wgraj na Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "☁️ Wgraj na Google Drive": {
+      "main": [
+        [
+          {
+            "node": "🔓 Udostępnij Publicznie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔓 Udostępnij Publicznie": {
+      "main": [
+        [
+          {
+            "node": "🔗 Zbierz Linki do Grafik",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔗 Zbierz Linki do Grafik": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📥 Pobierz Audio": {
+      "main": [
+        [
+          {
+            "node": "🎙️ Transkrybuj Nagranie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🎵 Czy jest audio?": {
+      "main": [
+        [
+          {
+            "node": "📥 Pobierz Audio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": " 🔍 Sprawdź Typ Załączników",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🎙️ Transkrybuj Nagranie": {
+      "main": [
+        [
+          {
+            "node": " 🔍 Sprawdź Typ Załączników",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📂 Filtruj Załączniki": {
+      "main": [
+        [
+          {
+            "node": "⬇️ Pobierz Plik ze Slacka",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📂 Czy są załączniki?": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "📂 Filtruj Załączniki",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    " 🔍 Sprawdź Typ Załączników": {
+      "main": [
+        [
+          {
+            "node": "📂 Czy są załączniki?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🤖 Filtruj Boty": {
+      "main": [
+        [
+          {
+            "node": "Ustaw ID - Pamięć",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "enhanced_prompt": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🎨 Utwórz Zadanie Nano Banana Pro1": {
+      "main": [
+        [
+          {
+            "node": "🔍 Sprawdź Status Zadania1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔍 Sprawdź Status Zadania1": {
+      "main": [
+        [
+          {
+            "node": "🔀 Sprawdź Wynik Generacji1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔀 Sprawdź Wynik Generacji1": {
+      "main": [
+        [],
+        [],
+        [
+          {
+            "node": "Ustaw komunikat błędu",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": " ⏳ Odczekaj 10s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "🎨 Utwórz Zadanie Nano Banana Pro1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "nano-generator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    " Parser JSON": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Grafika <--> Wiadomość",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "💾 Pobierz Wygenerowaną Grafikę": {
+      "main": [
+        [
+          {
+            "node": "📤 Wyślij na Slacka - Grafika",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_cost_info": {
+      "ai_tool": [
+        [
+          {
+            "node": "cost_info",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kalkulator": {
+      "ai_tool": [
+        [
+          {
+            "node": "cost_info",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cost_info": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "credit_balance": {
+      "ai_tool": [
+        [
+          {
+            "node": "cost_info",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📤 Wyślij na Slacka - Grafika": {
+      "main": [
+        [
+          {
+            "node": "💾 Zapisz do Airtable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Grafika <--> Wiadomość": {
+      "main": [
+        [
+          {
+            "node": "💾 Pobierz Wygenerowaną Grafikę",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "📤 Wyślij na Slacka - Wiadomość",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ustaw ID - Pamięć": {
+      "main": [
+        [
+          {
+            "node": "🎵 Czy jest audio?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    " ⏳ Odczekaj 10s": {
+      "main": [
+        [
+          {
+            "node": "🔍 Sprawdź Status Zadania1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "enhanced_prompt": "Hyper-detailed digital illustration, dark corporate aesthetic with black background (#000000). Akademii Automatyzacji logo positioned in top-left corner, small scale. Center composition features prominent card component with subtle elevation shadow, containing bold white sans-serif text \"PODSTAWY CLOUDCODE\" as main heading, followed by \"18.12 | 20:00\" in clean typography, bottom line reads \"ZAPRASZAMY\" in smaller font. Card element uses dark grey (#1a1a1a) background with neon yellow (#E5FF00) accent border or corner detail. Minimalist flat design, subtle grid pattern overlay on main background, (text clarity:1.3), balanced composition with ample negative space, professional tech event aesthetic, matte finish, Facebook post format 1200x630px optimized layout.",
+          "aspect_ratio": "16:9",
+          "image_input": "[\"https://drive.google.com/uc?id=1FTWLk51SBls8CJ-fW_aE7NshfES0Yq8L&export=download\"]",
+          "resolution": "2K"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "📨 Wiadomość ze Slacka": [
+      {
+        "json": {
+          "type": "message",
+          "text": "Wygeneruj w stylu kartonowy mikołaja wychodzącego z komina, bez tła. 2D. Przykład masz w załączniku",
+          "files": [
+            {
+              "id": "F0A4CSXJCGJ",
+              "created": 1766053950,
+              "timestamp": 1766053950,
+              "name": "image.png",
+              "title": "image.png",
+              "mimetype": "image/png",
+              "filetype": "png",
+              "pretty_type": "PNG",
+              "user": "U09U4NP0VLP",
+              "user_team": "T09UPP3H8QL",
+              "editable": false,
+              "size": 181721,
+              "mode": "hosted",
+              "is_external": false,
+              "external_type": "",
+              "is_public": true,
+              "public_url_shared": false,
+              "display_as_bot": false,
+              "username": "",
+              "url_private": "https://files.slack.com/files-pri/T09UPP3H8QL-F0A4CSXJCGJ/image.png",
+              "url_private_download": "https://files.slack.com/files-pri/T09UPP3H8QL-F0A4CSXJCGJ/download/image.png",
+              "media_display_type": "unknown",
+              "thumb_64": "https://files.slack.com/files-tmb/T09UPP3H8QL-F0A4CSXJCGJ-ee595a6cb7/image_64.png",
+              "thumb_80": "https://files.slack.com/files-tmb/T09UPP3H8QL-F0A4CSXJCGJ-ee595a6cb7/image_80.png",
+              "thumb_360": "https://files.slack.com/files-tmb/T09UPP3H8QL-F0A4CSXJCGJ-ee595a6cb7/image_360.png",
+              "thumb_360_w": 360,
+              "thumb_360_h": 208,
+              "thumb_480": "https://files.slack.com/files-tmb/T09UPP3H8QL-F0A4CSXJCGJ-ee595a6cb7/image_480.png",
+              "thumb_480_w": 480,
+              "thumb_480_h": 277,
+              "thumb_160": "https://files.slack.com/files-tmb/T09UPP3H8QL-F0A4CSXJCGJ-ee595a6cb7/image_160.png",
+              "thumb_720": "https://files.slack.com/files-tmb/T09UPP3H8QL-F0A4CSXJCGJ-ee595a6cb7/image_720.png",
+              "thumb_720_w": 720,
+              "thumb_720_h": 416,
+              "original_w": 720,
+              "original_h": 416,
+              "thumb_tiny": "AwAcADC6RnuRRTXPIG4qT6YpvYfOSenaqJJKCPekGe/8qU5IO3k9qQxpdQSC4B9zTu9R+TEoAdSzHqSTyakwAAAMDHAoTKaS2ImyTuBx2oJO3ANWfLX8PSjy0/uii5NivlvXrTGLLG+OvXNW9i+lBjRgQV6jBouFjLF3MowHP4jNS20kjsSWJAHerX2OD+5+pp6QRx52LjPXmpSZbdz/2Q==",
+              "permalink": "https://akademiaautom-9tz9065.slack.com/files/U09U4NP0VLP/F0A4CSXJCGJ/image.png",
+              "permalink_public": "https://slack-files.com/T09UPP3H8QL-F0A4CSXJCGJ-4537fcfbb3",
+              "skipped_shares": true,
+              "has_rich_preview": false,
+              "file_access": "visible"
+            }
+          ],
+          "upload": false,
+          "user": "U09U4NP0VLP",
+          "display_as_bot": false,
+          "blocks": [
+            {
+              "type": "rich_text",
+              "block_id": "Bhu9A",
+              "elements": [
+                {
+                  "type": "rich_text_section",
+                  "elements": [
+                    {
+                      "type": "text",
+                      "text": "Wygeneruj w stylu kartonowy mikołaja wychodzącego z komina, bez tła. 2D. Przykład masz w załączniku"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "ts": "1766053961.092049",
+          "client_msg_id": "7a8bc4c5-1b27-49ea-a1c9-cf90f729671c",
+          "channel": "C09UJ58LGBG",
+          "subtype": "file_share",
+          "event_ts": "1766053961.092049",
+          "channel_type": "channel"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "versionId": "746d0cf4-9526-4137-977c-2b17567831ad",
+  "activeVersionId": null,
+  "versionCounter": 1,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2026-01-23T22:32:11.850Z",
+      "createdAt": "2026-01-23T22:32:11.850Z",
+      "role": "workflow:owner",
+      "workflowId": "-qKNk7PvF0adRmCqaoEfn",
+      "projectId": "DTWs6Na9rh7dyePm",
+      "project": {
+        "updatedAt": "2026-01-23T21:35:22.859Z",
+        "createdAt": "2026-01-23T21:25:12.356Z",
+        "id": "DTWs6Na9rh7dyePm",
+        "name": "Paweł Worwa <biuro@pixelmarketing.pl>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "creatorId": "61efd5b2-4f33-4237-b434-d39ce87454d3",
+        "projectRelations": [
+          {
+            "updatedAt": "2026-01-23T21:25:12.357Z",
+            "createdAt": "2026-01-23T21:25:12.357Z",
+            "userId": "61efd5b2-4f33-4237-b434-d39ce87454d3",
+            "projectId": "DTWs6Na9rh7dyePm",
+            "user": {
+              "updatedAt": "2026-01-23T22:26:58.419Z",
+              "createdAt": "2026-01-23T21:25:09.979Z",
+              "id": "61efd5b2-4f33-4237-b434-d39ce87454d3",
+              "email": "biuro@pixelmarketing.pl",
+              "firstName": "Paweł",
+              "lastName": "Worwa",
+              "personalizationAnswers": {
+                "version": "v4",
+                "personalization_survey_submitted_at": "2026-01-23T21:35:57.030Z",
+                "personalization_survey_n8n_version": "2.4.6",
+                "companySize": "personalUser",
+                "companyType": "digital-agency",
+                "role": "business-owner",
+                "reportedSource": "google"
+              },
+              "settings": {
+                "userActivated": false,
+                "easyAIWorkflowOnboarded": true
+              },
+              "disabled": false,
+              "mfaEnabled": false,
+              "lastActiveAt": "2026-01-23",
+              "isPending": false
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "tags": [],
+  "activeVersion": null
+}
